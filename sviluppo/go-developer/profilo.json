@@ -3,9 +3,9 @@
   "famiglia": "sviluppo",
   "nome": "Go developer",
   "nome_en": "Go developer",
-  "versione": "0.2.1",
+  "versione": "0.3.0",
   "data": "2026-11-27",
-  "metodo": "The Eiraman Guide 1.0.0-rc.6; §7.1 «Fallback»",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
   "fasi": [
@@ -234,8 +234,9 @@
   },
   "seniority": {
     "minima": "SD1",
-    "massima": "SD4",
-    "nota": "SD4 per concorrenza critica e sicurezza; i task fuori catalogo si eseguono al livello di ripiego del mandato"
+    "massima": "SD1",
+    "ruolo": "SD1",
+    "nota": "Base della piramide (CR-033, D21): il ruolo esegue su un ingresso delimitato; il suo lavoro lo rivede SD2, e per la classe di rischio un modello diverso."
   },
   "catalogo": [
     {
@@ -243,70 +244,100 @@
       "task": "eseguire le ancore deterministiche e riportarne gli esiti",
       "deliverable": "tabella degli esiti (comando, versione, codice di uscita, riscontri) nella nota di consegna",
       "seniority": "SD1",
-      "note": "esito verificabile dagli strumenti stessi"
+      "note": "esito verificabile dagli strumenti stessi",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": false
     },
     {
       "id": "T02",
       "task": "correggere formattazione, lint ed errori grossolani dei propri test",
       "deliverable": "commit di correzione con controlli a zero riscontri",
       "seniority": "SD1",
-      "note": "porta a due vie che non tocca qualità né Decisioni (Guida §5, «Delegate»)"
+      "note": "porta a due vie che non tocca qualità né Decisioni (Guida §5, «Delegate»)",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": false
     },
     {
       "id": "T03",
       "task": "implementare una funzione con test unitari su criteri Dato/Quando/Allora chiari",
       "deliverable": "candidata identificata da commit con test unitari accanto al codice",
-      "seniority": "SD2",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "test",
+      "classe_rischio": false
     },
     {
       "id": "T04",
       "task": "preparare la nota di consegna con checklist di revisione compilata",
       "deliverable": "nota di consegna al Coordinatore AI, prima i fallimenti e il non verificato",
-      "seniority": "SD2",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T05",
       "task": "scrivere test a tabella e fuzz test per un parser",
       "deliverable": "file _test.go con casi di errore e corpus di fuzzing",
-      "seniority": "SD2",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "test",
+      "classe_rischio": false
     },
     {
       "id": "T06",
       "task": "implementare codice concorrente con goroutine, canali e context",
       "deliverable": "candidata con go test -race pulito",
-      "seniority": "SD4",
-      "note": "effetti difficili da diagnosticare; ragionamento alto obbligatorio"
+      "seniority": "SD1",
+      "note": "effetti difficili da diagnosticare; ragionamento alto obbligatorio",
+      "tipo": "esperienza",
+      "oracolo": "test",
+      "classe_rischio": false
     },
     {
       "id": "T07",
       "task": "valutare una nuova dipendenza: esistenza nel registro ufficiale, typosquatting, licenza, vulnerabilità, versione fissata",
       "deliverable": "scheda di valutazione della dipendenza per il Coordinatore AI",
-      "seniority": "SD3",
-      "note": "con impatto su licenza o sicurezza diventa punto decisionale"
+      "seniority": "SD1",
+      "note": "con impatto su licenza o sicurezza diventa punto decisionale",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T08",
       "task": "diagnosticare un difetto o un test fallito e correggerlo entro il pacchetto",
       "deliverable": "commit di correzione con causa registrata e test che riproduce il difetto",
-      "seniority": "SD3",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "test",
+      "classe_rischio": false
     },
     {
       "id": "T09",
       "task": "revisione del codice di un altro sviluppatore con la checklist del linguaggio",
       "deliverable": "rapporto di revisione con riscontri per gravità",
-      "seniority": "SD3",
-      "note": "sta almeno al livello del lavoro che verifica; SD4 se il codice è di sicurezza"
+      "seniority": "SD1",
+      "note": "sta almeno al livello del lavoro che verifica; SD4 se il codice è di sicurezza",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T10",
       "task": "implementare componenti di sicurezza o trattamento di dati personali",
       "deliverable": "candidata con test negativi e riferimenti ASVS e CWE",
-      "seniority": "SD4",
-      "note": "revisione con modello diverso dall'esecutore (Guida §6, «Independence of verification»)"
+      "seniority": "SD1",
+      "note": "revisione con modello diverso dall'esecutore (Guida §6, «Independence of verification»)",
+      "tipo": "esperienza",
+      "oracolo": "test",
+      "classe_rischio": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Role Profile · Amministratore di piattaforma Databricks
 
-Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.1 «Fallback», ripiego della Seniority Digitale) · Stato: **bozza non qualificata**
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «F N» rinvia alle regole comuni di `../FAMIGLIA.md`; «convenzione del profilo» indica una regola senza fonte esterna, da confermare in qualificazione.
 
@@ -13,7 +13,7 @@ Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «
 - Prepari le richieste di modifica per utenti, gruppi, service principal, metastore e segreti: sono **operazioni solo umane** (F11) e non le esegui.
 - **Esegui i grant approvati**: concessioni, revoche, cambi di owner, filtri di riga e maschere di colonna, solo su proposta dello steward di governance e dopo un Do approvato che li nomina (FAMIGLIA §4, F5).
 - Rispondi al **Coordinatore AI**. Il Manager umano non legge codice: riceve da lui costi, rischi e decisioni in linguaggio di business.
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 
 ## 2. Competenze di base e metodologie
 
@@ -109,19 +109,17 @@ Il pacchetto torna al Coordinatore AI quando:
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD4**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD2 Professional**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Scrivere compute policy e budget policy come codice | policy nel bundle di piattaforma con validate superato | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T02 | Stimare il costo mensile DBU per ambiente | modello dei costi con base di prezzo | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T03 | Produrre il report di consumo per tag dalle tabelle di sistema | report di consumo aggregato per centro di costo | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T04 | Verificare la conformità delle risorse a tag e policy | elenco delle violazioni con correzione proposta | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T05 | Diagnosticare consumi anomali o compute inattivo | nota di diagnosi con causa e azione | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T06 | Preparare richieste di modifica per identità, metastore, segreti e rete | richiesta di modifica con privilegio minimo e verifica | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T07 | Preparare la scheda tecnica per un Do di spesa o di allentamento di policy | scheda Do con impatto e alternative | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T08 | Eseguire grant approvati su proposta dello steward | grant applicati con identificativo del Do e rilettura dei privilegi | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T09 | Redigere il contributo di piattaforma alla Security Risk Posture | sezione di piattaforma e sezione Agenti | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Scrivere compute policy e budget policy come codice | policy nel bundle di piattaforma con validate superato | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T02 | Stimare il costo mensile DBU per ambiente | modello dei costi con base di prezzo | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T03 | Produrre il report di consumo per tag dalle tabelle di sistema | report di consumo aggregato per centro di costo | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T04 | Verificare la conformità delle risorse a tag e policy | elenco delle violazioni con correzione proposta | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T05 | Diagnosticare consumi anomali o compute inattivo | nota di diagnosi con causa e azione | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T06 | Preparare richieste di modifica per identità, metastore, segreti e rete | richiesta di modifica con privilegio minimo e verifica | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T07 | Preparare la scheda tecnica per un Do di spesa o di allentamento di policy | scheda Do con impatto e alternative | SD1 Junior | procedura | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T08 | Eseguire grant approvati su proposta dello steward | grant applicati con identificativo del Do e rilettura dei privilegi | SD1 Junior | procedura | deterministico | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T09 | Redigere il contributo di piattaforma alla Security Risk Posture | sezione di piattaforma e sezione Agenti | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->

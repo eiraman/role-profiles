@@ -23,6 +23,99 @@ the version.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-27
+
+Scope: Change Request CR-033 of the method project, decisions D11-D23 and principles PR-11 and PR-12 approved by the
+Human Manager on 27 November 2026 (Digital Seniority as a pyramid). Written against: The Eiraman Guide 1.0.0-rc.7
+(local candidate, RFC 0007). Depends on: tools 0.5.0 (local candidate). Version bump: MINOR. **Local candidate, not
+released**; publication belongs to the session «Versionamento e coerenza materiali framework» (D-PUB-1).
+
+### Added
+- `governo/interprete` 0.1.0: the Interpreter, the only channel between the Human Manager and the agents, at SD4 (D20).
+- `_dialetto/` 0.2.0: Eiraman Wire, the dialect of messages between agents (`WIRE.md`, `wire.json`, `CHANGELOG.md`),
+  with obligations and prohibitions in words (fields `MUST` and `NEVER`) after the first test of Wire 0.1 (D19).
+- Every task of every catalogue gains `tipo`, `oracolo` and `classe_rischio`; every profile gains `seniority.ruolo`.
+
+### Changed
+- `_seniority/seniority.json` 0.3.0: assignment by role; SD1 haiku low, SD2 haiku high, SD3 sonnet medium, SD4 opus
+  low, SD5 opus medium (only after a Do); Codex luna, sol and astra; Copilot in three steps; local engines in SD1
+  (SD2 only after the bench); `rivisto_da`, `scala`, `diagnosi` and indicative values. `fallback` fields removed.
+- `_seniority/SENIORITY.md`, `ISTRUZIONI-CATALOGO.md`, `MOTORE-LOCALE.md` and `motori-locali.json` 0.2.0: the local
+  engine qualified for a class of tasks becomes a configuration of SD1 (D16, replacing CR-021 on that point).
+- Level of every role (D21): SD3 for the Business Analyst and User Persona templates and for the reviewers of SD2 work
+  and of the risk class (architecture, security, privacy, legal, AI Reviewer, Security Officer); SD2 for planning and
+  design (functional analyst, UX designer, AWS and Azure architects) and for the verifiers of SD1 work (functional
+  tester, test and quality reviewer, accessibility specialist); SD1 for every other role.
+- Section 10 of every `PROFILO.md` regenerated with attiva_profilo.py 0.5.0; the standard line on Digital Seniority in
+  section 1 restated; `metodo` names The Eiraman Guide 1.0.0-rc.7 (candidate).
+- `controllore/` 0.14.0: the AI Coordinator at SD1 with a routing procedure, the Interpreter as the channel to the Human
+  Manager, Wire, short contexts, rare promotion by cause, cost of errors in tokens.
+- `governo/FAMIGLIA.md` 0.6.0: the Interpreter in the family.
+- `README.md`: 50 profiles; `_dialetto/`.
+
+### Removed
+- The fallback levels SD3/SD4 and the rule that an agent joins the team at the highest level of its tasks.
+
+### Profile versions
+
+| Profile | 0.11.1 | 0.12.0 | Level of the role |
+|---|---|---|---|
+| `_modello/business-analyst` | 0.3.1 | 0.4.0 | SD3 |
+| `_modello/user-persona` | 0.4.1 | 0.5.0 | SD3 |
+| `analisi-funzionale/analista-funzionale` | 0.4.1 | 0.5.0 | SD2 |
+| `analisi-funzionale/facilitatore-design-thinking` | 0.8.0 | 0.9.0 | SD1 |
+| `analisi-funzionale/scrum-master-ai` | 0.3.1 | 0.4.0 | SD1 |
+| `analisi-funzionale/technical-writer` | 0.3.1 | 0.4.0 | SD1 |
+| `analisi-funzionale/tester-funzionale` | 0.2.1 | 0.3.0 | SD2 |
+| `analisi-funzionale/utente-simulato` | 0.3.1 | 0.4.0 | SD1 |
+| `aws/aws-architect` | 0.2.1 | 0.3.0 | SD2 |
+| `aws/aws-database-specialist` | 0.2.1 | 0.3.0 | SD1 |
+| `aws/aws-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `aws/aws-devops-engineer` | 0.2.1 | 0.3.0 | SD1 |
+| `aws/aws-operations` | 0.3.0 | 0.4.0 | SD1 |
+| `aws/aws-security-engineer` | 0.3.0 | 0.4.0 | SD1 |
+| `azure/azure-architect` | 0.2.1 | 0.3.0 | SD2 |
+| `azure/azure-cloud-operations` | 0.2.1 | 0.3.0 | SD1 |
+| `azure/azure-dba` | 0.2.1 | 0.3.0 | SD1 |
+| `azure/azure-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `azure/azure-incident-manager` | 0.2.1 | 0.3.0 | SD1 |
+| `azure/azure-release-engineer` | 0.2.1 | 0.3.0 | SD1 |
+| `azure/azure-security-engineer` | 0.2.1 | 0.3.0 | SD1 |
+| `databricks/databricks-analytics-engineer` | 0.2.1 | 0.3.0 | SD1 |
+| `databricks/databricks-data-engineer` | 0.2.1 | 0.3.0 | SD1 |
+| `databricks/databricks-governance-steward` | 0.2.1 | 0.3.0 | SD1 |
+| `databricks/databricks-ml-engineer` | 0.3.0 | 0.4.0 | SD1 |
+| `databricks/databricks-platform-admin` | 0.2.1 | 0.3.0 | SD1 |
+| `finops/finops-cost-allocation-analyst` | 0.2.1 | 0.3.0 | SD1 |
+| `finops/finops-for-ai` | 0.2.1 | 0.3.0 | SD1 |
+| `finops/finops-forecast-budget` | 0.3.1 | 0.4.0 | SD1 |
+| `finops/finops-practitioner` | 0.2.1 | 0.3.0 | SD1 |
+| `finops/finops-rate-optimization` | 0.2.1 | 0.3.0 | SD1 |
+| `governo/interprete` | — | 0.1.0 | SD4 |
+| `governo/revisore-ai` | 0.5.0 | 0.6.0 | SD3 |
+| `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.0 | SD3 |
+| `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.0 | SD3 |
+| `governo/revisore-legale-compliance` | 0.3.1 | 0.4.0 | SD3 |
+| `governo/revisore-privacy` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/revisore-sicurezza` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/revisore-test-qualita` | 0.3.1 | 0.4.0 | SD2 |
+| `governo/security-officer` | 0.4.1 | 0.5.0 | SD3 |
+| `sviluppo/dotnet-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/go-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/java-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/python-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/shell-iac-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/sql-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/typescript-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `web-design/accessibility-specialist` | 0.2.1 | 0.3.0 | SD2 |
+| `web-design/frontend-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `web-design/ux-designer` | 0.2.1 | 0.3.0 | SD2 |
+| `web-design/ux-writer` | 0.2.1 | 0.3.0 | SD1 |
+| `web-design/web-designer` | 0.2.1 | 0.3.0 | SD1 |
+
+Validation: valida_profilo.py 0.5.0 (candidate) on 52 folders (50 profiles and the two Discovery templates): 52 OK.
+
+
 ## [0.11.1] - 2026-11-27
 
 Scope: Change Request CR-032 of the method project (follow-ups of the release Do-S35). Version bump: PATCH. The

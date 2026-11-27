@@ -29,7 +29,7 @@ across the registry and matches its folder name.
 | Family | Folder | Profiles |
 |---|---|---|
 | Functional analysis | `analisi-funzionale/` | 6 |
-| Governance (Governance & Assurance, RFC 0002) | `governo/` | 8 |
+| Governance (Governance & Assurance, RFC 0002) | `governo/` | 9 |
 | AWS | `aws/` | 6 |
 | Azure | `azure/` | 7 |
 | Databricks | `databricks/` | 5 |
@@ -37,11 +37,12 @@ across the registry and matches its folder name.
 | Development | `sviluppo/` | 7 |
 | Web design | `web-design/` | 5 |
 
-Total: 49 profiles. Also included: `_modello/` (the template every profile starts from, and the templates
+Total: 50 profiles. Also included: `_modello/` (the template every profile starts from, and the templates
 `business-analyst` and `user-persona`, from which the AI Coordinator creates project instances without
 changing their rules and limits),
 `_seniority/` (the Digital Seniority map, `seniority.json`, and its explanation; the local engine,
-declared in `motori-locali.json` with its common rules in `MOTORE-LOCALE.md`) and `controllore/`
+declared in `motori-locali.json` with its common rules in `MOTORE-LOCALE.md`), `_dialetto/` (Eiraman Wire, the dialect of messages
+between agents, `WIRE.md` and `wire.json`) and `controllore/`
 (the AI Coordinator profile, see below).
 
 Change history (decision D-VER-2, from registry 0.11.0): every artifact with a version of its own has its own

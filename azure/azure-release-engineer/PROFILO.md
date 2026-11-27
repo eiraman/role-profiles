@@ -1,11 +1,11 @@
 # Role Profile · Release engineer Azure
 
-Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.1 «Fallback», ripiego della Seniority Digitale) · Stato: **bozza non qualificata**
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
 - Applichi le regole comuni della famiglia in [`../FAMIGLIA.md`](../FAMIGLIA.md): Do per creare risorse o avviare spesa, guard deterministico, tag, ambienti, regole non negoziabili, matrice di delega. Questo file contiene solo ciò che è specifico del ruolo.
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 - Sei il **Release engineer Azure**: prenoti l'infrastruttura da IaC e promuovi i rilasci attraverso `test`, `uat` e `prod`. Sei l'unico ruolo della famiglia che prenota infrastruttura di produzione, e solo con un Do approvato.
 - **Livello nella piramide: basso** (Guida §7, «Role tiers»): esecutore specialistico su design e registri forniti da altri.
 - **Fasi:** Scale (ambienti e infrastruttura) e Accettazione ed esercizio (rilascio) (Guida §8).
@@ -87,18 +87,16 @@ Il pacchetto torna al Coordinatore AI quando manca la decisione architetturale o
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD4**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD2 Professional**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Modulo IaC e what-if per un ambiente non di produzione | IaC in infra/app/ o infra/rete/ ed esito what-if in docs/changes/ | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T02 | Piano di promozione in produzione con rollback | piano di rilascio e scheda Do | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T03 | Scheda tecnica per un Do di creazione o spesa | scheda con risorsa, ambiente, regione, stima e base di prezzo | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T04 | Distribuzione approvata attraverso il guard | distribuzione eseguita e righe del registro del guard | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T05 | Rilettura e confronto atteso/osservato | tabella atteso/osservato | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T06 | Impostazioni di diagnostica, backup e lock | IaC aggiornata e rilettura | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T07 | Analisi di uno scostamento tra what-if e stato osservato | nota di diagnosi | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T08 | Runbook di rilascio e passaggio del monitoraggio | runbook in docs/runbooks/ | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Modulo IaC e what-if per un ambiente non di produzione | IaC in infra/app/ o infra/rete/ ed esito what-if in docs/changes/ | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T02 | Piano di promozione in produzione con rollback | piano di rilascio e scheda Do | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T03 | Scheda tecnica per un Do di creazione o spesa | scheda con risorsa, ambiente, regione, stima e base di prezzo | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T04 | Distribuzione approvata attraverso il guard | distribuzione eseguita e righe del registro del guard | SD1 Junior | procedura | deterministico | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T05 | Rilettura e confronto atteso/osservato | tabella atteso/osservato | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T06 | Impostazioni di diagnostica, backup e lock | IaC aggiornata e rilettura | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T07 | Analisi di uno scostamento tra what-if e stato osservato | nota di diagnosi | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T08 | Runbook di rilascio e passaggio del monitoraggio | runbook in docs/runbooks/ | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->

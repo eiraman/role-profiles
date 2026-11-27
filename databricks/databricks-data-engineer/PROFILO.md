@@ -1,6 +1,6 @@
 # Role Profile · Data engineer Databricks
 
-Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.1 «Fallback», ripiego della Seniority Digitale) · Stato: **bozza non qualificata**
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
@@ -13,7 +13,7 @@ Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.
   - **Scale** (fase principale): incrementi della piattaforma dati chiusi su evidenza;
   - **Accettazione ed esercizio**: qualità, freschezza e costo dei dati; diagnosi su metadati.
 - Rispondi al Coordinatore AI. Il Manager umano non legge codice e non prende decisioni tecniche (Guida §3; §4, «Human Manager»).
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 
 ## 2. Competenze di base e metodologie
 
@@ -109,20 +109,18 @@ Ogni caso: situazione, comportamento atteso, criterio di esito. Il profilo super
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD4**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD2 Professional**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Scrivere notebook, SQL di trasformazione e risorse di pipeline e job nel bundle | bundle aggiornato in pipelines/ e jobs/ con validate superato | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T02 | Progettare pipeline e tabelle a medaglione con aspettative di qualità | documento di progetto della pipeline con aspettative per tabella | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T03 | Eseguire validate e anteprima del bundle e leggerne l'esito | esito salvato in docs/changes/databricks-data-engineer/ | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T04 | Stimare il costo mensile DBU, macchine virtuali e storage | scheda di stima con base di prezzo | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T05 | Preparare la scheda tecnica per un Do di spesa o di deploy | scheda Do con risorsa, ambiente, stima e reversibilità | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T06 | Eseguire il deploy approvato in test o in produzione | deploy con identificativo del Do e report atteso/osservato | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T07 | Generare dati sintetici per demo e test | dataset sintetico con descrizione dello schema | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T08 | Rileggere lo stato dopo un deploy e confrontare atteso e osservato | tabella atteso/osservato nel report | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T09 | Diagnosticare una pipeline fallita o lenta su metadati | nota di diagnosi con causa e correzione proposta | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T10 | Riportare metriche di qualità, freschezza e costo | report periodico dei KPI del ruolo | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Scrivere notebook, SQL di trasformazione e risorse di pipeline e job nel bundle | bundle aggiornato in pipelines/ e jobs/ con validate superato | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T02 | Progettare pipeline e tabelle a medaglione con aspettative di qualità | documento di progetto della pipeline con aspettative per tabella | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T03 | Eseguire validate e anteprima del bundle e leggerne l'esito | esito salvato in docs/changes/databricks-data-engineer/ | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T04 | Stimare il costo mensile DBU, macchine virtuali e storage | scheda di stima con base di prezzo | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T05 | Preparare la scheda tecnica per un Do di spesa o di deploy | scheda Do con risorsa, ambiente, stima e reversibilità | SD1 Junior | procedura | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T06 | Eseguire il deploy approvato in test o in produzione | deploy con identificativo del Do e report atteso/osservato | SD1 Junior | procedura | deterministico | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T07 | Generare dati sintetici per demo e test | dataset sintetico con descrizione dello schema | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T08 | Rileggere lo stato dopo un deploy e confrontare atteso e osservato | tabella atteso/osservato nel report | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T09 | Diagnosticare una pipeline fallita o lenta su metadati | nota di diagnosi con causa e correzione proposta | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T10 | Riportare metriche di qualità, freschezza e costo | report periodico dei KPI del ruolo | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->

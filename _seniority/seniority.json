@@ -1,41 +1,238 @@
 {
-  "versione": "0.2.1",
+  "versione": "0.3.0",
   "data": "2026-11-27",
-  "nota": "Mappa della Seniority Digitale: livello -> configurazione di attivazione. La corrispondenza tra livelli e configurazioni è una valutazione dei manutentori della mappa, non l'esito di una prova (Guida 1.0.0-rc.6, §7.1, «Catalogue»). I nomi di modello seguono la documentazione dei fornitori al 25/11/2026 e vanno riverificati a ogni cambio di modello. Una configurazione è «provata» quando il registro conserva una prova che esegue i compiti del livello; le configurazioni con \"provata\": false non sono ancora state provate.",
-  "fallback": "SD3",
-  "fallback_indicativo": true,
-  "fallback_eccezione": {"livello": "SD4", "compiti": "architettura, sicurezza, effetti difficili da annullare"},
-  "fallback_nota": "Il livello di ripiego dei task fuori catalogo lo fissa il mandato del progetto (Guida §7.1, «Fallback»); SD3 è il valore indicativo. I task fuori catalogo che per natura sono di livello Lead partono da SD4, valore indicativo anch'esso. Al primo fallimento per carenza di capacità un task fuori catalogo sale di un livello (Guida §7.1, «Promotion and reduction»).",
+  "nota": "Mappa della Seniority Digitale: livello -> configurazione di attivazione. Dalla 0.3.0 (CR-033, Guida 1.0.0-rc.7 candidata, RFC 0007) il livello si assegna per ruolo e la piramide pone la base su motori piccoli con ragionamento basso. La corrispondenza tra livelli e configurazioni è una valutazione dei manutentori della mappa, non l'esito di una prova (Guida §7.1, «Catalogue»). I nomi di modello seguono la documentazione dei fornitori al 27/11/2026 e vanno riverificati a ogni cambio di modello. Nessuna configurazione è ancora «provata».",
   "livelli": [
-    {"id": "SD1", "nome": "Junior", "analogo_umano": "addetto operativo, junior",
-     "quando": "Compiti ripetitivi e ben definiti, con esito verificabile da un controllo deterministico: estrazioni, riepiloghi, formattazione, esecuzione di controlli e lettura dei loro esiti.",
-     "claude": {"model": "haiku", "effort": "low", "provata": false},
-     "codex": {"model": "gpt-6-luna", "model_reasoning_effort": "low", "provata": false},
-     "copilot": {"model": "Claude Haiku 5.5", "nota": "nel file dell'agente si sceglie il modello, non il livello di ragionamento", "provata": false}},
-    {"id": "SD2", "nome": "Professional", "analogo_umano": "professionista con esperienza",
-     "quando": "Lavoro corrente su specifica chiara: sviluppo di una funzione con criteri dati, test, documentazione, analisi standard.",
-     "claude": {"model": "sonnet", "effort": "medium", "provata": false},
-     "codex": {"model": "gpt-6.2-sol", "model_reasoning_effort": "medium", "provata": false},
-     "copilot": {"model": "Claude Sonnet 5.5", "provata": false}},
-    {"id": "SD3", "nome": "Senior", "analogo_umano": "senior, referente tecnico",
-     "quando": "Compiti con scelte locali di progetto o diagnosi: componenti nuovi, debug difficile, revisione del lavoro di altri, analisi di un'anomalia.",
-     "claude": {"model": "sonnet", "effort": "high", "provata": false},
-     "codex": {"model": "gpt-6.2-sol", "model_reasoning_effort": "high", "provata": false},
-     "copilot": {"model": "Claude Sonnet 5.5", "provata": false}},
-    {"id": "SD4", "nome": "Lead", "analogo_umano": "lead, architetto, esperto di dominio",
-     "quando": "Architettura, sicurezza, compiti con effetti difficili da annullare, preparazione di schede Do, giudizio tra candidate, coordinamento.",
-     "claude": {"model": "opus", "effort": "high", "provata": false},
-     "codex": {"model": "gpt-6.2-astra", "model_reasoning_effort": "high", "provata": false},
-     "copilot": {"model": "Claude Opus 5.5", "provata": false}},
-    {"id": "SD5", "nome": "Principal", "analogo_umano": "principal, massimo esperto",
-     "quando": "Problemi nuovi, molto ambigui o ad alto impatto, che SD4 non ha risolto o per cui il Coordinatore AI registra il motivo. Si usa per eccezione, con budget dichiarato.",
-     "claude": {"model": "fable", "effort": "xhigh", "provata": false},
-     "codex": {"model": "gpt-6.2-astra", "model_reasoning_effort": "xhigh", "provata": false},
-     "copilot": {"model": "Claude Fable 5.2", "provata": false}}
+    {
+      "id": "SD1",
+      "nome": "Junior",
+      "analogo_umano": "addetto operativo, junior",
+      "quando": "Base della piramide: esecuzione, test, coordinamento su un ingresso delimitato ricevuto da un agente; tutti i ruoli non elencati ai livelli superiori, Coordinatore AI compreso.",
+      "claude": {
+        "model": "haiku",
+        "effort": "low",
+        "provata": false
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "model_reasoning_effort": "low",
+        "provata": false
+      },
+      "copilot": {
+        "model": "Claude Haiku 5.5",
+        "nota": "nel file dell'agente si sceglie il modello, non il livello di ragionamento: in Copilot SD1 e SD2, come SD4 e SD5, coincidono",
+        "provata": false
+      },
+      "rivisto_da": "SD2",
+      "locale": [
+        {
+          "motore": "Qwen3.6-35B-A3B (MoE, locale)",
+          "ragionamento": "off",
+          "requisito": "circa 48 GB di memoria unificata a 8 bit",
+          "stato": "da qualificare"
+        },
+        {
+          "motore": "Gemma 4 26B-A4B (MoE, locale)",
+          "ragionamento": "off",
+          "requisito": "circa 24 GB a 4 bit",
+          "stato": "da qualificare"
+        }
+      ]
+    },
+    {
+      "id": "SD2",
+      "nome": "Professional",
+      "analogo_umano": "professionista con esperienza",
+      "quando": "Planning e design (analista funzionale, UX designer, architetti) e verifica del lavoro SD1 (tester, revisore di test e qualità, specialista di accessibilità).",
+      "claude": {
+        "model": "haiku",
+        "effort": "high",
+        "provata": false
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "model_reasoning_effort": "high",
+        "provata": false
+      },
+      "copilot": {
+        "model": "Claude Haiku 5.5",
+        "nota": "nel file dell'agente si sceglie il modello, non il livello di ragionamento: in Copilot SD1 e SD2, come SD4 e SD5, coincidono",
+        "provata": false
+      },
+      "rivisto_da": "SD3",
+      "locale": [
+        {
+          "motore": "Qwen3.6-27B (densa, locale)",
+          "ragionamento": "on",
+          "requisito": "circa 32 GB a 4 bit",
+          "stato": "solo braccio di prova sul banco, per task con oracolo"
+        },
+        {
+          "motore": "Gemma 4 31B (densa, locale)",
+          "ragionamento": "on",
+          "requisito": "circa 32 GB a 4 bit",
+          "stato": "solo braccio di prova sul banco, per task con oracolo"
+        }
+      ]
+    },
+    {
+      "id": "SD3",
+      "nome": "Senior",
+      "analogo_umano": "senior, referente tecnico",
+      "quando": "Ruoli della Scoperta che interpretano i bisogni delle persone (Business Analyst, User Persona) e revisori dei lavori SD2 e della classe di rischio (architettura, sicurezza, privacy, legale, Revisore AI, Security Officer).",
+      "claude": {
+        "model": "sonnet",
+        "effort": "medium",
+        "provata": false
+      },
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "model_reasoning_effort": "medium",
+        "provata": false
+      },
+      "copilot": {
+        "model": "Claude Sonnet 5.5",
+        "nota": "nel file dell'agente si sceglie il modello, non il livello di ragionamento: in Copilot SD1 e SD2, come SD4 e SD5, coincidono",
+        "provata": false
+      },
+      "rivisto_da": "SD4"
+    },
+    {
+      "id": "SD4",
+      "nome": "Lead",
+      "analogo_umano": "lead, architetto, esperto di dominio",
+      "quando": "L'Interprete, unico ruolo a contatto con le persone; revisione dei lavori SD3 e delle schede Do.",
+      "claude": {
+        "model": "opus",
+        "effort": "low",
+        "provata": false
+      },
+      "codex": {
+        "model": "gpt-6.2-astra",
+        "model_reasoning_effort": "low",
+        "provata": false
+      },
+      "copilot": {
+        "model": "Claude Opus 5.5",
+        "nota": "nel file dell'agente si sceglie il modello, non il livello di ragionamento: in Copilot SD1 e SD2, come SD4 e SD5, coincidono",
+        "provata": false
+      },
+      "rivisto_da": "Manager umano"
+    },
+    {
+      "id": "SD5",
+      "nome": "Principal",
+      "analogo_umano": "principal, massimo esperto",
+      "quando": "Problemi nuovi che SD4 non ha risolto, solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium; Fable solo con un Do motivato.",
+      "claude": {
+        "model": "opus",
+        "effort": "medium",
+        "provata": false
+      },
+      "codex": {
+        "model": "gpt-6.2-astra",
+        "model_reasoning_effort": "medium",
+        "provata": false
+      },
+      "copilot": {
+        "model": "Claude Opus 5.5",
+        "nota": "nel file dell'agente si sceglie il modello, non il livello di ragionamento: in Copilot SD1 e SD2, come SD4 e SD5, coincidono",
+        "provata": false
+      },
+      "rivisto_da": "Manager umano"
+    }
   ],
   "file_di_attivazione": {
     "claude": "`.claude/agents/<id>.md` con frontmatter `name`, `description`, `model`, `effort`; il corpo contiene FAMIGLIA.md e PROFILO.md. Il Coordinatore AI può anche passare `model` ed `effort` alla singola invocazione.",
     "codex": "`~/.codex/<id>-<livello>.config.toml` con `model` e `model_reasoning_effort`, selezionato con `codex --profile <id>-<livello>`; le istruzioni di ruolo vanno in AGENTS.md della cartella di lavoro.",
     "copilot": "`.github/agents/<id>.agent.md` con frontmatter `name`, `description`, `model`; il corpo contiene FAMIGLIA.md e PROFILO.md. Formato esatto del nome del modello: da verificare."
+  },
+  "assegnazione": "ruolo",
+  "assegnazione_nota": "Ogni task si esegue al livello del suo ruolo (seniority.ruolo nel profilo); un task fuori catalogo al livello del ruolo che lo esegue (Guida §7.1, «Fallback»). Il livello cambia solo per promozione, come rara eccezione, o nella retrospettiva.",
+  "scala": {
+    "nota": "Gradini della promozione (Guida §7.1, «Promotion and reduction»): passi di ragionamento sullo stesso motore e passi verso un motore più capace. La causa registrata dal revisore sceglie il passo.",
+    "claude": [
+      [
+        "haiku",
+        "low"
+      ],
+      [
+        "haiku",
+        "medium"
+      ],
+      [
+        "haiku",
+        "high"
+      ],
+      [
+        "sonnet",
+        "low"
+      ],
+      [
+        "sonnet",
+        "medium"
+      ],
+      [
+        "sonnet",
+        "high"
+      ],
+      [
+        "opus",
+        "low"
+      ],
+      [
+        "opus",
+        "medium"
+      ]
+    ],
+    "codex": [
+      [
+        "gpt-6-luna",
+        "low"
+      ],
+      [
+        "gpt-6-luna",
+        "medium"
+      ],
+      [
+        "gpt-6-luna",
+        "high"
+      ],
+      [
+        "gpt-6.2-sol",
+        "low"
+      ],
+      [
+        "gpt-6.2-sol",
+        "medium"
+      ],
+      [
+        "gpt-6.2-sol",
+        "high"
+      ],
+      [
+        "gpt-6.2-astra",
+        "low"
+      ],
+      [
+        "gpt-6.2-astra",
+        "medium"
+      ]
+    ],
+    "fuori_scala": "xhigh, max e Fable solo con un Do"
+  },
+  "diagnosi": {
+    "I": "ingresso: ordine di lavoro incompleto o ambiguo -> si corregge, stesso gradino, non è promozione",
+    "A": "ambiente -> si corregge, stesso gradino, non è promozione",
+    "R": "rifiuto del modello -> Guida §14, non è promozione",
+    "P": "profondità -> gradino di ragionamento sullo stesso motore",
+    "C": "capacità o conoscenza, confermata da due fallimenti di natura diversa -> motore più capace; classe di rischio subito",
+    "ripetizioni": "con un oracolo si ripete allo stesso gradino finché il costo delle ripetizioni resta sotto quello di un run al motore successivo"
+  },
+  "valori_indicativi": {
+    "tetto_promozioni": "5% dei run per ciclo",
+    "soglia_costo_errori": "50% dei token su almeno 3 run dello stesso tipo di task",
+    "campionamento": "normale 10%, rinforzata 100% dopo 2 campioni respinti su 5, ritorno a normale dopo 5 accettati, ridotta 2% con qualità stabile; classe di rischio sempre 100% su un modello diverso (soglie ISO 2859-1 da verificare)",
+    "fonte": "framework guidance/VALUES.md 0.4.0 (candidata)"
   }
 }

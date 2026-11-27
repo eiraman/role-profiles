@@ -9,6 +9,16 @@ All notable changes to the Role Profile `revisore-sicurezza`, «Revisore di sicu
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-27
+
+Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.4.1 to 0.5.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Changed
+
+- `seniority`: level of the role SD3 (`ruolo`, `minima`, `massima`), was SD2 to SD4; every task runs at SD3. `piramide`: alto.
+- Every task gains `tipo`, `oracolo` and `classe_rischio`; section 10 of `PROFILO.md` regenerated with attiva_profilo.py 0.5.0 and the map 0.3.0.
+- Method: The Eiraman Guide 1.0.0-rc.7 (candidate).
+
 ## [0.4.1] - 2026-11-27
 
 Realignment of the profile to The Eiraman Guide 1.0.0-rc.6 and to the use of the local engine (Change Request CR-030, work package WP-30C). Bump: PATCH (0.4.0 to 0.4.1), because only source references and metadata change, with the same meaning (VERSIONING.md, section 2.2: «corrected source references with the same meaning»). No rule, limit, task, deliverable or Digital Seniority level is added, removed or changed. The qualification state stays «draft, not qualified».

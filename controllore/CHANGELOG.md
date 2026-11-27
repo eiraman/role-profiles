@@ -16,6 +16,25 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-27
+
+**Local candidate, not published.** Change Request CR-033 of the method project, decisions approved by the human Manager. Method: The Eiraman Guide 1.0.0-rc.7 (candidate, RFC 0007); seniority map 0.3.0; Eiraman Wire 0.2.0.
+
+Bump: MINOR, marked **breaking** (profile at 0.y.z). The profile stays **draft, not qualified**.
+
+### Changed
+- `CONTROLLORE.md`, §3 "Seniority Digitale": rewritten as a routing procedure. The AI Coordinator works at SD1 (haiku, low). Every run is activated at the level of the role (`seniority.ruolo`), never at the highest level of the squad. A task outside the catalogue runs at the level of the role. The reviewer works one level above (`rivisto_da`). The oracle runs first, then sampled review with passing rules; the risk class is always reviewed at 100% on a different model. Promotion is rare: the reviewer records the cause (I, A, R, P, C) and the order of action follows it. Cap on promotions and error-cost threshold come from the mandate (indicative 5%; 50% of tokens over 3 runs). Above the threshold, and if the cause is not I, the AI Coordinator may raise the role level alone and informs the Manager in the Manager's View. No time indicator.
+- `CONTROLLORE.md`, §3 "Comunicazione" (new): the AI Coordinator no longer speaks to the human Manager directly; everything goes through the Interpreter, who quotes verbatim. Messages between agents follow Eiraman Wire and pass the format check. Short context rule for every agent.
+- `CONTROLLORE.md`, §1, §2, §3 (Delega, Retrospettiva), §3 ter, §5, §8, §9 (CX-18): Revisore AI and Security Officer run on a model different from the Coordinator (with the Coordinator on Haiku: Sonnet, SD3); references to the new rules; version and method lines.
+- `AVVIO.md`, `STATO.md`: method line and independence note updated.
+
+### Removed
+- The fallback level of SD3 (SD4 for architecture, security and hard-to-undo effects) for tasks outside the catalogue.
+- The rule that an agent enters the squad at the highest level among its tasks.
+- The rule that an out-of-catalogue task is promoted at its first capability failure.
+- The rule that the reviewer works "at least" at the level of the executor.
+- "Where available" on the different model of the Security Officer and the Revisore AI.
+
 ## [0.13.0] - 2026-11-27
 
 Scope: Change Request CR-030 of the method project, Work Package WP-30B. The profile's normative base becomes

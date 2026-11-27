@@ -1,9 +1,9 @@
 {
   "id": "azure-dba",
   "nome": "DBA Azure",
-  "versione": "0.2.1",
+  "versione": "0.3.0",
   "data": "2026-11-27",
-  "metodo": "The Eiraman Guide 1.0.0-rc.6; §7.1 «Fallback»",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
   "fasi": [
@@ -203,65 +203,90 @@
   "descrizione_breve_en": "Administers relational data platforms on Azure: provisioning, identity-only authentication, backup, tuning and recovery.",
   "seniority": {
     "minima": "SD1",
-    "massima": "SD4",
-    "nota": "Amministrazione corrente a SD2-SD3; scelte di piattaforma, DR e schede Do a SD4."
+    "massima": "SD1",
+    "ruolo": "SD1",
+    "nota": "Base della piramide (CR-033, D21): il ruolo esegue su un ingresso delimitato; il suo lavoro lo rivede SD2, e per la classe di rischio un modello diverso."
   },
   "catalogo": [
     {
       "id": "T01",
       "task": "Scelta e dimensionamento dell'offerta di database",
       "deliverable": "decisione proposta con alternative",
-      "seniority": "SD4",
-      "note": "in accordo con la decisione architetturale"
+      "seniority": "SD1",
+      "note": "in accordo con la decisione architetturale",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T02",
       "task": "Piano di backup, ripristino e prova di DR",
       "deliverable": "piano e rapporto della prova con RPO e RTO osservati",
-      "seniority": "SD4",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T03",
       "task": "Scheda tecnica per un Do (produzione, cancellazioni, GRANT e REVOKE)",
       "deliverable": "scheda Do con rollback",
-      "seniority": "SD4",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T04",
       "task": "Script di amministrazione con rollback",
       "deliverable": "script in db/",
-      "seniority": "SD2",
-      "note": "solo metadati e salute"
+      "seniority": "SD1",
+      "note": "solo metadati e salute",
+      "tipo": "procedura",
+      "oracolo": "test",
+      "classe_rischio": false
     },
     {
       "id": "T05",
       "task": "Analisi delle prestazioni e degli indici",
       "deliverable": "rapporto con baseline e intervento proposto",
-      "seniority": "SD3",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T06",
       "task": "Script di GRANT, REVOKE o ruoli di database",
       "deliverable": "script in db/ con rollback, eseguito solo con Do",
-      "seniority": "SD4",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "test",
+      "classe_rischio": true
     },
     {
       "id": "T07",
       "task": "IaC del livello dati",
       "deliverable": "file in infra/data/",
-      "seniority": "SD2",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": true
     },
     {
       "id": "T08",
       "task": "Inventari e controlli di configurazione (auditing, sola autenticazione Entra)",
       "deliverable": "elenco di controllo compilato",
       "seniority": "SD1",
-      "note": "verifica deterministica"
+      "note": "verifica deterministica",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": false
     }
   ]
 }

@@ -2,11 +2,11 @@
   "id": "ux-writer",
   "nome": "UX writer",
   "nome_en": "UX writer",
-  "versione": "0.2.1",
+  "versione": "0.3.0",
   "data": "2026-11-27",
-  "metodo": "The Eiraman Guide 1.0.0-rc.6; §7.1 «Fallback»",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §7.1 «Fallback»",
   "stato": "bozza non qualificata",
-  "piramide": "medio",
+  "piramide": "basso",
   "fasi": [
     "POC",
     "Design e planning",
@@ -103,72 +103,100 @@
   ],
   "seniority": {
     "minima": "SD1",
-    "massima": "SD4",
-    "nota": "SD1 per i controlli deterministici sui testi; tono e pagine pubbliche a SD4"
+    "massima": "SD1",
+    "ruolo": "SD1",
+    "nota": "Base della piramide (CR-033, D21): il ruolo esegue su un ingresso delimitato; il suo lavoro lo rivede SD2, e per la classe di rischio un modello diverso."
   },
   "catalogo": [
     {
       "id": "T01",
       "task": "Glossario del progetto con termini da non mostrare, per lingua",
       "deliverable": "glossario in docs/ui/",
-      "seniority": "SD3",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T02",
       "task": "Testi per schermata e stato da contratto",
       "deliverable": "testi in docs/ui/testi/ con chiavi stabili",
-      "seniority": "SD2",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T03",
       "task": "Messaggi di errore e conferme delle azioni distruttive",
       "deliverable": "messaggi con cosa è successo, perché, cosa fare",
-      "seniority": "SD2",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T04",
       "task": "Versione nella seconda lingua",
       "deliverable": "catalogo completo nella seconda lingua",
-      "seniority": "SD3",
-      "note": "riscrittura per il pubblico, non traduzione letterale"
+      "seniority": "SD1",
+      "note": "riscrittura per il pubblico, non traduzione letterale",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T05",
       "task": "Ricerca dei termini vietati nel testo visibile",
       "deliverable": "elenco delle occorrenze",
       "seniority": "SD1",
-      "note": "controllo deterministico"
+      "note": "controllo deterministico",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": false
     },
     {
       "id": "T06",
       "task": "Controllo di completezza dei cataloghi per lingua",
       "deliverable": "elenco delle chiavi mancanti",
       "seniority": "SD1",
-      "note": ""
+      "note": "",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": false
     },
     {
       "id": "T07",
       "task": "Revisione linguistica di coerenza e leggibilità",
       "deliverable": "rapporto con proposte di testo",
-      "seniority": "SD3",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T08",
       "task": "Testi delle pagine pubbliche del prodotto o del metodo",
       "deliverable": "bozza bilingue, Golden Circle, registro da documento di metodo",
-      "seniority": "SD4",
-      "note": "testo pubblico, difficile da ritirare"
+      "seniority": "SD1",
+      "note": "testo pubblico, difficile da ritirare",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     },
     {
       "id": "T09",
       "task": "Scheda Do su tono o frase d'apertura",
       "deliverable": "scheda Do con due alternative",
-      "seniority": "SD4",
-      "note": ""
+      "seniority": "SD1",
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": false
     }
   ],
   "mode_role": [

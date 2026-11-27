@@ -8,7 +8,7 @@
 2. Copia nella cartella:
    - `CONTROLLORE.md` e `STATO.md`;
    - `tools/vista_manager.py`, il generatore della Vista del Manager;
-   - la Guida, come `guide/EIRAMAN-GUIDE.md` (The Eiraman Guide 1.0.0-rc.6, testo canonico inglese) e `guide/EIRAMAN-GUIDE.it.md` (traduzione italiana curata).
+   - la Guida, come `guide/EIRAMAN-GUIDE.md` (The Eiraman Guide 1.0.0-rc.7 candidata, testo canonico inglese) e `guide/EIRAMAN-GUIDE.it.md` (traduzione italiana curata).
 3. Apri una sessione di **Claude Code** o di **Codex** in quella cartella.
 4. Incolla questo messaggio, sostituendo la parte tra parentesi:
 
@@ -20,11 +20,13 @@ Per far partire il Coordinatore AI in automatico, rinomina o collega `CONTROLLOR
 - **Claude Code:** `CLAUDE.md`, che può contenere solo la riga `@CONTROLLORE.md`;
 - **Codex:** `AGENTS.md`.
 
-**Revisore AI.** Prima della prima Wave il Coordinatore AI prepara l'ambiente del Revisore AI (profilo `governo/revisore-ai`), che lavora in una sessione separata, con i soli file del suo ruolo e, dove disponibile, su un modello diverso da quello del Coordinatore AI. Se per avviarlo serve una tua azione, per esempio aprire una sessione con un altro fornitore, il Coordinatore AI te la chiede.
+**Revisore AI.** Prima della prima Wave il Coordinatore AI prepara l'ambiente del Revisore AI (profilo `governo/revisore-ai`), che lavora in una sessione separata, con i soli file del suo ruolo e, su un modello diverso da quello del Coordinatore AI (con il Coordinatore su Haiku, Sonnet, SD3) (con il Coordinatore su Haiku, Sonnet, SD3). Se per avviarlo serve una tua azione, per esempio aprire una sessione con un altro fornitore, il Coordinatore AI te la chiede.
 
-**Security Officer.** Il suo profilo (`governo/security-officer`) ha un allegato, `ALLEGATO.md`, con la checklist, i criteri e il formato del rapporto di sicurezza: il Coordinatore AI lo consegna all'agente insieme a `PROFILO.md` e a `FAMIGLIA.md`. Lo strumento `attiva_profilo.py` oggi non lo include nel file di attivazione: va aggiunto a mano. Senza l'allegato il Security Officer non classifica.
+**Security Officer.** Gira su un modello diverso da quello del Coordinatore AI (con il Coordinatore su Haiku, Sonnet, SD3). Il suo profilo (`governo/security-officer`) ha un allegato, `ALLEGATO.md`, con la checklist, i criteri e il formato del rapporto di sicurezza: il Coordinatore AI lo consegna all'agente insieme a `PROFILO.md` e a `FAMIGLIA.md`. Lo strumento `attiva_profilo.py` oggi non lo include nel file di attivazione: va aggiunto a mano. Senza l'allegato il Security Officer non classifica.
 
 **Controlli di sicurezza: fermare o annotare.** Nel primo messaggio il Coordinatore AI ti chiede se i controlli di sicurezza devono fermare il lavoro quando trovano un rischio (modalità bloccante) o annotarlo in un rapporto, il Security Report, che ricevi con ogni rilascio e di cui rispondi tu (modalità informativa). Se non scegli, vale l'informativa quando usi il metodo per conto tuo, non per un'organizzazione né con un suo incarico, anche se lo strumento lo useranno altri, per esempio i tuoi clienti; vale la bloccante in ogni altro caso, o nel dubbio; le regole della tua organizzazione possono imporre la bloccante. La modalità vale per tutto il progetto: per cambiarla serve un nuovo progetto. Un motore AI che gira su questo computer si usa solo per i compiti su cui ha superato le prove (oggi nessuno) e dopo la tua approvazione, con il mandato o con una decisione che il Coordinatore AI ti chiede prima (Guida §14).
+
+Il Manager umano parla con l'**Interprete**, non con il Coordinatore AI: i messaggi passano da lì, e fra agenti si usa Eiraman Wire.
 
 Per riprendere un progetto, apri una nuova sessione nella stessa cartella e scrivi: «Riprendi come Coordinatore AI Eiraman». Il registro in `eiraman/` conserva lo stato.
 

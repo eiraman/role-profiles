@@ -2,11 +2,11 @@
   "id": "revisore-privacy",
   "famiglia": "governo",
   "nome": "Revisore di privacy",
-  "versione": "0.4.1",
+  "versione": "0.5.0",
   "data": "2026-11-27",
-  "metodo": "The Eiraman Guide 1.0.0-rc.6; §3 «Context Consistency and Independence» e §7 (blinding), §14 «Classification mode» (due modalità di classificazione, rifiuti dei modelli), §13 (limiti dichiarati in modalità informativa), §7.1 «Fallback»",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §3 «Context Consistency and Independence» e §7 (blinding), §14 «Classification mode» (due modalità di classificazione, rifiuti dei modelli), §13 (limiti dichiarati in modalità informativa), §7.1 «Fallback»",
   "stato": "bozza non qualificata",
-  "piramide": "medio",
+  "piramide": "alto",
   "fasi": [
     "Scoperta",
     "Design e planning",
@@ -200,73 +200,101 @@
   "nome_en": "Privacy reviewer",
   "descrizione_breve_en": "AI reviewer of the privacy domain: in the Discovery group, and in other reviews the AI Coordinator assigns, it judges under hard blinding only the Principles and Decisions on personal data, with precise sources; it gives no legal opinions and does not replace the human reviewer of the domain.",
   "seniority": {
-    "minima": "SD2",
-    "massima": "SD4",
-    "nota": "La verifica di avvio è su specifica chiara; il giudizio su Principi e Decisioni che toccano dati personali richiede SD4, almeno pari al lavoro verificato."
+    "minima": "SD3",
+    "massima": "SD3",
+    "ruolo": "SD3",
+    "nota": "Scoperta che interpreta i bisogni delle persone, o revisione dei lavori SD2 e della classe di rischio (CR-033, D21); il suo lavoro lo rivede l'Interprete (SD4)."
   },
   "catalogo": [
     {
       "id": "T01",
       "task": "Verifica dell'ambiente e del proprio hard blinding",
       "deliverable": "esito di avvio con perimetro ricevuto, strumenti e modello rispetto agli esecutori",
-      "seniority": "SD2",
-      "note": "Controllo in gran parte deterministico."
+      "seniority": "SD3",
+      "note": "Controllo in gran parte deterministico.",
+      "tipo": "procedura",
+      "oracolo": "deterministico",
+      "classe_rischio": false
     },
     {
       "id": "T02",
       "task": "Revisione di privacy dei Principi",
       "deliverable": "scheda con esito, fonte e motivo per ogni Principio del dominio; «fuori ambito» per gli altri",
-      "seniority": "SD4",
-      "note": "Solo il dominio della privacy (Guida §8; Do-S09)."
+      "seniority": "SD3",
+      "note": "Solo il dominio della privacy (Guida §8; Do-S09).",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T03",
       "task": "Revisione di privacy delle Decisioni",
       "deliverable": "scheda con esito, fonte, condizione o domanda per ogni Decisione del dominio; «fuori ambito» per le altre",
-      "seniority": "SD4",
-      "note": "Solo il dominio della privacy (Guida §8; Do-S09)."
+      "seniority": "SD3",
+      "note": "Solo il dominio della privacy (Guida §8; Do-S09).",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T04",
       "task": "Punti aperti di privacy",
       "deliverable": "elenco delle informazioni mancanti (finalità, base giuridica dichiarata, conservazione, destinatari), con la domanda e la fase in cui chiuderle",
       "seniority": "SD3",
-      "note": "Un'informazione mancante non si presume."
+      "note": "Un'informazione mancante non si presume.",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T05",
       "task": "Mappa dei dati personali del pacchetto",
       "deliverable": "per ogni trattamento descritto: categorie di dati e di interessati, finalità e base giuridica dichiarate o mancanti, conservazione, fornitori",
       "seniority": "SD3",
-      "note": "Registra ciò che è dichiarato; non giudica la validità della base giuridica."
+      "note": "Registra ciò che è dichiarato; non giudica la validità della base giuridica.",
+      "tipo": "procedura",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T06",
       "task": "Segnalazione di fuori perimetro",
       "deliverable": "scheda al Coordinatore AI con l'elemento, il criterio della Guida §14 e l'articolo del GDPR che lo richiama",
-      "seniority": "SD4",
-      "note": "Non assegna la classe e non dà pareri legali."
+      "seniority": "SD3",
+      "note": "Non assegna la classe e non dà pareri legali.",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T07",
       "task": "Revisione di privacy affidata dal Coordinatore AI fuori dalla Discovery",
       "deliverable": "scheda di revisione su Principi e Decisioni rifiniti o su una Change Request",
-      "seniority": "SD4",
-      "note": "Stesso perimetro e stesso hard blinding della Discovery."
+      "seniority": "SD3",
+      "note": "Stesso perimetro e stesso hard blinding della Discovery.",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T08",
       "task": "Riesame dopo un nuovo giro",
       "deliverable": "esito sui soli elementi cambiati o contestati",
       "seniority": "SD3",
-      "note": ""
+      "note": "",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     },
     {
       "id": "T09",
       "task": "Controllo dei guardrail su fonti e dati ammessi",
       "deliverable": "esito del confronto fra contributi grezzi, registro dei giri e guardrail sui dati",
       "seniority": "SD3",
-      "note": "Solo quando il Coordinatore AI lo affida (controllore/CONTROLLORE.md §3 bis)."
+      "note": "Solo quando il Coordinatore AI lo affida (controllore/CONTROLLORE.md §3 bis).",
+      "tipo": "esperienza",
+      "oracolo": "rubrica",
+      "classe_rischio": true
     }
   ]
 }

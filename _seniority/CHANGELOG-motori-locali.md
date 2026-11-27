@@ -9,6 +9,23 @@ All notable changes to the local engines map are documented in this file: `motor
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-27
+
+**Local candidate, not published.** Local engine as a configuration of SD1 (Change Request CR-033, decision D16, which replaces CR-021 on this point). Bump: MINOR (0.1.1 to 0.2.0).
+
+### Changed
+
+- `MOTORE-LOCALE.md` and `motori-locali.json`: engines Qwen3.6-35B-A3B and Gemma 4 26B-A4B (SD1, reasoning off), Qwen3.6-27B and Gemma 4 31B (SD2, bench only, reasoning on), as in `seniority.json` 0.3.0.
+- The sentence «non è un livello di Seniority Digitale» is replaced: the qualified local engine is a configuration of SD1 (SD2 only after the bench).
+- Qualification is per class of task (type, oracle, input within threshold), not per single task. Fields `livello_sd`, `qualificazione_per_classe` and `classe` added.
+- Developers are admitted for SD1 or SD2 tasks with an oracle of qualified classes (before: excluded).
+- Method reference: Guida 1.0.0-rc.7.
+
+### Unchanged
+
+- All other rules: no network, real personal data only on the device, fixed output format, refusal without change of engine, use only with the mandate or a Do. Assigned tasks stay assigned; the fallback applies until qualification.
+
+
 ## [0.1.1] - 2026-11-27
 
 Alignment of profiles and families to the local engine map (Change Request CR-030, work package WP-30C). Bump: PATCH (0.1.0 to 0.1.1), because the map only gains a cross-reference and a format fix, with the same meaning. The engine stays «da qualificare», no task is added or assigned, no fallback changes.

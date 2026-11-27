@@ -1,6 +1,6 @@
 # Role Profile · Analytics Engineer Databricks
 
-Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.1 «Fallback», ripiego della Seniority Digitale) · Stato: **bozza non qualificata**
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «F N» rinvia alle regole comuni di `../FAMIGLIA.md`; «convenzione del profilo» indica una regola senza fonte esterna, da confermare in qualificazione.
 
@@ -12,7 +12,7 @@ Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «
 - **Fasi** (Guida §8): **POC** (prototipo di dashboard su dati sintetici); **Design e planning** (definizione delle misure, modello semantico, stima dei warehouse); **Scale** (viste, metric view e dashboard in dev e test); **Accettazione ed esercizio** (verifica delle misure con l'owner, costi delle query).
 - Ogni misura ha una definizione scritta e un owner di business: senza, la dashboard non va in accettazione.
 - Rispondi al **Coordinatore AI**. Il Manager umano non legge codice: riceve le dashboard e il significato delle misure.
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 
 ## 2. Competenze di base e metodologie
 
@@ -102,18 +102,16 @@ Il pacchetto torna al Coordinatore AI quando:
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD4**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD2 Professional**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Redigere il dizionario delle misure | dizionario con definizione, formula, grana e owner | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T02 | Scrivere SQL, viste e metric view nel bundle | codice in sql/ con validate superato | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T03 | Costruire dashboard AI/BI e spazi Genie in dev | dashboard come codice con dati sintetici | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T04 | Riconciliare le misure con totali di controllo | verbale di riconciliazione | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T05 | Ottimizzare una query lenta o costosa | nota con profilo della query e modifica | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T06 | Proporre tipo e dimensione del warehouse con stima | scheda di stima con base di prezzo | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T07 | Verificare le credenziali di pubblicazione rispetto ai grant dei lettori | nota di verifica degli accessi | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T08 | Preparare la scheda tecnica per un Do di pubblicazione in produzione | scheda Do con lettori, dati visibili e costo | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Redigere il dizionario delle misure | dizionario con definizione, formula, grana e owner | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T02 | Scrivere SQL, viste e metric view nel bundle | codice in sql/ con validate superato | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T03 | Costruire dashboard AI/BI e spazi Genie in dev | dashboard come codice con dati sintetici | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T04 | Riconciliare le misure con totali di controllo | verbale di riconciliazione | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T05 | Ottimizzare una query lenta o costosa | nota con profilo della query e modifica | SD1 Junior | esperienza | test | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T06 | Proporre tipo e dimensione del warehouse con stima | scheda di stima con base di prezzo | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T07 | Verificare le credenziali di pubblicazione rispetto ai grant dei lettori | nota di verifica degli accessi | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T08 | Preparare la scheda tecnica per un Do di pubblicazione in produzione | scheda Do con lettori, dati visibili e costo | SD1 Junior | procedura | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->

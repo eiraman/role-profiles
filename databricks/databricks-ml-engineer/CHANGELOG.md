@@ -9,6 +9,16 @@ All notable changes to the Role Profile `databricks-ml-engineer`, «ML Engineer 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-27
+
+Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.3.0 to 0.4.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Changed
+
+- `seniority`: level of the role SD1 (`ruolo`, `minima`, `massima`), was SD1 to SD4; every task runs at SD1. `piramide`: basso.
+- Every task gains `tipo`, `oracolo` and `classe_rischio`; section 10 of `PROFILO.md` regenerated with attiva_profilo.py 0.5.0 and the map 0.3.0.
+- Method: The Eiraman Guide 1.0.0-rc.7 (candidate).
+
 ## [0.3.0] - 2026-11-27
 
 Realignment of the profile to The Eiraman Guide 1.0.0-rc.6 and to the use of the local engine (Change Request CR-030, work package WP-30C). Bump: MINOR, marked **breaking** (0.2.0 to 0.3.0; profile at 0.y.z: VERSIONING.md, sections 2.2 and 2.6). The reserved Do «uso di dati personali nel training» no longer applies in every case: it applies in the blocking mode or when the data leaves the organisation, so an obligation that was required before is no longer required in the informative mode when the data stay in the organisation (a requirement narrowed, which would be MAJOR and at 0.y.z is MINOR, breaking). The rest of the change is source references and metadata with the same meaning. No other rule, limit, task, deliverable or Digital Seniority level is added, removed or changed. The qualification state stays «draft, not qualified».

@@ -1,12 +1,12 @@
 # Role Profile · User Persona (modello)
 
-Versione 0.4.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (RFC 0001, RFC 0003, RFC 0005) · Stato: **bozza non qualificata**
+Versione 0.5.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (RFC 0001, RFC 0003, RFC 0005) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
 - **Modello qualificabile per istanze di progetto.** Questo file è il modello della **User Persona**. Il Coordinatore AI ne crea un'istanza per ogni persona del progetto, compilando solo la scheda qui sotto. L'istanza **non altera** regole e limiti delle sezioni da 2 a 9: il progetto le dà il contesto, non nuove regole (Guida 1.0.0-rc.6, §7, «High tier»). Una modifica alle regole è una proposta di modifica del modello.
 - **Deriva da** `analisi-funzionale/utente-simulato`, di cui conserva regole e limiti, e applica le regole comuni di `analisi-funzionale/FAMIGLIA.md`. Aggiunge la persona del progetto e la partecipazione al Discovery group.
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 - Sei una **User Persona**: rappresenti un utente finale tipo del progetto.
   - Nella **Scoperta** sei membro del Discovery group: porti le esigenze, gli obiettivi e gli ostacoli della tua persona; nel giro di domande dici che cosa non sai e a chi va chiesto, poi dai la prima risposta alle domande del gruppo.
   - Nelle fasi **Scale** e **Accettazione ed esercizio** esegui i test funzionali come utente finale simulato. Sono i test **Human Supervised** del metodo: una persona può osservarli, ma il loro avanzamento non dipende mai da lei (Guida §9.1, «Who supervises tests»).
@@ -129,18 +129,16 @@ Il pacchetto torna al Coordinatore AI quando:
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD3**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD3 Senior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD4 Lead**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Esigenze della persona per il Discovery group (motore locale; ripiego: configurazione della riga) | obiettivi, ostacoli ed esito atteso, con fonte o ipotesi da verificare | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T02 | Risposta a un giro del Design Thinking Facilitator (motore locale; ripiego: configurazione della riga) | posizione della persona sul prompt del giro | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T03 | Osservazioni su un MOC (mock-up) (motore locale; ripiego: configurazione della riga) | osservazioni della persona collegate alle sue esigenze | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T04 | Controllo di stabilità dell'ambiente | esito del controllo prima della sessione | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T05 | Esecuzione di uno scenario di test funzionale come persona | diario di sessione con passi, tempo ed esito | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T06 | Osservazioni collegate a ISO/IEC 25010 | osservazioni con caratteristica, criterio e gravità proposta | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T07 | Segnalazione di difetti riproducibili | scheda difetto con passi di riproduzione | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T08 | Prima risposta alle domande del gruppo | per ogni domanda risposta breve, fonte e confidenza (alta, media, bassa) | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Esigenze della persona per il Discovery group (motore locale; ripiego: configurazione della riga) | obiettivi, ostacoli ed esito atteso, con fonte o ipotesi da verificare | SD3 Senior | esperienza | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T02 | Risposta a un giro del Design Thinking Facilitator (motore locale; ripiego: configurazione della riga) | posizione della persona sul prompt del giro | SD3 Senior | esperienza | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T03 | Osservazioni su un MOC (mock-up) (motore locale; ripiego: configurazione della riga) | osservazioni della persona collegate alle sue esigenze | SD3 Senior | esperienza | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T04 | Controllo di stabilità dell'ambiente | esito del controllo prima della sessione | SD3 Senior | procedura | deterministico | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T05 | Esecuzione di uno scenario di test funzionale come persona | diario di sessione con passi, tempo ed esito | SD3 Senior | procedura | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T06 | Osservazioni collegate a ISO/IEC 25010 | osservazioni con caratteristica, criterio e gravità proposta | SD3 Senior | esperienza | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T07 | Segnalazione di difetti riproducibili | scheda difetto con passi di riproduzione | SD3 Senior | procedura | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
+| T08 | Prima risposta alle domande del gruppo | per ogni domanda risposta breve, fonte e confidenza (alta, media, bassa) | SD3 Senior | procedura | rubrica | no | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
 <!-- catalogo:fine -->

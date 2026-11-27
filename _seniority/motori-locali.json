@@ -1,27 +1,176 @@
 {
-  "versione": "0.1.1",
+  "versione": "0.2.0",
   "data": "2026-11-27",
-  "nota": "Motori locali del registro. Le regole comuni sono in MOTORE-LOCALE.md e valgono per ogni compito. Un motore locale non è un livello di Seniority Digitale: il compito porta nel catalogo del profilo il livello del suo ripiego. Nessun compito è qualificato: finché manca la qualificazione, non ancora provata o fallita, il motore non si usa per quel compito in un progetto e vale il ripiego (decisione CR-021); le prove di qualificazione si fanno su casi a risposta nota, fuori da ogni progetto. Un motore locale si usa solo dopo che il Manager umano ne ha approvato l'uso con il mandato o, prima del mandato, con un Do: in modalità informativa per la Guida 1.0.0-rc.6, §14; in bloccante per convenzione del registro. Un rifiuto non apre il ripiego e non passa a un altro motore. Ogni FAMIGLIA.md dichiara lo stesso nel paragrafo «Motore locale»: i profili e le famiglie non elencati qui non hanno compiti affidati.",
+  "nota": "Motori locali del registro. Le regole comuni sono in MOTORE-LOCALE.md e valgono per ogni compito. Dalla 0.2.0 (CR-033, decisione D16, che sostituisce CR-021 su questo punto) il motore locale qualificato è una configurazione di SD1 (e di SD2 solo dopo il banco), come in seniority.json. La qualificazione si fa per classe di task (tipo, oracolo, ingresso entro soglia), non per singolo task. Nessuna classe è qualificata: finché manca la qualificazione, non ancora provata o fallita, il motore non si usa per quel compito in un progetto e vale il ripiego; le prove di qualificazione si fanno su casi a risposta nota, fuori da ogni progetto. Un motore locale si usa solo dopo che il Manager umano ne ha approvato l'uso con il mandato o, prima del mandato, con un Do: in modalità informativa per la Guida 1.0.0-rc.7, §14; in bloccante per convenzione del registro. Un rifiuto non apre il ripiego e non passa a un altro motore. Ogni FAMIGLIA.md dichiara lo stesso nel paragrafo «Motore locale»: i profili e le famiglie non elencati qui non hanno compiti affidati.",
   "motori": [
+    {
+      "id": "qwen3.6-35b-a3b-locale",
+      "nome": "Qwen3.6-35B-A3B (MoE, locale)",
+      "descrizione": "Qwen3.6, mixture of experts da 35 miliardi di parametri (3 attivi), eseguito in locale",
+      "fornitore_pesi": "Alibaba (Qwen)",
+      "tipo": "locale",
+      "livello_sd": "SD1",
+      "ragionamento": "off",
+      "requisito": "circa 48 GB di memoria unificata a 8 bit",
+      "stato": "da qualificare per classe di task",
+      "rete": "solo loopback; nessun accesso in uscita; nessun retrieval",
+      "configurazione": "runtime, quantizzazione e versione dei pesi da registrare a ogni esecuzione; una configurazione diversa da quella qualificata è un motore diverso ai fini della qualificazione",
+      "dati_personali_reali": "ammessi solo sul dispositivo di chi ha titolo a trattarli, che avvia il motore (in modalità informativa vale come avvio l'approvazione del motore locale con il mandato o, prima del mandato, con un Do); in uscita solo conteggi, categorie e segnalazioni in formato fisso, controllato da uno strumento deterministico"
+    },
+    {
+      "id": "gemma-4-26b-a4b-locale",
+      "nome": "Gemma 4 26B-A4B (MoE, locale)",
+      "descrizione": "Gemma 4, mixture of experts da 26 miliardi di parametri (4 attivi), eseguito in locale",
+      "fornitore_pesi": "Google",
+      "tipo": "locale",
+      "livello_sd": "SD1",
+      "ragionamento": "off",
+      "requisito": "circa 24 GB a 4 bit",
+      "stato": "da qualificare per classe di task",
+      "rete": "solo loopback; nessun accesso in uscita; nessun retrieval",
+      "configurazione": "runtime, quantizzazione e versione dei pesi da registrare a ogni esecuzione; una configurazione diversa da quella qualificata è un motore diverso ai fini della qualificazione",
+      "dati_personali_reali": "ammessi solo sul dispositivo di chi ha titolo a trattarli, che avvia il motore (in modalità informativa vale come avvio l'approvazione del motore locale con il mandato o, prima del mandato, con un Do); in uscita solo conteggi, categorie e segnalazioni in formato fisso, controllato da uno strumento deterministico"
+    },
+    {
+      "id": "qwen3.6-27b-locale",
+      "nome": "Qwen3.6-27B (densa, locale)",
+      "descrizione": "Qwen3.6, versione densa da 27 miliardi di parametri, eseguita in locale",
+      "fornitore_pesi": "Alibaba (Qwen)",
+      "tipo": "locale",
+      "livello_sd": "SD2",
+      "ragionamento": "on",
+      "requisito": "circa 32 GB a 4 bit",
+      "stato": "solo braccio di prova sul banco, per classi di task con oracolo",
+      "rete": "solo loopback; nessun accesso in uscita; nessun retrieval",
+      "configurazione": "runtime, quantizzazione e versione dei pesi da registrare a ogni esecuzione; una configurazione diversa da quella qualificata è un motore diverso ai fini della qualificazione",
+      "dati_personali_reali": "ammessi solo sul dispositivo di chi ha titolo a trattarli, che avvia il motore (in modalità informativa vale come avvio l'approvazione del motore locale con il mandato o, prima del mandato, con un Do); in uscita solo conteggi, categorie e segnalazioni in formato fisso, controllato da uno strumento deterministico"
+    },
     {
       "id": "gemma-4-31b-locale",
       "nome": "Gemma 4 31B (densa, locale)",
       "descrizione": "Gemma 4, versione densa da 31 miliardi di parametri, eseguita in locale",
       "fornitore_pesi": "Google",
       "tipo": "locale",
-      "stato": "da qualificare",
+      "livello_sd": "SD2",
+      "ragionamento": "on",
+      "requisito": "circa 32 GB a 4 bit",
+      "stato": "solo braccio di prova sul banco, per classi di task con oracolo",
       "rete": "solo loopback; nessun accesso in uscita; nessun retrieval",
       "configurazione": "runtime, quantizzazione e versione dei pesi da registrare a ogni esecuzione; una configurazione diversa da quella qualificata è un motore diverso ai fini della qualificazione",
       "dati_personali_reali": "ammessi solo sul dispositivo di chi ha titolo a trattarli, che avvia il motore (in modalità informativa vale come avvio l'approvazione del motore locale con il mandato o, prima del mandato, con un Do); in uscita solo conteggi, categorie e segnalazioni in formato fisso, controllato da uno strumento deterministico"
     }
   ],
   "compiti": [
-    {"profilo": "controllore", "compito": "controllo del messaggio prima dell'invio al Manager umano", "ingresso_max": "1.500 parole, indicativo, da tarare", "ripiego": "motore del Coordinatore AI, dichiarato", "qualificazione": {"soglia": "da fissare prima della prova", "esito": null, "data": null}},
-    {"profilo": "controllore", "compito": "confronto fra profilo di rischio originale e versione in linguaggio di business", "ingresso_max": "3.000 parole per coppia di punti, indicativo, da tarare", "ripiego": "motore del Coordinatore AI, dichiarato", "qualificazione": {"soglia": "da fissare prima della prova", "esito": null, "data": null}},
-    {"profilo": "controllore", "compito": "riassunti dei registri per la Vista del Manager", "ingresso_max": "2.000 parole di registro, indicativo, da tarare", "ripiego": "testo del registro senza riassunto", "qualificazione": {"soglia": "da fissare prima della prova", "esito": null, "data": null}},
-    {"profilo": "governo/security-officer", "task": "T11", "compito": "lettura dei file reali per la checklist", "ingresso_max": "3.000 parole o 200 righe per parte, indicativo, da tarare", "ripiego": "in modalità bloccante domanda di fatto al Manager umano (T03); in modalità informativa nessuna lettura, «non determinato» nel Security Report (B7); mai i dati fuori dal dispositivo", "qualificazione": {"soglia": "da fissare prima della prova", "esito": null, "data": null}},
-    {"profilo": "governo/security-officer", "task": "T12", "compito": "verifica dei residui dopo il mascheramento", "ingresso_max": "3.000 parole o 200 righe per parte, indicativo, da tarare", "ripiego": "solo lo strumento deterministico della regola di mascheramento; mai i dati fuori dal dispositivo", "qualificazione": {"soglia": "da fissare prima della prova", "esito": null, "data": null}},
-    {"profilo": "_modello/user-persona", "task": "T01, T02, T03", "nota": "non comprende T08, la prima risposta alle domande del gruppo, che resta sulla configurazione della riga (decisione CR-023)", "compito": "esigenze, risposte ai giri e osservazioni su un mock-up nella Scoperta", "ingresso_max": "4.000 parole, indicativo, da tarare", "ripiego": "configurazione della riga del catalogo", "qualificazione": {"soglia": "da fissare prima della prova", "esito": null, "data": null}}
+    {
+      "profilo": "controllore",
+      "compito": "controllo del messaggio prima dell'invio al Manager umano",
+      "ingresso_max": "1.500 parole, indicativo, da tarare",
+      "ripiego": "motore del Coordinatore AI, dichiarato",
+      "qualificazione": {
+        "soglia": "da fissare prima della prova",
+        "esito": null,
+        "data": null
+      },
+      "classe": {
+        "tipo": "procedura",
+        "oracolo": "da dichiarare con la classe",
+        "ingresso": "entro la soglia di ingresso_max"
+      },
+      "livello_sd": "SD1"
+    },
+    {
+      "profilo": "controllore",
+      "compito": "confronto fra profilo di rischio originale e versione in linguaggio di business",
+      "ingresso_max": "3.000 parole per coppia di punti, indicativo, da tarare",
+      "ripiego": "motore del Coordinatore AI, dichiarato",
+      "qualificazione": {
+        "soglia": "da fissare prima della prova",
+        "esito": null,
+        "data": null
+      },
+      "classe": {
+        "tipo": "procedura",
+        "oracolo": "da dichiarare con la classe",
+        "ingresso": "entro la soglia di ingresso_max"
+      },
+      "livello_sd": "SD1"
+    },
+    {
+      "profilo": "controllore",
+      "compito": "riassunti dei registri per la Vista del Manager",
+      "ingresso_max": "2.000 parole di registro, indicativo, da tarare",
+      "ripiego": "testo del registro senza riassunto",
+      "qualificazione": {
+        "soglia": "da fissare prima della prova",
+        "esito": null,
+        "data": null
+      },
+      "classe": {
+        "tipo": "procedura",
+        "oracolo": "da dichiarare con la classe",
+        "ingresso": "entro la soglia di ingresso_max"
+      },
+      "livello_sd": "SD1"
+    },
+    {
+      "profilo": "governo/security-officer",
+      "task": "T11",
+      "compito": "lettura dei file reali per la checklist",
+      "ingresso_max": "3.000 parole o 200 righe per parte, indicativo, da tarare",
+      "ripiego": "in modalità bloccante domanda di fatto al Manager umano (T03); in modalità informativa nessuna lettura, «non determinato» nel Security Report (B7); mai i dati fuori dal dispositivo",
+      "qualificazione": {
+        "soglia": "da fissare prima della prova",
+        "esito": null,
+        "data": null
+      },
+      "classe": {
+        "tipo": "procedura",
+        "oracolo": "da dichiarare con la classe",
+        "ingresso": "entro la soglia di ingresso_max"
+      },
+      "livello_sd": "SD1"
+    },
+    {
+      "profilo": "governo/security-officer",
+      "task": "T12",
+      "compito": "verifica dei residui dopo il mascheramento",
+      "ingresso_max": "3.000 parole o 200 righe per parte, indicativo, da tarare",
+      "ripiego": "solo lo strumento deterministico della regola di mascheramento; mai i dati fuori dal dispositivo",
+      "qualificazione": {
+        "soglia": "da fissare prima della prova",
+        "esito": null,
+        "data": null
+      },
+      "classe": {
+        "tipo": "procedura",
+        "oracolo": "da dichiarare con la classe",
+        "ingresso": "entro la soglia di ingresso_max"
+      },
+      "livello_sd": "SD1"
+    },
+    {
+      "profilo": "_modello/user-persona",
+      "task": "T01, T02, T03",
+      "nota": "non comprende T08, la prima risposta alle domande del gruppo, che resta sulla configurazione della riga (decisione CR-023)",
+      "compito": "esigenze, risposte ai giri e osservazioni su un mock-up nella Scoperta",
+      "ingresso_max": "4.000 parole, indicativo, da tarare",
+      "ripiego": "configurazione della riga del catalogo",
+      "qualificazione": {
+        "soglia": "da fissare prima della prova",
+        "esito": null,
+        "data": null
+      },
+      "classe": {
+        "tipo": "procedura",
+        "oracolo": "da dichiarare con la classe",
+        "ingresso": "entro la soglia di ingresso_max"
+      },
+      "livello_sd": "SD1"
+    }
   ],
-  "da_qualificare_senza_compiti": ["governo/revisore-ai", "analisi-funzionale/facilitatore-design-thinking"]
+  "da_qualificare_senza_compiti": [
+    "governo/revisore-ai",
+    "analisi-funzionale/facilitatore-design-thinking"
+  ],
+  "qualificazione_per_classe": "La qualificazione vale per una classe di task, definita da tipo, oracolo e ingresso entro soglia. Si fa con casi a risposta nota e una soglia fissata prima della prova. I compiti elencati sotto appartengono ciascuno a una classe; la qualificazione della classe li copre, ma ogni compito resta con ingresso entro la sua soglia."
 }

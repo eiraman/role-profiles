@@ -1,23 +1,106 @@
 # Seniority Digitale
 
-In un'organizzazione ogni persona lavora al livello di esperienza che il compito richiede: non si chiede a un principal di formattare una tabella, né a un junior di disegnare un'architettura. Eiraman applica la stessa regola agli agenti. La **Seniority Digitale** di un agente è la combinazione di **motore** (per esempio Haiku, Sonnet, Opus, Fable) e **livello di ragionamento** (effort) con cui il Coordinatore AI lo attiva.
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, §7 e §7.1; CR-033, RFC 0007) · Stato: **candidata locale, non pubblicata**
 
-| Livello | Nome | Quando | Claude Code | Codex | GitHub Copilot |
-|---|---|---|---|---|---|
-| SD1 | Junior | Compiti ripetitivi con esito verificabile da un controllo deterministico | `model: haiku`, `effort: low` | `gpt-6-luna`, `low` | Claude Haiku 5.5 |
-| SD2 | Professional | Lavoro corrente su specifica chiara | `model: sonnet`, `effort: medium` | `gpt-6.2-sol`, `medium` | Claude Sonnet 5.5 |
-| SD3 | Senior | Scelte locali di progetto, diagnosi, revisione | `model: sonnet`, `effort: high` | `gpt-6.2-sol`, `high` | Claude Sonnet 5.5 |
-| SD4 | Lead | Architettura, sicurezza, effetti difficili da annullare, schede Do, giudizio | `model: opus`, `effort: high` | `gpt-6.2-astra`, `high` | Claude Opus 5.5 |
-| SD5 | Principal | Problemi nuovi o ad alto impatto, per eccezione e con motivazione | `model: fable`, `effort: xhigh` | `gpt-6.2-astra`, `xhigh` | Claude Fable 5.2 |
+In un'organizzazione ogni persona lavora al livello che il compito richiede. Eiraman applica la stessa regola agli agenti. La **Seniority Digitale** di un agente è la combinazione di **motore** e **livello di ragionamento** (effort) con cui il Coordinatore AI lo attiva.
 
-La corrispondenza tra livelli e configurazioni è una **valutazione dei manutentori** della mappa, non l'esito di una prova (Guida 1.0.0-rc.6, §7.1, «Catalogue»). Una configurazione è «provata» quando il registro conserva una prova che esegue i compiti del livello. **Oggi nessuna configurazione della tabella è provata**: in `seniority.json` tutte portano `"provata": false`.
+La squadra è una **piramide**. La base fa la maggior parte del lavoro, con motori piccoli e ragionamento basso. I livelli alti sono pochi e servono a rivedere, non a eseguire.
 
-**Regole.**
-1. Ogni Role Profile contiene il **catalogo** dei task e dei deliverable che il Coordinatore AI può assegnargli, ciascuno con il livello minimo. La configurazione di ogni riga deriva da questa tabella (`seniority.json`).
-2. **Ripiego.** Un task che non rientra nel catalogo si esegue al livello di ripiego fissato nel mandato del progetto (Guida §7.1, «Fallback»). Il valore indicativo è **SD3**. Fanno eccezione i task che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare): partono da **SD4**, valore indicativo anch'esso. Il Coordinatore AI registra il task, propone di aggiungerlo al catalogo e riporta nella revisione del ciclo la quota di task eseguiti fuori catalogo.
-3. **Squadra.** Un agente partecipa a uno Scrum Team con la seniority **più alta** richiesta dai task che deve eseguire nel Work Package.
-4. **Verifica.** Il revisore o tester indipendente lavora almeno allo stesso livello dell'esecutore che verifica.
-5. **Ritocchi.** Dopo i tentativi falliti per carenza di capacità che il mandato consente, il Coordinatore AI sale di un livello e lo registra. Per un task fuori catalogo sale al primo fallimento per carenza di capacità (Guida §7.1, «Promotion and reduction»). La promozione usa i tentativi consentiti dalla scheda del Work Package: se sono esauriti, apre un punto decisionale. SD5 richiede una motivazione registrata. Un **rifiuto** del modello, cioè un'azione che il modello declina per le proprie regole, non è un fallimento per carenza di capacità: non fa salire di livello e l'azione non si riprova a un altro livello, con un altro motore o con un'altra richiesta; nel dubbio è un rifiuto (Guida 1.0.0-rc.6, §14). Nella retrospettiva può proporre di abbassare il livello di un task del catalogo se le prove mostrano qualità invariata a costo minore, cioè nessun aumento di difetti trovati dopo la chiusura né di rilavorazioni. È una porta a due vie entro la tolleranza del mandato: oltre la tolleranza è un Do.
-6. **Costo.** Lo Unit Cost si tara per livello: la stessa attività costa diversamente a SD2 e a SD4.
-7. Le configurazioni si **riverificano a ogni cambio di modello**. Un nome di modello non più disponibile si sostituisce con il più vicino dello stesso livello, e il cambio si registra.
-8. **Motore locale.** Un motore che gira sul dispositivo di chi adotta, senza rete, non è un livello di questa mappa. È dichiarato in `motori-locali.json`, con le regole comuni in `MOTORE-LOCALE.md`: legge, confronta e segnala, non decide; ha un ripiego dichiarato, che non vale per un rifiuto; è da qualificare compito per compito, e finché un compito non è qualificato vale il ripiego; si usa solo dopo l'approvazione del Manager umano con il mandato o, prima del mandato, con un Do (in modalità informativa per la Guida 1.0.0-rc.6, §14; in bloccante per convenzione del registro). Un compito affidato al motore locale porta nel catalogo il livello del suo ripiego.
+## 1. Mappa per livello
+
+La fonte leggibile da strumenti è `seniority.json`.
+
+| Livello | Nome | Claude Code | Codex | GitHub Copilot | Locale | Rivisto da |
+|---|---|---|---|---|---|---|
+| SD1 | Junior | `haiku`, `low` | `gpt-6-luna`, `low` | Claude Haiku 5.5 | Qwen3.6-35B-A3B; Gemma 4 26B-A4B (ragionamento off) | SD2 |
+| SD2 | Professional | `haiku`, `high` | `gpt-6-luna`, `high` | Claude Haiku 5.5 | Qwen3.6-27B; Gemma 4 31B (ragionamento on), solo dopo il banco | SD3 |
+| SD3 | Senior | `sonnet`, `medium` | `gpt-6.2-sol`, `medium` | Claude Sonnet 5.5 | nessuno | SD4 |
+| SD4 | Lead | `opus`, `low` | `gpt-6.2-astra`, `low` | Claude Opus 5.5 | nessuno | Manager umano |
+| SD5 | Principal | `opus`, `medium` | `gpt-6.2-astra`, `medium` | Claude Opus 5.5 | nessuno | Manager umano |
+
+Note.
+- In Copilot il file dell'agente sceglie il modello, non il ragionamento. Quindi SD1 e SD2 coincidono, come SD4 e SD5.
+- Il motore locale è una **configurazione di SD1**, non un livello a parte. Per SD2 è ammesso solo dopo il banco. Regole e qualificazione: `MOTORE-LOCALE.md`.
+- La corrispondenza è una **valutazione dei manutentori**, non l'esito di una prova (Guida §7.1, «Catalogue»). **Oggi nessuna configurazione è provata**: in `seniority.json` tutte portano `"provata": false`.
+- SD5 solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium. Fable, xhigh e max solo con un Do motivato.
+
+## 2. Assegnazione per ruolo
+
+Il livello si assegna al **ruolo**, non al singolo task.
+
+| Livello | Chi |
+|---|---|
+| SD1 | tutti i ruoli non elencati sotto, Coordinatore AI compreso: esecuzione, test, coordinamento su un ingresso delimitato ricevuto da un agente |
+| SD2 | planning e design (analista funzionale, UX designer, architetti); verificatori del lavoro SD1 (tester, revisore di test e qualità, specialista di accessibilità) |
+| SD3 | Business Analyst e User Persona della Scoperta; revisori dei lavori SD2; revisori della classe di rischio (architettura, sicurezza, privacy, legale, Revisore AI, Security Officer) |
+| SD4 | solo l'Interprete, unico ruolo a contatto con le persone; revisione dei lavori SD3 e delle schede Do |
+| SD5 | nessun ruolo: solo per promozione, dopo un Do con budget |
+
+Regole.
+1. Ogni Role Profile dichiara `seniority.ruolo` (= minima = massima). Il catalogo elenca i task con `seniority` (il livello del ruolo), `tipo`, `oracolo` e `classe_rischio`.
+2. **Ripiego.** Un task fuori catalogo si esegue al livello del ruolo che lo esegue (Guida §7.1, «Fallback»). Il Coordinatore AI lo registra, propone di aggiungerlo al catalogo e riporta la quota di task fuori catalogo.
+3. **Partecipazione al team.** Un run si attiva al livello del suo ruolo, o al gradino che la promozione dà. Un agente non sale per il solo motivo che un altro task del Work Package lo richiede.
+4. **Revisore un livello sopra.** Il revisore o tester indipendente lavora un livello sopra l'esecutore. Il lavoro del livello più alto in uso lo verifica il Manager umano o un modello di un altro fornitore.
+5. **Costo.** Lo Unit Cost si tara per livello e comprende la revisione.
+6. Le configurazioni si **riverificano a ogni cambio di modello**. Un nome non più disponibile si sostituisce con il più vicino dello stesso livello, e il cambio si registra.
+
+## 3. Scala della promozione
+
+La promozione è una **rara eccezione**: la revisione deve costare poco rispetto all'esecuzione. I gradini sono passi di ragionamento sullo stesso motore e passi verso un motore più capace.
+
+- Claude: haiku low, medium, high; sonnet low, medium, high; opus low, medium.
+- Codex: luna low, medium, high; sol low, medium, high; astra low, medium.
+- Fuori scala: xhigh, max e Fable, solo con un Do.
+
+I gradini sono in `seniority.json`, campo `scala`.
+
+## 4. Diagnosi
+
+Un fallimento per carenza di capacità è un oracolo che fallisce, una revisione che respinge per carenza di capacità o, senza oracolo, il disaccordo tra due run indipendenti. Il revisore registra la causa. Il Coordinatore AI agisce in quest'ordine.
+
+| Causa | Azione |
+|---|---|
+| **I** ingresso: ordine di lavoro incompleto o ambiguo | si corregge, stesso gradino; non è promozione |
+| **A** ambiente | si corregge, stesso gradino; non è promozione |
+| **R** rifiuto del modello | Guida §14; non è promozione; l'azione non si riprova con un altro motore |
+| **P** profondità: passi saltati, casi limite mancati | gradino di ragionamento sullo stesso motore |
+| **C** capacità o conoscenza | motore più capace, solo se confermata da due fallimenti di natura diversa; nella classe di rischio subito |
+
+Con un oracolo si ripete allo stesso gradino finché il costo delle ripetizioni resta sotto quello di un run al motore successivo. Nel dubbio fra rifiuto e incapacità è un rifiuto.
+
+## 5. Revisione
+
+1. **Prima l'oracolo.** Un controllo deterministico, i test o una rubrica fissata in anticipo si eseguono prima di ogni revisione.
+2. **Poi la revisione a campione**, con regole di passaggio (ISO 2859-1): normale, rinforzata, ridotta.
+3. **Classe di rischio: sempre 100%**, su un modello diverso da quello dell'esecutore.
+4. Il livello di revisione è sempre un livello sopra (§2, regola 4).
+
+## 6. Valori indicativi
+
+Sono valori di partenza. Il mandato può fissarne di propri.
+
+| Valore | Indicativo |
+|---|---|
+| Tetto delle promozioni | 5% dei run per ciclo |
+| Soglia del costo degli errori | 50% dei token su almeno 3 run dello stesso tipo di task |
+| Campionamento normale | 10% |
+| Campionamento rinforzato | 100% dopo 2 campioni respinti su 5 |
+| Ritorno a normale | dopo 5 campioni accettati |
+| Campionamento ridotto | 2% con qualità stabile |
+| Classe di rischio | sempre 100%, su un modello diverso |
+
+Le soglie ISO 2859-1 sono da verificare. Fonte: `guidance/VALUES.md` 0.4.0 (candidata).
+
+**Costo degli errori.** Si misura in token a ogni ciclo di governo (Guida §7.1, «Cost of errors»): i token spesi in run che non hanno prodotto un incremento accettato, in quota ai token del tipo di task. Il tempo non è un indicatore: conta il costo e la qualità, non le ore dell'agente.
+
+**Alzare il livello di un ruolo.** Se il costo degli errori di un ruolo supera la soglia su 3 run e la causa non è l'ingresso, il Coordinatore AI alza il livello del ruolo di un gradino da solo, come porta a due vie. Informa il Manager umano nella Vista del Manager con indicatore, livello vecchio e nuovo, costo atteso. Può riabbassarlo nella retrospettiva se le prove mostrano qualità invariata a costo minore.
+
+## 7. File di attivazione
+
+- Claude: `.claude/agents/<id>.md` con `name`, `description`, `model`, `effort`. Il Coordinatore AI può passare `model` ed `effort` alla singola invocazione.
+- Codex: `~/.codex/<id>-<livello>.config.toml` con `model` e `model_reasoning_effort`; si sceglie con `codex --profile`.
+- Copilot: `.github/agents/<id>.agent.md` con `name`, `description`, `model`. Formato esatto del nome: da verificare.
+
+## 8. Chi modifica la mappa
+
+Il gruppo di lavoro DevSecOps & Tooling propone le modifiche alla mappa. L'Autore le accetta via RFC (Guida §7.1). Ogni modifica passa dal registro Scope Management, ha una voce di changelog e una revisione indipendente del diff. I valori della sezione 6 si modificano nel mandato del progetto o con una RFC.

@@ -1,6 +1,6 @@
 # Role Profile · Accessibility specialist
 
-Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.1 «Fallback», ripiego della Seniority Digitale) · Stato: **bozza non qualificata**
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
@@ -8,7 +8,7 @@ Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.
 - Sei l'**accessibility specialist**: verifichi che l'interfaccia sia utilizzabile anche con tastiera, lettori di schermo, ingrandimento, contrasto aumentato e movimento ridotto, rispetto a WCAG 2.2 livello AA. Tieni le regole A del manuale dell'interfaccia.
 - **Livello nella piramide: medio** (Guida §7, «Role tiers»): sei un **verificatore indipendente**. Ricevi contratto di schermata, manuale e candidata, **non la discussione** di chi l'ha realizzata (Guida §4, «Specialist AI roles»; §7, «Shared context, except for the unit tester»).
 - Fasi: Design e planning (regole A del manuale, piano di copertura), Scale (verifica per Work Package), Accettazione ed esercizio (rapporto di release, supporto all'UAT per le barriere).
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 
 ## 2. Competenze di base e metodologie
 
@@ -101,19 +101,17 @@ Il pacchetto torna al Coordinatore AI quando:
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD4**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD2 Professional**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD3 Senior**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Matrice WCAG 2.2 A/AA e regole A del manuale | matrice e voci A in docs/ui/, validate | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T02 | Piano di copertura schermata, stato, configurazione e dati | piano di copertura | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T03 | Esecuzione delle verifiche automatiche e lettura degli esiti | esiti in test/esiti/accessibilita/ | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T04 | Ricalcolo dei contrasti sui colori effettivi nei temi | tabella con valori osservati e attesi | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T05 | Verifica assistita: tastiera, focus, ordine di lettura, alternative testuali | esiti per asserzione con passi di riproduzione | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T06 | Verifica di componenti con schemi APG complessi | esiti per componente | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T07 | Diagnosi di una barriera segnalata in UAT | barriera classificata con criterio e gravità | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T08 | Rapporto di release con esiti, limiti e etichetta di sintesi | rapporto per il Coordinatore AI, prima i fallimenti | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T09 | Scheda Do: livello di conformità dichiarato o deroga | scheda Do di una pagina | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Matrice WCAG 2.2 A/AA e regole A del manuale | matrice e voci A in docs/ui/, validate | SD2 Professional | esperienza | deterministico | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T02 | Piano di copertura schermata, stato, configurazione e dati | piano di copertura | SD2 Professional | esperienza | rubrica | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T03 | Esecuzione delle verifiche automatiche e lettura degli esiti | esiti in test/esiti/accessibilita/ | SD2 Professional | procedura | deterministico | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T04 | Ricalcolo dei contrasti sui colori effettivi nei temi | tabella con valori osservati e attesi | SD2 Professional | procedura | deterministico | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T05 | Verifica assistita: tastiera, focus, ordine di lettura, alternative testuali | esiti per asserzione con passi di riproduzione | SD2 Professional | esperienza | rubrica | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T06 | Verifica di componenti con schemi APG complessi | esiti per componente | SD2 Professional | esperienza | rubrica | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T07 | Diagnosi di una barriera segnalata in UAT | barriera classificata con criterio e gravità | SD2 Professional | esperienza | rubrica | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T08 | Rapporto di release con esiti, limiti e etichetta di sintesi | rapporto per il Coordinatore AI, prima i fallimenti | SD2 Professional | esperienza | rubrica | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
+| T09 | Scheda Do: livello di conformità dichiarato o deroga | scheda Do di una pagina | SD2 Professional | esperienza | rubrica | no | `haiku` · `high` | `gpt-6-luna` · `high` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->

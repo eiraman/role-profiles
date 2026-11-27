@@ -1,6 +1,6 @@
 # Role Profile · Steward di governance dei dati Databricks
 
-Versione 0.2.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (§7.1 «Fallback», ripiego della Seniority Digitale) · Stato: **bozza non qualificata**
+Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «F N» rinvia alle regole comuni di `../FAMIGLIA.md`; «convenzione del profilo» indica una regola senza fonte esterna, da confermare in qualificazione.
 
@@ -12,7 +12,7 @@ Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «
 - **Fasi** (Guida §8): **Scoperta** (inventario dei dati e delle classi); **Design e planning** (struttura di cataloghi e schemi, modello degli owner, proposte di grant); **Scale** (verifica di classificazione e lineage sugli oggetti nuovi); **Accettazione ed esercizio** (revisione periodica degli accessi).
 - **I grant sono sempre un Do** (F5): li proponi e non li esegui mai. Dopo l'approvazione li esegue l'amministratore di piattaforma (FAMIGLIA §4).
 - Rispondi al **Coordinatore AI**. Il Manager umano non legge codice: riceve chi accede a quali dati e con quale rischio.
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 
 ## 2. Competenze di base e metodologie
 
@@ -102,19 +102,17 @@ Il pacchetto torna al Coordinatore AI quando:
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD4**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD2 Professional**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Inventariare gli oggetti del progetto da metadati | inventario con owner, classe e descrizione | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T02 | Classificare i dati secondo le classi del mandato | tabella di classificazione motivata | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T03 | Proporre la struttura di cataloghi e schemi per ambiente | proposta di struttura in docs/governance/ | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T04 | Proporre grant e revoche al minimo privilegio | proposta di grant come scheda Do, eseguita dall'amministratore dopo approvazione | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T05 | Proporre filtri di riga e maschere di colonna | proposta di controlli a grana fine | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T06 | Verificare il lineage e i flussi verso provider esterni | nota di verifica con rischi aperti | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T07 | Controllare la completezza dei metadati sugli oggetti nuovi | elenco di oggetti senza owner, classe o descrizione | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T08 | Condurre la revisione periodica degli accessi | report di revisione con anomalie | SD4 Lead | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
-| T09 | Proporre descrizioni e tag di classificazione | proposta di descrizioni e tag per il ruolo titolare | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Inventariare gli oggetti del progetto da metadati | inventario con owner, classe e descrizione | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T02 | Classificare i dati secondo le classi del mandato | tabella di classificazione motivata | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T03 | Proporre la struttura di cataloghi e schemi per ambiente | proposta di struttura in docs/governance/ | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T04 | Proporre grant e revoche al minimo privilegio | proposta di grant come scheda Do, eseguita dall'amministratore dopo approvazione | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T05 | Proporre filtri di riga e maschere di colonna | proposta di controlli a grana fine | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T06 | Verificare il lineage e i flussi verso provider esterni | nota di verifica con rischi aperti | SD1 Junior | esperienza | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T07 | Controllare la completezza dei metadati sugli oggetti nuovi | elenco di oggetti senza owner, classe o descrizione | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T08 | Condurre la revisione periodica degli accessi | report di revisione con anomalie | SD1 Junior | procedura | rubrica | sì | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T09 | Proporre descrizioni e tag di classificazione | proposta di descrizioni e tag per il ruolo titolare | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->

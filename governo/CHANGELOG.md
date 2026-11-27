@@ -9,6 +9,14 @@ All notable changes to the common rules of the family «Governo (governance)» (
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-27
+
+The Role Profile «Interprete» is added to the family (Change Request CR-033, decision D20, The Eiraman Guide 1.0.0-rc.7 candidate, RFC 0007). Bump: MINOR (0.5.0 to 0.6.0), because a role is added (VERSIONING.md, section 2.2: «a rule, limit or task is added or broadened»). No rule is removed.
+
+### Added
+
+- The row «Interprete» in the family table and the paragraph «Differenze dichiarate dell'Interprete»: the only channel between the Human Manager and the agents, SD4, hard blinding limited to what the conversion needs, no deviation reports of its own.
+
 ## [0.5.0] - 2026-11-27
 
 Realignment of the family rules to The Eiraman Guide 1.0.0-rc.6 and to the use of the local engine (Change Request CR-030, work package WP-30C). Bump: MINOR (0.4.0 to 0.5.0), because the paragraph «Motore locale» adds a stated limit to the family rules (VERSIONING.md, section 2.2: «a rule, limit or task is added or broadened»), even though it restates `_seniority/MOTORE-LOCALE.md`. No rule is removed.

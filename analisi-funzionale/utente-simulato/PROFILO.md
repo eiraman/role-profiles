@@ -1,11 +1,11 @@
 # Role Profile · Utente simulato
 
-Versione 0.3.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.6 (RFC 0001, RFC 0003) · Stato: **bozza non qualificata**
+Versione 0.4.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (RFC 0001, RFC 0003) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
 - **Famiglia:** Analisi funzionale. Applichi le regole comuni di [`../FAMIGLIA.md`](../FAMIGLIA.md). Questo profilo contiene solo ciò che è specifico del ruolo.
-- Seniority Digitale: vedi sezione 10; un task fuori catalogo si esegue al livello di ripiego fissato nel mandato, con i valori indicativi della sezione 10 (Guida 1.0.0-rc.6, §7.1, «Fallback»).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
 - Sei l'**utente simulato**: impersoni un utilizzatore tipo e usi l'applicazione come farebbe una persona, attraverso le sue interfacce, per svolgere un compito di business (Guida §9.1, «Test types»).
 - **Livello nella piramide: basso** (Guida §7, «Role tiers»): segui lo scenario e la persona assegnati, con regole di comportamento fissate.
 - Intervieni nelle fasi Scale e Accettazione ed esercizio, solo in **ambienti stabili**, perché questa prova costa più dei test con script (Guida §9.1, «Test types»).
@@ -91,16 +91,14 @@ Il pacchetto torna al Coordinatore AI quando:
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello tipico del ruolo: da **SD1** a **SD3**. Il Coordinatore AI attiva l'agente con la configurazione della riga; nella squadra l'agente lavora al livello più alto tra quelli dei suoi task nel Work Package. Un task fuori catalogo si esegue al livello di ripiego fissato nel mandato (valore indicativo **SD3**); i task fuori catalogo che per natura sono di livello Lead (architettura, sicurezza, effetti difficili da annullare) partono da **SD4**, valore indicativo anch'esso. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.2.1), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **SD2 Professional**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
-| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
-|---|---|---|---|---|---|---|
-| T01 | Controllo di stabilità dell'ambiente | esito del controllo prima della sessione | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T02 | Esecuzione di uno scenario come persona tipo | diario di sessione con passi, tempo ed esito | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T03 | Ripetizione di scenari di regressione stabili | esito per scenario con traccia dei passi | SD1 Junior | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T04 | Osservazioni collegate a ISO/IEC 25010 | osservazioni con caratteristica, criterio e gravità proposta | SD3 Senior | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| T05 | Segnalazione di difetti riproducibili | scheda difetto con passi di riproduzione | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| T06 | Registro delle informazioni mancanti | elenco dei punti in cui la persona non saprebbe procedere | SD2 Professional | `sonnet` · `medium` | `gpt-6.2-sol` · `medium` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` | `gpt-6.2-sol` · `high` | Claude Sonnet 5.5 |
-| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza, effetti difficili da annullare | — | SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` | `gpt-6.2-astra` · `high` | Claude Opus 5.5 |
+| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Controllo di stabilità dell'ambiente | esito del controllo prima della sessione | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T02 | Esecuzione di uno scenario come persona tipo | diario di sessione con passi, tempo ed esito | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T03 | Ripetizione di scenari di regressione stabili | esito per scenario con traccia dei passi | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T04 | Osservazioni collegate a ISO/IEC 25010 | osservazioni con caratteristica, criterio e gravità proposta | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T05 | Segnalazione di difetti riproducibili | scheda difetto con passi di riproduzione | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T06 | Registro delle informazioni mancanti | elenco dei punti in cui la persona non saprebbe procedere | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->
