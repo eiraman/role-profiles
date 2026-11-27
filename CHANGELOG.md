@@ -26,8 +26,8 @@ the version.
 Review after bench pilot 4 (CR-033, REVIEW-PILOTA4-FABLE, decisions of the Human Manager of 27/11). Local candidate on top of the 0.12.0 candidate; the release session reconciles the table "Profile versions" of 0.12.0 with these versions.
 
 ### Changed
-- `controllore/` 0.15.0 (tools `passo.py` 0.2.0, `registra_agente.py` 0.3.0, `fine_turno.py` 0.2.0, `vista_manager.py` 0.3.0; new `consumi.py`, `consegna.py`, `controlla_messaggio.py`): see `controllore/CHANGELOG.md`. The AI Coordinator never goes up a level.
-- `governo/interprete` 0.3.0 to 0.4.0 (stall written to the Manager, one command per event, `NEXT` only to record); `governo/revisore-ai` 0.7.0 to 0.7.1 (R1 stays after the judge, before the Manager when the correction rounds are used up).
+- `controllore/` 0.15.1 (tools `passo.py` 0.2.1, `registra_agente.py` 0.3.1, `fine_turno.py` 0.2.1, `vista_manager.py` 0.3.1; new `consumi.py`, `consegna.py`, `controlla_messaggio.py`): see `controllore/CHANGELOG.md`. The AI Coordinator never goes up a level.
+- `governo/interprete` 0.3.0 to 0.4.1 (stall written to the Manager, one command per event, `NEXT` only to record); `governo/revisore-ai` 0.7.0 to 0.8.0 (R1 stays after the judge; new task T12, analysis of a stall).
 - `_dialetto/` 0.3.1: sender `ambiente` for the stall notice.
 
 ## [0.12.0] - 2026-11-27

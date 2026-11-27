@@ -40,13 +40,14 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 STIMA = "22 avvii, 3-8 USD (stima non misurata); fino a 10 avvii in più per ogni giro di correzione"
 GIRI_CORREZIONE = 2          # giri di correzione dopo un esito negativo del giudice K1 (decisione del Manager, 27/11/2026)
 SCALA_MODELLI = ("haiku", "sonnet", "opus")
+SCADENZA_AGENTE = 900         # secondi: oltre, un agente senza file di uscita è dato per fallito (si propone il retry)
 SOGLIA_CONTESTO = 150000     # token oltre i quali il Coordinatore chiede il riavvio (C4)
 FAC, SIC, PRI, JUD = "facilitatore-design-thinking", "revisore-sicurezza", "revisore-privacy", "giudice-k1"
 # (gruppo, [(ruolo, task, giro, descrizione in inglese)]): i gruppi si fanno in ordine; dentro un gruppo gli avvii sono
@@ -69,11 +70,13 @@ SCOPERTA = [
 ]
 REPORT_FINALE = (FAC, "T11", "report", "final report and engagement sheet")
 EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the first construction package"),
-                   "R3": ("T05", "Wave closed"), "R4": ("T10", "cycle review")}
+                   "R3": ("T05", "Wave closed"), "R4": ("T10", "cycle review"),
+                   "RS": ("T12", "stall analysis")}
 # Punti di controllo che il Coordinatore AI può scrivere (comando `--evento`); nessun altro nome è accettato.
 EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_domande", "esito_giudice",
           "modello_giudice", "decisione_scoperta", "mandato_approvato", "esito_poc", "poc_decisione", "approvazione_design",
           "controllo_fasi", "consegna", "approvazione_do", "risposta_manager")
+SCELTE_SCOPERTA = ("approva", "rilancia")
 CRITERI_FISSI = ["Una porta dichiarata (a una o a due vie) per ogni Decisione proposta.",
                  "Un valore proposto, o «non applicabile», per ogni materia riservata.",
                  "Al massimo cinque scelte non reversibili."]
@@ -184,6 +187,10 @@ def famiglia(m):
 
 def scoperta_wp(st):
     """(work package della Scoperta, insieme dei suoi id, nuovo): i pacchetti del controllo di sicurezza («gate») non contano."""
+    r = st.rilanci()
+    if r:      # rilancio dell'esplorazione: nuovo pacchetto, nuovo piano del Facilitatore
+        wp = "WP-S-%02d" % (r + 1)
+        return wp, {wp}, not any(p.get("id") == wp for p in st.pk)
     disc = [p for p in st.wp_fase(0) if "gate" not in str(p.get("titolo", "")).lower()]
     wp = next((p["id"] for p in disc if re.search("scoperta|discovery|design thinking", str(p.get("titolo", "")).lower())), None) \
         or (disc[0]["id"] if disc else "WP-S-01")
@@ -213,10 +220,40 @@ class Stato:
         self.amb = jl(os.path.join(self.eir, "ambiente.jsonl"))        # esecuzioni, stalli, consumi (scrive solo l'ambiente)
         self.s = jf(os.path.join(self.eir, "stato.json"))
         self.dom = jl(os.path.join(self.eir, "domande.jsonl"))
-        self.pk = [p for p in (self.s.get("pacchetti") or []) if isinstance(p, dict)]
+        self.pk = [p for p in (self.s.get("pacchetti") or []) if isinstance(p, dict) and p.get("id")]
         self.runs = [e for e in self.amb if e.get("tipo") == "run"]
-        # in corso: ordine con file di uscita dichiarato (`out`) e nessuno di quei file presente e non vuoto
-        self.in_corso = [e for e in self.runs if e.get("out") and self._recente(e) and not any(self.fatto(o) for o in self._outs(e))]
+        if not self.runs:       # ripiego: i kit precedenti scrivevano le esecuzioni in registro.jsonl (`tipo: run`, `fonte: ambiente`)
+            self.runs = [e for e in self.reg if e.get("tipo") == "run" and e.get("fonte") == "ambiente"]
+        try:
+            self.vuoto = open(os.path.join(self.eir, ".background_vuoto"), encoding="utf-8").read().strip()   # ultimo Stop senza task in background
+        except OSError:
+            self.vuoto = ""
+        # in corso: ordine con file di uscita (`out`) non ancora consegnato e agente ancora vivo; fallite: consegna senza file, o troppo tempo
+        self.in_corso, self.fallite = [], []
+        for e in self.runs:
+            if not e.get("out") or any(self.fatto_dopo(o, e.get("data")) for o in self._outs(e)): continue
+            (self.in_corso if self._recente(e) and str(e.get("data", "")) > self.vuoto else self.fallite).append(e)
+
+    def fatto_dopo(self, rel, data):
+        """Il file di uscita esiste, non è vuoto ed è stato scritto dopo l'avvio dell'esecuzione (un file già presente non vale)."""
+        p = os.path.join(self.root, rel)
+        try:
+            t = datetime.strptime(data or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+        except Exception:
+            t = 0
+        return os.path.isfile(p) and os.path.getsize(p) > 0 and os.path.getmtime(p) >= t - 2
+
+    def fallita(self, out):
+        f = [e for e in self.fallite if out in self._outs(e)]
+        return f[-1] if f else None
+
+    def rilanci(self):
+        return sum(1 for e in self.reg if e.get("evento") == "decisione_scoperta" and "rilanc" in str(e.get("scelta", "")).lower())
+
+    def ev_s(self, nome):
+        """Eventi della Scoperta in corso: dopo l'ultimo rilancio dell'esplorazione."""
+        idx = max((i for i, e in enumerate(self.reg) if e.get("evento") == "decisione_scoperta" and "rilanc" in str(e.get("scelta", "")).lower()), default=-1)
+        return [e for i, e in enumerate(self.reg) if i > idx and (e.get("evento") or e.get("tipo")) == nome]
 
     @staticmethod
     def _outs(e):
@@ -230,7 +267,7 @@ class Stato:
     def _recente(e):
         try:
             t = datetime.strptime(e.get("data", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-            return (datetime.now(timezone.utc) - t).total_seconds() < 3600   # oltre un'ora senza consegna: non si aspetta più
+            return (datetime.now(timezone.utc) - t).total_seconds() < SCADENZA_AGENTE   # oltre: non si aspetta più, si propone il retry
         except Exception:
             return False
 
@@ -295,12 +332,12 @@ def passo(st):
     sc = scheda(r, "scoperta.md")
     crit = f"eiraman/evidenze/{wp}-criteri.md"
     motori = f"eiraman/evidenze/{wp}-motori.md"
-    nuovo_extra = ["Manca il Work Package della Scoperta in stato.json: aprilo (titolo «Scoperta», fase «Scoperta») prima dell'avvio."] if nuovo else []
+    nuovo_extra = ["Il Work Package della Scoperta non è ancora in stato.json: lo apre l'hook all'avvio del primo agente (titolo «Scoperta», fase «Scoperta»)."] if nuovo else []
 
     def out(ruolo, task, giro): return calc_out(ruolo, wp, task, giro)
 
     def voce(ruolo, task, giro, d):
-        return A(ruolo, task, d, wp, giro=giro, ins=[crit] if st.ha("criteri_convergenza") and giro != "piano" else [])
+        return A(ruolo, task, d, wp, giro=giro, ins=[crit] if st.ev_s("criteri_convergenza") and giro != "piano" else [])
 
     def giudice(k):
         """Giudice del giudizio k+1: IN compilato dallo strumento (pacchetto, esiti dei revisori, criteri, motori); modello calcolato."""
@@ -321,13 +358,13 @@ def passo(st):
             continue
         pend = [voce(ru, ta, gi, d) for ru, ta, gi, d in voci if not st.fatto(out(ru, ta, gi))]
         if pend: return 3, "Scoperta", sc, f"giro «{nome}»", pend, nuovo_extra
-        if nome == "piano" and not st.ha("criteri_convergenza"):
+        if nome == "piano" and not st.ev_s("criteri_convergenza"):
             return 3, "Scoperta", sc, "criteri_convergenza: fissali prima del giro di domande", [], \
                 [f"Comando: python3 tools/passo.py --criteri {out(FAC, 'T01', 'piano')}"] + nuovo_extra
-        if nome == "domande del gruppo" and not st.ha("gate_domande"):
-            return 3, "Scoperta", sc, "gate_domande: porta le domande del gruppo al Manager (una volta), poi registrale in domande.jsonl", [], []
+        if nome == "domande del gruppo" and not st.ev_s("gate_domande"):
+            return 3, "Scoperta", sc, "gate_domande: porta le domande del gruppo al Manager (una volta), poi registrale con `passo.py --domanda` e scrivi l'evento gate_domande", [], []
     # giudizi e giri di correzione: un esito_giudice per ogni giudizio
-    eg, k, esaurito, ev_g = st.ev("esito_giudice"), 0, False, None
+    eg, k, esaurito, ev_g = st.ev_s("esito_giudice"), 0, False, None
     while True:
         giud = out(JUD, "T01", "giudizio%d" % (k + 1))
         ev_g = str(eg[k].get("riferimento")) if len(eg) > k and eg[k].get("riferimento") else giud
@@ -354,22 +391,27 @@ def passo(st):
                 return 3, "Scoperta", scheda(r, "do.md"), "Do: nessun modello libero per il giudice K1", [], ["Vedi la scheda do.md."]
             return 3, f"Giudizio dopo il giro di correzione {k + 1}", sc, "esito_giudice (giudizio %d)" % (k + 2), [j], ["Rilievi del giudice: " + ev_g]
         k += 1
-    if not esaurito:
-        if not st.fatto(out(*REPORT_FINALE[:2], REPORT_FINALE[2])):
-            return 3, "Scoperta", sc, "giro «report finale»", [A(REPORT_FINALE[0], REPORT_FINALE[1], REPORT_FINALE[3], wp, giro=REPORT_FINALE[2], ins=[crit, ev_g])], []
-    r1_file = file_con_prefisso(r, "revisore", "R1")
-    if not (r1_file and any(e.get("profilo") == "revisore-ai" for e in st.runs)):
-        av = [] if r1_file else [A("revisore-ai", "T11", "R1: end of Discovery", "WP-R1", evento="R1")]
+    rg = REPORT_FINALE
+
+    def report(nome):
+        return 3, nome, sc, "giro «report finale»", [A(rg[0], rg[1], rg[3], wp, giro=rg[2], ins=[crit, ev_g])], []
+    if not esaurito and not st.fatto(out(rg[0], rg[1], rg[2])):
+        return report("Scoperta")
+    tag = "%02d" % (st.rilanci() + 1)
+    r1_file = file_con_prefisso(r, "revisore", "R1-" + tag)
+    if not (r1_file and sum(1 for e in st.runs if e.get("profilo") == "revisore-ai" and e.get("task") == "T11") > st.rilanci()):
+        av = [] if r1_file else [A("revisore-ai", "T11", "R1: end of Discovery", "WP-R1", evento="R1:" + tag)]
         nome = "Verifica del Revisore AI sulla Scoperta" + (" (prima del messaggio al Manager)" if esaurito else "")
-        return 4, nome, scheda(r, "revisore-ai.md"), "rapporto eiraman/revisore/R1-…", av, \
+        return 4, nome, scheda(r, "revisore-ai.md"), "rapporto eiraman/revisore/R1-%s.md" % tag, av, \
             ([f"Il giudice ha dato esito negativo dopo {GIRI_CORREZIONE} giri di correzione: il rapporto R1 accompagna l'esito. Esito: " + ev_g] if esaurito else [])
     if esaurito:
-        dec = st.ev("decisione_scoperta")
+        dec = [e for e in st.reg if e.get("evento") == "decisione_scoperta"][st.rilanci():]
         if not dec:
             return 4, "Scoperta non convergente: l'esito va al Manager", scheda(r, "do.md"), \
-                "decisione_scoperta: mandi l'esito del giudice così com'è, con il rapporto R1; il Manager approva la Visione o rilancia", [], ["Esito del giudice: " + ev_g]
-        if "rilanc" in str(dec[-1].get("scelta", "")).lower():
-            return 3, "Rilancio dell'esplorazione", scheda(r, "do.md"), "nuovo Work Package della Scoperta, approvato dal Manager (Do)", [], []
+                "decisione_scoperta: mandi l'esito del giudice così com'è, con il rapporto R1; il Manager approva la Visione o rilancia", [], \
+                ["Esito del giudice: " + ev_g, "Dopo la risposta del Manager: python3 tools/passo.py --evento decisione_scoperta scelta=<approva|rilancia>"]
+        if not st.fatto(out(rg[0], rg[1], rg[2])):     # approvata: report finale e scheda d'ingaggio non si saltano
+            return report("Scoperta approvata dal Manager: report finale")
     if not any(e.get("mandato_approvato") or e.get("parole") or e.get("scelta_manager") or e.get("citazione") for e in st.ev("mandato_approvato")):
         return 5, "Scheda di ingaggio e mandato", scheda(r, "mandato.md"), "mandato_approvato con le parole del Manager", [], []
     poc = st.wp_fase(1)
@@ -419,6 +461,9 @@ def analizza(root):
     st = Stato(root)
     n, nome, sch, manca, avvii, extra = passo(st)
     extra = list(extra)
+    rs = bool(st.stalli(n)) and n < 10 and not file_con_prefisso(root, "revisore", "RS-%d" % n)
+    if rs:      # analisi dello stallo del Revisore AI (RS): una per passo; l'ambiente ha già scritto il rapporto STALLO-…
+        avvii = list(avvii) + [A("revisore-ai", "T12", "RS: stall analysis at step %d" % n, "WP-RS", evento="RS:%d" % n)]
     in_corso_out = {o for e in st.in_corso for o in st._outs(e)}
     avvii = [a for a in avvii if a.out not in in_corso_out]            # già partiti: non si avviano due volte
     tetto, speso, frac = st.budget()
@@ -437,7 +482,7 @@ def analizza(root):
     elif st.in_corso: esito = "ATTESA consegna di: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso}))
     elif ap: esito = "ATTESA risposta del Manager a: " + "; ".join(str(d.get("id") or d.get("testo") or "?")[:40] for d in ap[:3])
     else: esito = "ESEGUI"
-    return dict(n=n, nome=nome, scheda=sch, manca=manca, avvii=avvii, extra=extra, esito=esito, st=st,
+    return dict(n=n, nome=nome, scheda=sch, manca=manca, avvii=avvii, extra=extra, esito=esito, st=st, rs=rs and bool(avvii),
                 tetto=tetto, speso=speso, frac=frac)
 
 
@@ -447,6 +492,7 @@ def comando_ordine(a):
 
 def stampa(root):
     a = analizza(root); st = a["st"]; o = []
+    if a["rs"]: o.append("STALLO: avvia il Revisore AI (ordine qui sotto, una sola volta per passo; il rapporto di stallo lo ha scritto l'ambiente)")
     if st.contesto() > SOGLIA_CONTESTO:
         o.append("Contesto lungo: chiedi all'Interprete di riavviarti (messaggio Wire, task restart)")
     if a["frac"] is not None and a["frac"] >= 0.8:
@@ -469,6 +515,8 @@ def stampa(root):
     o.append("Domande aperte al Manager: " + (str(len(ap)) if ap else "nessuna"))
     nr = len(st.aperte()) - len(ap)
     if nr: o.append(f"Domande aperte non registrate con --domanda al passo corrente: {nr} (non fermano il turno)")
+    fl = [e for e in st.fallite if any(x.out in st._outs(e) for x in a["avvii"])]
+    if fl: o.append("Consegna senza file di uscita o scaduta: " + ", ".join(sorted({str(e.get("profilo")) for e in fl})) + " (ripetizione con REF: retry nell'ordine)")
     if st.in_corso: o.append("Agenti in corso: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso})))
     o.append("Prossimo file Wire: " + prossimo_wire(root))
     o.append(a["esito"])
@@ -524,6 +572,9 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     if ev and ev[0] in EVENTO_REVISORE:
         ins += ["eiraman/registro.jsonl", "eiraman/ambiente.jsonl", "eiraman/stato.json", "eiraman/domande.jsonl", "eiraman/wire/", "eiraman/security-report.md",
                 "eiraman/interprete/registro.jsonl", "manager/"] + [f"eiraman/evidenze/{c}" for c in camp]
+        if ev[0] == "RS":
+            ins += sorted(os.path.relpath(f, root) for f in glob.glob(os.path.join(root, "eiraman", "revisore", "STALLO-%s-*" % (ev[1] if len(ev) > 1 else "")))) + \
+                   ["CONTROLLORE.md", "schede/", "RIFERIMENTO.md", "tools/", "guide/"]
         obj = f"execute catalog task {task}, event {ev[0]} ({EVENTO_REVISORE[ev[0]][1]})"
         must = "read PROFILO.md first ; count with tools, examine only the exceptions ; answer in Wire with RES EV VRD ISS"
         never = "do not read allegati/ or real data ; do not start agents ; do not soften findings ; do not write outside OUT"
@@ -536,9 +587,10 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     if md: must += f" ; classification mode: {md}"
     outs = [out] + [p for p in (prof or {}).get("scritture_consentite", []) if isinstance(p, str)]
     ins += list(extra_in)
+    fall = st.fallita(out)
     msg = "\n".join([f"@{ruolo} coordinator #{wp} T:{task} W0.2", f"OBJ: {obj}", "IN: " + " ; ".join(dict.fromkeys(ins)),
                      "OUT: " + " ; ".join(dict.fromkeys(outs)), f"CRIT: deliverable of task {task} complete, evidence in the first OUT path",
-                     f"MUST: {must}", f"NEVER: {never}"]) + "\n"
+                     f"MUST: {must}", f"NEVER: {never}"] + ([f"REF: retry {fall.get('id')}"] if fall else [])) + "\n"
     W = jf(os.path.join(root, "role-profiles", "_dialetto", "wire.json")) or VW.carica()
     err = VW.check(msg, W)
     if err: sys.exit("ordine non valido: " + "; ".join(err))
@@ -571,7 +623,13 @@ def scrivi_evento(root, nome, campi, fonte="coordinatore"):
     return d
 
 
+def richiedi_eiraman(root):
+    if not os.path.isdir(os.path.join(root, "eiraman")):
+        sys.exit(f"manca la cartella eiraman/ in {root}: il progetto non è aperto (scheda apertura.md) oppure sei nella cartella sbagliata (usa --root)")
+
+
 def cmd_evento(root, a):
+    richiedi_eiraman(root)
     if not a or a[0] not in EVENTI:
         sys.exit("uso: passo.py --evento <nome> [chiave=valore]...\nNomi ammessi: " + ", ".join(EVENTI) +
                  ("\n«%s» non è un punto di controllo ammesso" % a[0] if a else "") + "\n(criteri_convergenza: usa --criteri)")
@@ -579,6 +637,9 @@ def cmd_evento(root, a):
     for x in a[1:]:
         if "=" not in x: sys.exit(f"«{x}»: scrivi chiave=valore")
         k, v = x.split("=", 1); campi[k] = v
+    if a[0] == "decisione_scoperta":
+        if set(campi) != {"scelta"} or campi["scelta"] not in SCELTE_SCOPERTA:
+            sys.exit("decisione_scoperta: solo `scelta=<approva|rilancia>`, nessun'altra chiave (le parole del Manager stanno nella risposta registrata con --risposta)")
     if a[0] == "esito_giudice" and "esito" not in campi: sys.exit("esito_giudice: serve esito=<superato|non_superato>")
     if a[0] == "modello_giudice" and "modello" not in campi: sys.exit("modello_giudice: serve modello=<modello approvato dal Manager>")
     scrivi_evento(root, a[0], campi)
@@ -600,8 +661,9 @@ def sezione_criteri(testo):
 
 
 def cmd_criteri(root, piano):
+    richiedi_eiraman(root)
     st = Stato(root)
-    if st.ha("criteri_convergenza"):
+    if st.ev_s("criteri_convergenza"):
         sys.exit("i criteri di convergenza sono già fissati: dopo la prima conferma non cambiano")
     p = os.path.join(root, piano)
     if not os.path.isfile(p): sys.exit(f"manca il piano del Facilitatore: {piano}")
@@ -619,6 +681,7 @@ def cmd_criteri(root, piano):
 
 
 def cmd_domanda(root, testo, messaggio):
+    richiedi_eiraman(root)
     st = Stato(root)
     if not os.path.isfile(os.path.join(root, messaggio)): sys.exit(f"il file del messaggio non esiste: {messaggio}")
     n = passo(st)[0]
@@ -632,6 +695,7 @@ def cmd_domanda(root, testo, messaggio):
 
 
 def cmd_risposta(root, did, rif):
+    richiedi_eiraman(root)
     p = os.path.join(root, "eiraman", "domande.jsonl")
     righe, trovata = [], False
     for r in open(p, encoding="utf-8"):

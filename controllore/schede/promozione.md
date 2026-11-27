@@ -8,7 +8,7 @@ Il Role Profile è il ruolo; il livello SD è il grado della singola run. Il tuo
 - Abbassare un livello del catalogo con qualità invariata a costo minore è una porta a due vie entro la tolleranza del mandato.
 - **Costo degli errori.** A ogni ciclo misuri, per tipo di task e livello, i token spesi in run che non hanno portato a un incremento accettato, come quota di tutti i token di quel tipo; il rework dopo la chiusura anche a parte. Niente indicatori del tempo.
 - **Alzare il livello di un ruolo** (non il tuo): se il costo degli errori supera la soglia del mandato (indicativo 50% su almeno 3 run) e la causa non è I, puoi alzare da solo il livello di un passo (porta a due vie) e informi il Manager nella Vista: indicatore, livello vecchio e nuovo, costo atteso.
-- Ogni run in `registro.jsonl`: livello, motore e ragionamento effettivi, ruolo governo o produzione. Costo del motore locale anche in ore macchina; il motore locale oggi non lo usi.
+- Ogni run lo registra l'ambiente (livello e motore; ragionamento dalla mappa del livello; costo da `consumi.py`); governo o produzione si calcola dalla famiglia del profilo. Il motore locale oggi non lo usi.
 - **Retrospettiva.** A fine ciclo analizzi i report degli AI Scrum Master; puoi alzare la seniority di un ruolo o cambiarne il modello solo fra quelli che il suo profilo abilita e il mandato ammette; rivedi le micro-decisioni (E3) che non toccano Decisioni approvate né riserve.
 - La prima risposta delle User Persona nel giro di domande resta sul motore cloud.
 Testo completo: `RIFERIMENTO.md` §3 «Seniority Digitale», «Retrospettiva».

@@ -4,7 +4,7 @@
 2. Prendi l'ordine pronto dal comando che `passo.py` ti indica (`python3 tools/passo.py --ordine <ruolo> <work-package> <task> --giro <giro>`): compila da solo `IN`, `OUT` e `MUST`. Se lo scrivi tu, segui lo schema qui sotto.
 3. Avvia l'agente con lo strumento Agent: `subagent_type` uguale all'id del ruolo, quando il file `.claude/agents/<id>.md` esiste; altrimenti `model` uguale al modello del livello del ruolo, che `passo.py` ti indica. Mai il modello di un altro ruolo, mai il tuo per abitudine. Ogni run si attiva al livello del ruolo, non a quello più alto della squadra (`promozione.md`).
 4. Il controllo dell'ambiente respinge un ordine non valido o fuori sequenza (nei passi da 2 a 4 solo gli avvii che `passo.py` indica) e ti dice perché: correggi e riavvia. Un agente è «in corso» finché il suo file di uscita (`OUT`) manca. In un ambiente senza hook (Codex) registri tu l'esecuzione, aggiorni `stato.json` e rigeneri la Vista prima dell'avvio.
-5. Alla consegna leggi `RES`, `EV` e `VRD` della risposta, l'esecuzione la registra l'ambiente (i costi li misura `tools/consumi.py`); passa alla scheda `revisione.md`.
+5. Alla consegna leggi `RES`, `EV` e `VRD` della risposta. Non registri l'esecuzione: la registra l'ambiente; l'esito è il file di uscita (`OUT`) presente, il costo lo misura `tools/consumi.py`, e governo o produzione si calcola dalla famiglia del profilo. Se l'agente non consegna il file, `passo.py` propone il retry (`REF: retry <id>`). Passa alla scheda `revisione.md`.
 
 Schema, una riga per campo, ogni campo una sola volta, in quest'ordine:
 

@@ -9,9 +9,12 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
-## [0.7.1] - 2026-11-27
+## [0.8.0] - 2026-11-27
 
-Bump: PATCH (0.7.0 to 0.7.1): clarification, no new duty (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, finding B4 as decided by the Human Manager on 27/11). **Local candidate, not released.**
+Bump: MINOR (0.7.0 to 0.8.0): a task and a duty are added (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, finding B4 as decided by the Human Manager on 27/11). **Local candidate, not released.**
+
+### Added
+- Rule added by the Human Manager (review of bench pilot 4, section 8): **analysis of a stall (RS)**. When the Coordinator is stuck and the tools show no way out, the environment writes a stall report (`eiraman/revisore/STALLO-<step>-<n>.md`) and the Coordinator starts the AI Reviewer with the order `passo.py` gives. The AI Reviewer reads the method documents for that step (`CONTROLLORE.md`, `schede/`, `RIFERIMENTO.md`, `tools/`, `guide/`: declared exception, for this task only, to hard blinding), looks for the cause, proposes ways out with who can run each, and lists anomalies of the method; it does not run or choose. One analysis per step. New task `T12` in the catalogue (`profilo.json`, §10), new case 20 of the suite, §3 and §4.
 
 ### Changed
 - §3, R1: stays after the K1 judge ("Revisore AI resta dopo", decision of the Manager); when the correction rounds of the judge are used up and the outcome is still negative, R1 happens before the outcome reaches the Manager and its report goes with it. The proposal to move R1 before the judge (finding B4, point 2) is not applied.

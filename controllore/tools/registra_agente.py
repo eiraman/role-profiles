@@ -31,7 +31,7 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -135,15 +135,16 @@ def pre(ev, base, eir):
     ref = next((r[5:] for r in prompt.splitlines() if r.startswith("REF: ")), "")
     out = next((r[5:].strip() for r in prompt.splitlines() if r.startswith("OUT: ")), "")
     outs = [o.strip() for o in out.split(";") if o.strip()]
-    if not err and not ref.startswith("retry "):
+    if not err:
         import passo
         a = passo.analizza(base)
-        if a["n"] in (2, 3, 4):
+        libero = ref.startswith("retry ") or (ruolo == "revisore-ai" and task == "T12" and wp == "WP-RS")   # retry e analisi di stallo (RS): fuori sequenza ammessi
+        if a["n"] in (2, 3, 4) and not libero:
             if not any(x.ruolo == ruolo and x.task == task and x.wp == wp and x.out in outs for x in a["avvii"]):
                 pronti = "; ".join(f"{x.ruolo} {x.task} #{x.wp} ({x.out})" for x in a["avvii"][:6]) or "nessuno"
                 err.append(f"Fuori sequenza: il passo corrente è «{a['nome']}»; avvii pronti: {pronti}. "
                            "Per ripetere un'esecuzione fallita scrivi in REF «retry <id dell'esecuzione>»")
-        if ruolo == "giudice-k1" and not err:
+        if ruolo == "giudice-k1" and not err:      # il retry non salta il controllo del modello
             scelto, ammessi = passo.modelli_giudice(a["st"], passo.scoperta_wp(a["st"])[1])
             if passo.famiglia(modello) not in ammessi:
                 err.append(f"modello «{modello}» già usato da un membro del gruppo: il giudice usa «{scelto}»" if scelto else
@@ -167,6 +168,10 @@ def pre(ev, base, eir):
                 titolo, fs = ti.get("description") or wp, s.get("fase")
                 if wp.startswith("WP-S"): titolo, fs = "Scoperta", "Scoperta"                  # C5: la Scoperta non è il gate
                 elif wp.startswith("WP-G"): titolo, fs = "Controllo di sicurezza (gate)", "Scoperta"
+                elif wp.startswith("WP-RS"): titolo = "Analisi di uno stallo (Revisore AI)"
+                elif wp.startswith("WP-R"):                                                    # verifiche del Revisore AI: fase di ciascun evento
+                    titolo = "Verifica del Revisore AI (%s)" % wp[3:]
+                    fs = {"WP-R1": "Scoperta", "WP-R2": "Design e planning"}.get(wp, "Scale")
                 p = {"id": wp, "titolo": titolo, "fase": fs, "avanzamento": "in corso",
                      "tecnico": "aperto", "squad": [], "creato_da": "ambiente"}
                 pk.append(p)

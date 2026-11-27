@@ -9,6 +9,14 @@ All notable changes to the Role Profile `interprete`, «Interprete» are documen
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-27
+
+Bump: PATCH (0.4.0 to 0.4.1). Independent review of 4cb1c4a. **Local candidate, not released.**
+
+### Changed
+- §1 ter: if the register holds a stall analysis of the AI Reviewer for that step (`eiraman/revisore/RS-…`), the Interpreter brings its report to the Manager as it is, with the Coordinator's answer beside it; if the Coordinator did not start the analysis, the Interpreter says so (review of pilot 4, section 8).
+- §1 bis: typography fix ("…alla lettera. Il campo `NEXT`…"). The stall message of the Interpreter (`Q: state and next step?`) goes through `consegna.py stallo`.
+
 ## [0.4.0] - 2026-11-27
 
 Bump: MINOR (0.3.0 to 0.4.0): duties are changed and a tool is added to the register of tools (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, findings B4, B5, C1, C2, C3 and the decisions of the Human Manager of 27/11). **Local candidate, not released.**

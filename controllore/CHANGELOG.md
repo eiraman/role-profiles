@@ -16,6 +16,23 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-11-27
+
+Bump: PATCH (0.15.0 to 0.15.1). Independent review (Opus) of 4cb1c4a, all findings applied. **Local candidate, not released.** Tools: `passo.py` 0.2.1, `registra_agente.py` 0.3.1, `fine_turno.py` 0.2.1, `vista_manager.py` 0.3.1, `consegna.py` 0.1.1, `consumi.py` 0.1.1.
+
+### Fixed
+- **Blocking 1** `fine_turno.py`: the fallback no longer recognises the Interpreter (its start message names `tools/passo.py`): the Coordinator is recognised only by a `Bash` call that runs `passo.py`, or by the first user message; at the first recognition the hook writes `eiraman/.sessione-coordinatore` with the `session_id` of the event.
+- **2** `consegna.py manager`: only quotations attributed to the Manager ("ha scritto", "ha detto", "sue parole", "sua risposta" and similar) must appear in his answers; the others (proposed answer formulas) give a warning and do not block. New `consegna.py stallo` for the stall message of the Interpreter (`Q: state…`).
+- **3** `passo.py`: the exact command `--evento decisione_scoperta scelta=<approva|rilancia>` is printed and any other key is refused; "rilancia" reopens the Discovery with a new package (`WP-S-0n`) and a new plan of the Facilitator (checkpoints of the Discovery restart after the last relaunch; R1 report per round `R1-0n.md`); after an approved non-convergent Discovery the final report and the engagement sheet are not skipped.
+- **4** `registra_agente.py`: `REF: retry` skips only the sequence check, not the check of the judge's model.
+- **5** Silent agent: an agent with no output file is "in course" for 15 minutes at most (`SCADENZA_AGENTE`) and, when the Stop event shows no background task (`background_tasks` empty), no longer at all; `passo.py` proposes the retry (`REF: retry <id>` in the order) and prints the failed agents; `fine_turno.py` blocks the turn and writes the environment Wire to the Interpreter (event `agente_senza_uscita`).
+- **6** An output file counts as delivered only if written after the start of the run (the Security Officer output `security-report.md` exists since the opening).
+- **7** `passo.py` and the Manager View read runs from `registro.jsonl` (`tipo: run`, `fonte: ambiente`) when `ambiente.jsonl` has none.
+- **8** `RIFERIMENTO.md`, `ordine.md`, `apertura.md`, `promozione.md`: who records outcome and cost now (the run file by the hook, the output file, `consumi.py`), and the governance/production share is computed from the family of the profile; requests nobody can satisfy are removed.
+- **9** Manager View 0.3.1: phase and project name always filled (from `passo.py` and the folder); "Decise" also reads mode, mandate, design, judge model and Discovery decision; legacy bad news strings closed by the matching event (`LEGACY_CHIUSURE`); `mode_of` reads `modalita_classificazione`; the hook opens `WP-R<n>` with its phase; spend labels "Interprete" and "Coordinatore AI" (`consumi.py` labels the main sessions); mandatory checks passed over the total per phase (`QUALIFICAZIONE.md` 35); `--version`.
+- **10** Rule 8 of the review (the Manager: analysis of a stall by the AI Reviewer) **applied**: `fine_turno.py` writes `eiraman/revisore/STALLO-<step>-<n>.md` and blocks once more with the single action; `passo.py` adds the event `RS` (task T12), prints "STALLO: avvia il Revisore AI" until `RS-<step>…` exists; the hook always admits that start; core rule 12 and the card `revisore-ai.md` ("Stallo"); AI Reviewer 0.8.0 (task T12, case 20), Interpreter 0.4.1. Of the three triggers only the first is built (the `stallo` event, two end-of-turn blocks); "ESEGUI with no change in the register for two turns" and "same start rejected three times" are **not** built: they need a turn counter and a rejection counter that do not exist yet; to be added if the pilots show those stalls.
+- Notes: capitals in `scoperta.md` and the Interpreter profile; `passo.py` says `--domanda`; `--evento` and the other writing commands give a readable error when `eiraman/` is missing; a package without `id` no longer makes every start fail; `apertura.md` records the project decision D-… on the shape of the View (Guide section 9).
+
 ## [0.15.0] - 2026-11-27
 
 Bump: MINOR (0.14.0 to 0.15.0): procedure, tools and cards change (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, REVIEW-PILOTA4-FABLE: findings B1 to B9 and C1 to C6, with the decisions of the Human Manager of 27/11 that prevail over the proposals). **Local candidate, not released.**

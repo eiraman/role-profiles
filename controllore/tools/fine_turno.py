@@ -10,21 +10,29 @@ la consegna di un agente avviato, oppure il lavoro è finito. Lo decide `passo.p
 Si attiva solo nella sessione del Coordinatore AI. La riconosce, in quest'ordine:
   1. da `eiraman/.sessione-coordinatore`: il Coordinatore vi scrive all'apertura l'identificativo della sua sessione
      (`python3 tools/passo.py --sessione`); l'hook lo confronta con `session_id` dell'evento;
-  2. se il file manca: dalla variabile d'ambiente EIRAMAN_RUOLO=coordinator, dal primo messaggio della trascrizione («sei il
-     Coordinatore AI», anche dopo la nota delle sessioni collegate), oppure da una chiamata a `tools/passo.py` nella trascrizione.
+  2. se il file manca: dalla variabile d'ambiente EIRAMAN_RUOLO=coordinator, dal primo messaggio utente della trascrizione («sei il
+     Coordinatore AI», anche dopo la nota delle sessioni collegate), oppure da una chiamata dello strumento `Bash` che esegue
+     `passo.py` (non da un'altra chiamata che nomini il file: il messaggio con cui l'Interprete avvia il Coordinatore lo nomina).
+     Al primo riconoscimento scrive `eiraman/.sessione-coordinatore` con il `session_id` dell'evento.
 In ogni altra sessione (Interprete, Manager umano) non fa nulla.
 
 A ogni fine turno, prima di decidere: aggiorna le spese (`consumi.py`), misura il contesto della sessione (`eiraman/.contesto`,
 letto da `passo.py`) e rigenera la Vista.
 
+Se l'evento Stop dice che non ci sono task in background (`background_tasks` vuoto) gli agenti avviati hanno finito: quelli
+senza file di uscita sono consegne mancate (`eiraman/.background_vuoto`, evento `agente_senza_uscita`, Wire dell'ambiente
+all'Interprete) e `passo.py` ne propone il retry; il turno non finisce.
+
 Se `passo.py` risponde ESEGUI esce con codice 2 e scrive il motivo su stderr: Claude Code rimanda il messaggio
 al Coordinatore AI, che prosegue. Dopo due blocchi consecutivi sullo stesso passo lascia finire, scrive l'evento `stallo` in
-eiraman/ambiente.jsonl e un messaggio Wire dell'ambiente per l'Interprete in eiraman/wire/ (controllo A del suo profilo).
-Il conteggio dei blocchi è in eiraman/.fine_turno.json."""
+eiraman/ambiente.jsonl, un messaggio Wire dell'ambiente per l'Interprete in eiraman/wire/ (controllo A del suo profilo) e il
+rapporto di stallo `eiraman/revisore/STALLO-<passo>-<n>.md` (dati, nessun giudizio); se l'analisi del Revisore AI (RS) per quel
+passo manca, blocca una volta ancora con l'azione sola: avviare il Revisore AI con l'ordine che `passo.py` indica (regola
+aggiuntiva del Manager, review del pilota 4 §8). Il conteggio dei blocchi è in eiraman/.fine_turno.json."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -34,18 +42,7 @@ def _testo(m):
     return c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict))
 
 
-def e_coordinatore(ev, root=None):
-    """Vero se l'evento viene dalla sessione del Coordinatore AI."""
-    root = root or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
-    try:
-        with open(os.path.join(root, "eiraman", ".sessione-coordinatore"), encoding="utf-8") as f:
-            reg = f.read().strip()
-        if reg:
-            return bool(ev.get("session_id")) and ev.get("session_id") == reg
-    except OSError:
-        pass
-    if os.environ.get("EIRAMAN_RUOLO") == "coordinator":
-        return True
+def _riconosciuto(ev, root):
     path = ev.get("transcript_path")
     if not path:
         return False
@@ -63,10 +60,32 @@ def e_coordinatore(ev, root=None):
                         if "sei il coordinatore ai" in t.lower(): return True
                 if m.get("role") == "assistant" and isinstance(m.get("content"), list):
                     for x in m["content"]:
-                        if isinstance(x, dict) and x.get("type") == "tool_use" and "tools/passo.py" in json.dumps(x.get("input", {})):
+                        if isinstance(x, dict) and x.get("type") == "tool_use" and x.get("name") == "Bash" \
+                                and re.search(r"passo\.py", str((x.get("input") or {}).get("command", ""))):
                             return True
     except Exception:
         return False
+    return False
+
+
+def e_coordinatore(ev, root=None):
+    """Vero se l'evento viene dalla sessione del Coordinatore AI. Al primo riconoscimento dai ripieghi scrive il file di sessione."""
+    root = root or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    fs = os.path.join(root, "eiraman", ".sessione-coordinatore")
+    try:
+        with open(fs, encoding="utf-8") as f:
+            reg = f.read().strip()
+        if reg:
+            return bool(ev.get("session_id")) and ev.get("session_id") == reg
+    except OSError:
+        pass
+    if os.environ.get("EIRAMAN_RUOLO") == "coordinator" or _riconosciuto(ev, root):
+        if ev.get("session_id") and os.path.isdir(os.path.join(root, "eiraman")):
+            try:
+                with open(fs, "w", encoding="utf-8") as f: f.write(ev["session_id"] + "\n")
+            except OSError:
+                pass
+        return True
     return False
 
 
@@ -93,18 +112,51 @@ def prossimo_wire(eir, suffisso):
     return os.path.join(eir, "wire", f"{n + 1:04d}-{suffisso}.md")
 
 
+def scrivi_wire_ambiente(eir, n, res):
+    msg = f"@interprete ambiente #step-{n} T:stall W0.2\nRES: {res}\nREF: eiraman/ambiente.jsonl\n"
+    with open(prossimo_wire(eir, "ambiente-to-interprete"), "w", encoding="utf-8") as f:
+        f.write(msg)
+
+
+def rapporto_stallo(root, a, storia):
+    """Rapporto di stallo per il Revisore AI: dati e nessun giudizio (review del pilota 4, §8)."""
+    eir = os.path.join(root, "eiraman")
+    os.makedirs(os.path.join(eir, "revisore"), exist_ok=True)
+    k = len(glob.glob(os.path.join(eir, "revisore", "STALLO-%d-*" % a["n"]))) + 1
+    rel = f"eiraman/revisore/STALLO-{a['n']}-{k}.md"
+    def coda(p, n):
+        try: return open(p, encoding="utf-8", errors="replace").read().splitlines()[-n:]
+        except OSError: return []
+    wire = sorted(glob.glob(os.path.join(eir, "wire", "*.md")))
+    def ultimi(suff): return [os.path.relpath(f, root) for f in wire if f.endswith(suff)][-3:]
+    ver = []
+    try:
+        ver.append(next(l for l in open(os.path.join(root, "CONTROLLORE.md"), encoding="utf-8") if l.startswith("Versione")).strip()[:80])
+    except Exception: ver.append("CONTROLLORE.md: versione non letta")
+    ver.append("schede: %d file" % len(glob.glob(os.path.join(root, "schede", "*.md"))))
+    for f in sorted(glob.glob(os.path.join(root, "tools", "*.py"))):
+        m = re.search(r'__version__ = "([^"]+)"', open(f, encoding="utf-8", errors="replace").read())
+        ver.append(f"tools/{os.path.basename(f)} {m.group(1) if m else '?'}")
+    righe = [f"# Rapporto di stallo · passo {a['n']} · stallo {k}", "",
+             "Dati dell'ambiente, senza giudizio. Lo legge il Revisore AI (compito T12, analisi di uno stallo).", "",
+             f"## Passo e punto di controllo mancante", f"- passo {a['n']}: {a['nome']}", f"- mancante: {a['manca']}", "",
+             "## Ultime tre uscite di passo.py (a ogni fine turno)"] + [f"- {json.dumps(x, ensure_ascii=False)}" for x in storia[-3:]] + \
+            ["", "## Ultimi venti eventi del registro"] + [f"    {l}" for l in coda(os.path.join(eir, "registro.jsonl"), 20)] + \
+            ["", "## Domande aperte"] + [f"- {d.get('id')}: {d.get('testo')} (passo {d.get('passo')}, messaggio {d.get('messaggio')})" for d in a["st"].aperte()] + \
+            ["", "## Ultimi tre messaggi Wire per verso"] + [f"- coordinator->interprete: {x}" for x in ultimi("coordinator-to-interprete.md")] + \
+            [f"- interprete->coordinator: {x}" for x in ultimi("interprete-to-coordinator.md")] + \
+            ["", "## Versioni"] + [f"- {x}" for x in ver]
+    with open(os.path.join(root, rel), "w", encoding="utf-8") as f: f.write("\n".join(righe) + "\n")
+    return rel, k
+
+
 def scrivi_stallo(eir, a, data):
     with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"evento": "stallo", "fonte": "ambiente", "data": data, "passo": a["n"], "nome": a["nome"], "mancante": a["manca"],
                             "nota": f"il Coordinatore AI ha finito il turno al passo {a['n']} senza attendere il Manager né un agente, dopo {MAX_BLOCCHI} blocchi"},
                            ensure_ascii=False) + "\n")
-    # messaggio Wire dell'ambiente all'Interprete: un solo modo di comunicare lo stallo
-    manca = re.sub(r"[;!~^]", ",", str(a["manca"] or "sconosciuto"))[:300]
-    msg = (f"@interprete ambiente #step-{a['n']} T:stall W0.2\n"
-           f"RES: coordinator stopped at step {a['n']} twice ; missing: {manca}\n"
-           "REF: eiraman/ambiente.jsonl\n")
-    with open(prossimo_wire(eir, "ambiente-to-interprete"), "w", encoding="utf-8") as f:
-        f.write(msg)
+    manca = re.sub(r"[;!~^]", ",", str(a["manca"] or "sconosciuto"))[:300]     # messaggio Wire dell'ambiente: un solo modo di comunicare lo stallo
+    scrivi_wire_ambiente(eir, a["n"], f"coordinator stopped at step {a['n']} twice ; missing: {manca}")
 
 
 def main():
@@ -131,8 +183,24 @@ def main():
     except Exception:
         pass
     import passo
+    bg = ev.get("background_tasks")
+    if isinstance(bg, list) and not bg:      # nessun agente in background: quelli senza file di uscita non consegneranno più
+        st0 = passo.Stato(root)
+        if st0.in_corso:
+            t = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            with open(os.path.join(eir, ".background_vuoto"), "w", encoding="utf-8") as f: f.write(t)
+            ruoli = sorted({str(e.get("profilo")) for e in st0.in_corso})
+            with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps({"evento": "agente_senza_uscita", "fonte": "ambiente", "data": t, "ruoli": ruoli,
+                                    "out": [o for e in st0.in_corso for o in st0._outs(e)]}, ensure_ascii=False) + "\n")
+            scrivi_wire_ambiente(eir, passo.analizza(root)["n"], "agents finished without output file ; missing: " + ", ".join(ruoli))
     passo.rigenera_vista(root)
     a = passo.analizza(root)
+    try:
+        with open(os.path.join(eir, ".passo_storia.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"data": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "passo": a["n"], "esito": a["esito"], "manca": a["manca"]}, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
     cp = os.path.join(eir, ".fine_turno.json")
     try:
         with open(cp, encoding="utf-8") as f: c = json.load(f)
@@ -143,12 +211,23 @@ def main():
             try: os.remove(cp)
             except OSError: pass
         return 0
+    if c.get("rs") and c.get("passo") == a["n"]:      # il blocco per l'analisi di stallo è già stato dato una volta
+        try: os.remove(cp)
+        except OSError: pass
+        return 0
     k = int(c.get("blocchi", 0)) + 1 if c.get("passo") == a["n"] else 1
     if k > MAX_BLOCCHI:
         scrivi_stallo(eir, a, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        storia = [json.loads(l) for l in open(os.path.join(eir, ".passo_storia.jsonl"), encoding="utf-8") if l.strip()] if os.path.exists(os.path.join(eir, ".passo_storia.jsonl")) else []
+        rel, _ = rapporto_stallo(root, a, storia)
         passo.rigenera_vista(root)
         try: os.remove(cp)
         except OSError: pass
+        if passo.analizza(root)["rs"]:
+            with open(cp, "w", encoding="utf-8") as f: json.dump({"passo": a["n"], "rs": True}, f)
+            sys.stderr.write(f"Stallo registrato. Un'azione sola: avvia il Revisore AI con `python3 tools/passo.py --ordine revisore-ai WP-RS T12 --evento RS:{a['n']}` "
+                             f"(rapporto: {rel}). Non scrivere tu il rapporto e non commentarlo.\n")
+            return 2
         return 0
     with open(cp, "w", encoding="utf-8") as f: json.dump({"passo": a["n"], "blocchi": k}, f)
     sys.stderr.write(f"Non puoi finire il turno: il passo {a['n']} non è chiuso e non aspetti il Manager né un agente. "

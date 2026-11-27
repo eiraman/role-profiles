@@ -22,7 +22,7 @@ Un numero non misurato è «sconosciuto», mai zero: senza cartella delle trascr
 import collections, glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 LISTINO = {"valuta": "USD", "cambio": {},
            "modelli": {"opus": [4, 20, 0.2, 5], "sonnet": [2, 10, 0.1, 2.5], "haiku": [0.1, 0.5, 0.01, 0.125]}}
 CAMPI = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
@@ -40,18 +40,20 @@ def _testo(c):
 
 def leggi(path):
     """(modello, turni, token per campo, ruolo dall'ordine Wire o None). Un messaggio dell'assistente conta una volta."""
-    u, visti, modello, ruolo = collections.Counter(), set(), None, None
+    u, visti, modello, ruolo, coord = collections.Counter(), set(), None, None, False
     for line in open(path, encoding="utf-8", errors="replace"):
         try: d = json.loads(line)
         except Exception: continue
         m = d.get("message") or {}
         if m.get("role") == "user" and ruolo is None:
-            h = INTESTAZIONE.search(_testo(m.get("content")))
+            tx = _testo(m.get("content"))
+            h = INTESTAZIONE.search(tx)
             if h: ruolo = h.group(1)
+            if "sei il coordinatore ai" in tx.lower(): coord = True
         if m.get("role") == "assistant" and isinstance(m.get("usage"), dict) and m.get("id") not in visti:
             visti.add(m.get("id")); modello = m.get("model") or modello
             for k in CAMPI: u[k] += int(m["usage"].get(k) or 0)
-    return modello, len(visti), u, ruolo
+    return modello, len(visti), u, ("coordinator" if coord else ruolo)
 
 
 def prezzo(listino, modello):
@@ -71,7 +73,9 @@ def calcola(root, trascrizioni=None, listino=None):
         p = prezzo(L, modello)
         if p is None and turni: senza_prezzo.add(str(modello))
         costo = sum(u[k] * c for k, c in zip(CAMPI, p or (0, 0, 0, 0))) / 1e6
-        righe.append({"file": os.path.basename(f)[:-6], "agente": ruolo or ("sessione" if "subagents" not in f else "agente"), "modello": modello,
+        sub = os.sep + "subagents" + os.sep in f
+        agente = ruolo or "agente" if sub else ("Coordinatore AI" if ruolo == "coordinator" else "Interprete")   # le sessioni principali: Interprete o Coordinatore AI
+        righe.append({"file": os.path.basename(f)[:-6], "agente": agente, "modello": modello,
                       "turni": turni, "token": dict(u), "costo": round(costo, 4)})
     if not righe: return None          # nessuna trascrizione: la spesa non è misurata (mai zero)
     return righe, sorted(senza_prezzo)

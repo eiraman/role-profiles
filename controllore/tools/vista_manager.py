@@ -15,7 +15,7 @@ Stampa il percorso assoluto della pagina generata.
 """
 import html, json, os, sys
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 from datetime import date, datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   # con python3 -I la cartella dello script non è nel percorso
@@ -59,7 +59,7 @@ L["it"].update(
     cycle_from="iniziato il", review_at="revisione prevista", tech_s="Stato tecnico", acc_s="Accettazione", pub_s="Pubblicazione",
     auto_giudice="Giudice indipendente (K1): esito negativo", auto_norai_sc="Scoperta chiusa o portata al Manager senza la verifica del Revisore AI",
     auto_nowp_n="pacchetti avviati o completati senza nessun agente registrato dall'ambiente", auto_phase_n="Lavoro di costruzione avviato con una fase non chiusa",
-    ph_names=["Scoperta", "Prova di fattibilità", "Design e planning", "Costruzione", "Consegna e accettazione"], role_k1="Giudice indipendente (K1)", not_declared="non dichiarato")
+    ph_names=["Scoperta", "Prova di fattibilità", "Design e planning", "Costruzione", "Consegna e accettazione"], role_k1="Giudice indipendente (K1)", not_declared="non dichiarato", role_coord="Coordinatore AI", role_interp="Interprete", checks_sum="Controlli obbligatori superati")
 L["en"].update(
     phases="Project phases", phases_hint="Where the work is, phase by phase. Deliverables and their state, not individual packages.",
     ph_done="completed", ph_prog="in progress", ph_todo="to do", not_decided="not decided yet", deliv_phase="Deliverables",
@@ -68,7 +68,7 @@ L["en"].update(
     cycle_from="started on", review_at="review planned", tech_s="Technical state", acc_s="Acceptance", pub_s="Publication",
     auto_giudice="Independent judge (K1): negative outcome", auto_norai_sc="Discovery closed or brought to the Manager without the AI Reviewer's check",
     auto_nowp_n="packages started or completed with no agent recorded by the environment", auto_phase_n="Build work started with a phase not closed",
-    ph_names=["Discovery", "Proof of concept", "Design and planning", "Construction", "Delivery and acceptance"], role_k1="Independent judge (K1)", not_declared="not declared")
+    ph_names=["Discovery", "Proof of concept", "Design and planning", "Construction", "Delivery and acceptance"], role_k1="Independent judge (K1)", not_declared="not declared", role_coord="AI Coordinator", role_interp="Interpreter", checks_sum="Mandatory checks passed")
 
 import re as _re
 _CTRL = _re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -199,9 +199,10 @@ def leggi_eventi(reg):
     ambiente.jsonl, che scrive solo l'hook; le righe `run` di registro.jsonl (kit precedenti) valgono solo se manca ambiente.jsonl."""
     r = leggi_jsonl(os.path.join(reg, "registro.jsonl"))
     a = leggi_jsonl(os.path.join(reg, "ambiente.jsonl"))
-    if not os.path.exists(os.path.join(reg, "ambiente.jsonl")):
-        a = [e for e in r if e.get("tipo") == "run" or e.get("evento") == "run" or e.get("evento") == "stallo"]
-        r = [e for e in r if e not in a]
+    if not any(_e_run(e) for e in a):       # ripiego: kit precedenti, righe `run` con `fonte: ambiente` in registro.jsonl
+        vecchie = [e for e in r if _e_run(e) and e.get("fonte") == "ambiente"]
+        a = a + vecchie
+        r = [e for e in r if e not in vecchie]
     return r, a
 
 def _e_run(e): return e.get("tipo") == "run" or e.get("evento") == "run"
@@ -266,8 +267,16 @@ def notizie_manuali(s, eventi):
             if any(e.get("evento") in chiusa and str(e.get("data") or "") > data for e in eventi): continue
             out.append(testo)
         else:
+            # stringa scritta a mano, senza data: si chiude con l'evento che la risolve (`LEGACY_CHIUSURE`)
+            if any(rx.search(str(x)) and any(e.get("evento") in nomi for e in eventi) for rx, nomi in LEGACY_CHIUSURE): continue
             out.append(x)
     return out
+
+EVENTI_DECISIONE = {"modalita_classificazione": "Modalità dei controlli di sicurezza", "mandato_approvato": "Mandato",
+                    "approvazione_design": "Design e planning", "modello_giudice": "Modello del giudice indipendente (K1)",
+                    "decisione_scoperta": "Esito della Scoperta non convergente"}
+LEGACY_CHIUSURE = ((_re.compile(r"Do in attesa|in attesa di una decisione", _re.I), ("approvazione_do", "risposta_manager")),
+                   (_re.compile(r"in correzione|correzione in corso", _re.I), ("esito_giudice",)))
 
 def decisioni_registro(evs):
     """Decisioni del Manager che il registro riporta: `approvazione_do` e `risposta_manager` con una decisione o una domanda;
@@ -280,7 +289,10 @@ def decisioni_registro(evs):
             if v is not None and (ev.get("parole_del_manager_complete") or ev.get("parole_del_manager")):
                 v["esito"] = ev.get("parole_del_manager_complete") or ev.get("parole_del_manager")
             continue
-        if nome == "approvazione_do":
+        if nome in EVENTI_DECISIONE:
+            titolo, esito = EVENTI_DECISIONE[nome], next((ev.get(k) for k in ("parole_del_manager", "parole", "citazione", "scelta_manager", "modello", "scelta", "modalita", "esito") if ev.get(k)), None)
+            if not esito: continue
+        elif nome == "approvazione_do":
             titolo, esito = ev.get("do") or ev.get("titolo"), ev.get("parole_del_manager")
         elif nome == "risposta_manager" and (ev.get("decisione") or ev.get("domanda")) and not ev.get("non_approvato"):
             titolo, esito = ev.get("domanda") or ev.get("decisione"), ev.get("decisione") or ev.get("parole_del_manager_complete") or ev.get("parole_del_manager")
@@ -313,6 +325,8 @@ def _profilo(root, pid):
 
 def nome_ruolo(root, pid, t):
     if pid == "giudice-k1": return t["role_k1"]
+    if pid in ("coordinator", "Coordinatore AI"): return t["role_coord"]
+    if pid in ("sessione", "Interprete"): return t["role_interp"]
     prof, _ = _profilo(root, pid)
     return (prof or {}).get("nome") or pid
 
@@ -382,6 +396,8 @@ def build_fasi(s, t, a):
         if pks:
             ch = sum(1 for p in pks if _status(p)[0] == "done")
             det += f'<p class="meta"><span class="lbl">{e(t["deliv_phase"])}:</span> {ch} / {len(pks)} {e(t["closed_of"])}</p>'
+            cs = [_checks(p) for p in pks if _checks(p)]
+            if cs: det += f'<p class="meta"><span class="lbl">{e(t["checks_sum"])}:</span> {sum(c[0] for c in cs)} / {sum(c[1] for c in cs)}</p>'
             dl = "".join(f'<li><span class="dot {_status(p)[0]}"></span>{e(d)}</li>' for p in pks for d in as_list(p.get("deliverable")))
             if dl: det += f"<ul>{dl}</ul>"
             det += (f'<p class="meta muted">{e(t["tech_s"])}: {e(_agg(pks, "tecnico", t))} · {e(t["acc_s"])}: {e(_agg(pks, "accettazione", t))}'
@@ -524,6 +540,8 @@ def collect_docs(s, reg, t):
     return res
 
 def main():
+    if sys.argv[1:] == ["--version"]:
+        print(f"vista_manager.py {__version__}"); return
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
     reg = os.path.join(root, "eiraman")
     global _REG, _ROOT
@@ -545,6 +563,12 @@ def main():
     run_list = [x for x in ev_amb if _e_run(x)]
     runs = len(run_list) if (os.path.exists(os.path.join(reg, "registro.jsonl")) or os.path.exists(os.path.join(reg, "ambiente.jsonl"))) else None
     a_passo = _passo(root)
+    if not mode_of(s):         # la modalità decisa dal Manager sta nel registro (`modalita_classificazione`)
+        mm = [x for x in ev_reg if x.get("evento") == "modalita_classificazione" and x.get("modalita")]
+        if mm: s["modalita"] = mm[-1]["modalita"]
+    if not s.get("progetto"): s["progetto"] = os.path.basename(root)
+    if not s.get("fase"):
+        s["fase"] = t["ph_names"][_STEP_FASE.get(a_passo["n"], 4)] if a_passo else t["not_decided"]
     adesso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     b = s.get("budget") if isinstance(s.get("budget"), dict) else {}
@@ -639,7 +663,7 @@ def main():
         where_html = ""
     per_ruolo = ""
     if consumi and consumi[-1].get("per_agente"):
-        per_ruolo = ", ".join(f"{e(nome_ruolo(root, k, t) if k not in ('sessione', 'agente') else k)} {e(money(v, cur))}" for k, v in consumi[-1]["per_agente"].items() if v)
+        per_ruolo = ", ".join(f"{e(nome_ruolo(root, k, t))} {e(money(v, cur))}" for k, v in consumi[-1]["per_agente"].items() if v)
     spent_txt = e(money(spent, cur)) if isinstance(spent, (int, float)) else e(t["unmeasured"])
 
     page = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
