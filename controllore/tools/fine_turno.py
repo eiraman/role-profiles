@@ -19,7 +19,7 @@ Il conteggio dei blocchi è in eiraman/.fine_turno.json."""
 import json, os, sys
 from datetime import datetime, timezone
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -34,7 +34,7 @@ def e_coordinatore(path):
                     continue
                 c = m.get("content")
                 t = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict))
-                if t.strip() and "<system-reminder>" not in t[:20]:
+                if t.strip():
                     return "sei il coordinatore ai" in t.lower()
     except Exception:
         return False
