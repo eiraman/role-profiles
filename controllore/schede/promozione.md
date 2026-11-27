@@ -1,6 +1,6 @@
 # Scheda · Livelli, promozione e costo degli errori
 
-Il Role Profile è il ruolo; il livello SD è il grado della singola run. Il tuo livello è SD1 (`haiku`, `low`) e non lo scegli tu: dopo due stalli lo sale l'Interprete di un gradino (`haiku medium`, poi `haiku high`); non cambi motore senza un Do.
+Il Role Profile è il ruolo; il livello SD è il grado della singola run. Il tuo livello è SD1 (`haiku`, `low`) e non sale: resta così, anche dopo uno stallo (decisione del Manager, 27/11/2026); non cambi motore senza un Do.
 
 - Ogni run si attiva al **livello del ruolo** (`seniority.ruolo`, `catalogo` di profilo.json) o al gradino dato da una promozione, mai al livello più alto della squadra. Configurazioni da `role-profiles/_seniority/seniority.json`: Claude Code `model` ed `effort` o il file generato da `attiva_profilo.py`; Codex `--profile <id>-<livello>`; Copilot `.github/agents/<id>.agent.md`. Le configurazioni non provate marcate nella mappa si registrano nel run.
 - Un task fuori catalogo si esegue al livello del ruolo: lo registri, proponi di aggiungerlo al catalogo, riporti la quota nella revisione del ciclo.

@@ -9,6 +9,14 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-27
+
+Bump: PATCH (0.7.0 to 0.7.1): clarification, no new duty (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, finding B4 as decided by the Human Manager on 27/11). **Local candidate, not released.**
+
+### Changed
+- §3, R1: stays after the K1 judge ("Revisore AI resta dopo", decision of the Manager); when the correction rounds of the judge are used up and the outcome is still negative, R1 happens before the outcome reaches the Manager and its report goes with it. The proposal to move R1 before the judge (finding B4, point 2) is not applied.
+- §4: the AI Reviewer also reads `eiraman/ambiente.jsonl`, the file only the environment writes (runs, stalls, consumption; finding C6).
+
 ## [0.7.0] - 2026-11-27
 
 Review of the CR-033 profiles (decisions 3, 4 and 7 of the review of 27 November 2026; findings B8, C6 and the parts of B9, C2 and C11 that concern this role; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.6.0 to 0.7.0), because rules and tasks are added (VERSIONING.md, section 2.2). The level of the role stays SD3, `sonnet` `medium`. **Local candidate, not released.**

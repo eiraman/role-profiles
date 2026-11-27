@@ -5,14 +5,14 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Eiraman Wire
 
-Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007: §12 «Messages between agents») · Stato: **bozza, da qualificare**
+Versione 0.3.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007: §12 «Messages between agents») · Stato: **bozza, da qualificare**
 
 Wire è il dialetto con cui gli agenti si scrivono: ordini di lavoro, rapporti, verdetti, abstract di consegna. **Non si usa mai in un testo che legge una persona.** Quello lo scrive l'Interprete, secondo la Guida §12. La versione leggibile dagli strumenti è in `wire.json`. `valida_wire.py` (tools) controlla il formato prima della consegna: un messaggio respinto non si consegna. L'hook `registra_agente.py` usa lo stesso controllo e la stessa `wire.json`: la forma è una sola.
 
 ## Forma del messaggio
 La riga 1 è l'intestazione: `@<destinatario> <mittente> #<work-package> T:<task> W0.2`. Tutta in minuscolo, un solo spazio fra le parti, nessun testo prima.
-- **Destinatario e mittente** sono id, mai nomi: l'id del ruolo (la cartella del Role Profile, per esempio `security-officer`), `coordinator` per il Coordinatore AI, `interprete` per l'Interprete. I due mittenti ammessi sono `coordinator` e `interprete`; i ruoli rispondono con il proprio id. Il Coordinatore AI scrive all'Interprete con `@interprete coordinator …`, l'Interprete al Coordinatore con `@coordinator interprete …`.
-- **`T:`** è l'id del task nel catalogo del ruolo destinatario (`T02`); per i messaggi fra Coordinatore AI e Interprete è una parola breve (`answers`, `questions`).
+- **Destinatario e mittente** sono id, mai nomi: l'id del ruolo (la cartella del Role Profile, per esempio `security-officer`), `coordinator` per il Coordinatore AI, `interprete` per l'Interprete. I mittenti ammessi sono `coordinator`, `interprete` e `ambiente` (i controlli dell'ambiente: l'avviso di stallo all'Interprete, `@interprete ambiente #step-<n> T:stall W0.2`, lo scrive `fine_turno.py`); i ruoli rispondono con il proprio id. Il Coordinatore AI scrive all'Interprete con `@interprete coordinator …`, l'Interprete al Coordinatore con `@coordinator interprete …`.
+- **`T:`** è l'id del task nel catalogo del ruolo destinatario (`T02`); per i messaggi fra Coordinatore AI e Interprete è una parola breve. Dal Coordinatore AI all'Interprete l'elenco è chiuso, una voce di «Quando scrivi al Manager»: `first-message`, `group-questions`, `mandate`, `design`, `do`, `bad-news`, `delivery`, `answer`, e `restart` (riavvio per contesto lungo); lo controlla `controlla_messaggio.py`.
 Seguono i campi, uno per riga, nella forma `CHIAVE: valore`. Nessuna riga vuota, nessuna prosa, nessun altro formato (`Q1:`, `NOTA:`, `QUOTE:` non esistono). Si usano solo i campi che servono, in quest'ordine, **ciascuno una sola volta**:
 
 | campo | contenuto |

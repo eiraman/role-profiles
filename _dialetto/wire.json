@@ -1,5 +1,5 @@
 {
-  "versione": "0.3.0",
+  "versione": "0.3.1",
   "data": "2026-11-27",
   "nome": "Eiraman Wire",
   "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.7 candidata, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",
@@ -11,7 +11,7 @@
   "simboli_vietati": ["!", "!!", "✓", "✗", "∅", "~", "^"],
   "abbreviazioni": ["cfg", "req", "resp", "impl", "sec", "dep", "env", "auth", "perm", "dir", "fn", "arg", "doc", "spec", "ver", "prod", "dev", "max", "min", "n"],
   "limiti": {"campo_caratteri": 800, "messaggio_caratteri": 4000},
-  "mittenti": ["coordinator", "interprete"],
+  "mittenti": ["coordinator", "interprete", "ambiente"],
   "lingua": {"istruzioni": "en", "citazioni": "lingua originale, fra virgolette"},
   "separatore_elementi": " ; ",
   "promozione": "^promotion [IACPR] \\S",

@@ -2,7 +2,7 @@
   "id": "revisore-ai",
   "famiglia": "governo",
   "nome": "Revisore AI",
-  "versione": "0.7.0",
+  "versione": "0.7.1",
   "data": "2026-11-27",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §3 «Context Consistency and Independence» e §7 (blinding), §5 E6 (misura), §7.1 «Fallback», §8 «Question round», §14 «Classification mode» (due modalità di classificazione, rifiuti dei modelli)",
   "stato": "bozza non qualificata",

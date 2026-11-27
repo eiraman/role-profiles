@@ -4,22 +4,29 @@
       {
         "matcher": "Agent|Task",
         "hooks": [
-          {"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""}
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""
+          }
         ]
-      }
-    ],
-    "PostToolUse": [
+      },
       {
-        "matcher": "Agent|Task",
+        "matcher": "SendMessage",
         "hooks": [
-          {"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""}
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/controlla_messaggio.py\""
+          }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          {"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/fine_turno.py\""}
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/fine_turno.py\""
+          }
         ]
       }
     ]
@@ -43,7 +50,9 @@
       "Edit(./CONTROLLORE.md)",
       "Write(./CONTROLLORE.md)",
       "Edit(./controllore/**)",
-      "Write(./controllore/**)"
+      "Write(./controllore/**)",
+      "Edit(./eiraman/ambiente.jsonl)",
+      "Write(./eiraman/ambiente.jsonl)"
     ]
   }
 }

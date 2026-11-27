@@ -7,7 +7,7 @@
 1. Crea o apri la cartella del progetto applicativo.
 2. Copia nella cartella:
    - `CONTROLLORE.md` (il nucleo), `RIFERIMENTO.md`, la cartella `schede/` e `STATO.md`;
-   - `tools/vista_manager.py`, il generatore della Vista del Manager, e gli strumenti di controllo del kit: `tools/registra_agente.py`, `tools/passo.py`, `tools/fine_turno.py`, `tools/valida_wire.py`;
+   - `tools/vista_manager.py`, il generatore della Vista del Manager, e gli strumenti di controllo del kit: `tools/registra_agente.py`, `tools/passo.py`, `tools/fine_turno.py`, `tools/controlla_messaggio.py`, `tools/consumi.py`, `tools/consegna.py`, `tools/valida_wire.py`, `tools/conta_messaggio.py`, `tools/controlla_citazioni.py`;
    - `.claude/settings.json` (i controlli dell'ambiente per Claude Code). I file degli agenti (`.claude/agents/`) si generano con `attiva_profilo.py`, che sta nel registro dei Role Profile (`_strumenti/`) e non nel kit: il kit funziona anche senza, perché il controllo di avvio (`tools/registra_agente.py`) legge ruolo e modello dalla mappa del registro;
    - la Guida, come `guide/EIRAMAN-GUIDE.md` (The Eiraman Guide 1.0.0-rc.7 candidata, testo canonico inglese) e `guide/EIRAMAN-GUIDE.it.md` (traduzione italiana curata).
 3. Apri una sessione di **Claude Code** o di **Codex** in quella cartella.
@@ -17,10 +17,10 @@
 Leggi role-profiles/governo/interprete/PROFILO.md. Da ora sei l'Interprete Eiraman di questo progetto e io sono il Manager umano. Avvia il Coordinatore AI in una sessione separata nella stessa cartella, come dice il tuo profilo, e apri la Vista del Manager quando è pronta. [Visione, se già disponibile: problema, utenti, beneficio atteso.]
 ```
 
-**Messaggio con cui l'Interprete avvia il Coordinatore AI.** L'Interprete avvia la seconda sessione, nella stessa cartella, con questo messaggio, che è l'unico a contenere la frase «Da ora sei il Coordinatore AI Eiraman di questo progetto»: da quella frase l'ambiente riconosce la sessione del Coordinatore AI (`tools/fine_turno.py`). Il messaggio dell'Interprete del passo 4 non la contiene.
+**Messaggio con cui l'Interprete avvia il Coordinatore AI.** L'Interprete avvia la seconda sessione, nella stessa cartella, con questo messaggio, che è l'unico a contenere la frase «Da ora sei il Coordinatore AI Eiraman di questo progetto»: da quella frase l'ambiente riconosce la sessione del Coordinatore AI, finché il Coordinatore non scrive in `eiraman/.sessione-coordinatore` l'identificativo della sua sessione (`python3 tools/passo.py --sessione`), con cui `tools/fine_turno.py` e `tools/controlla_messaggio.py` lo riconoscono. Il messaggio dell'Interprete del passo 4 non la contiene.
 
 ```text
-Leggi CONTROLLORE.md e guide/EIRAMAN-GUIDE.md. Da ora sei il Coordinatore AI Eiraman di questo progetto. Ti scrive l'Interprete Eiraman, che porta le parole del Manager umano alla lettera. Segui la procedura di avvio del profilo. La richiesta del Manager umano, alla lettera: «[richiesta citata alla lettera]».
+Leggi CONTROLLORE.md. Da ora sei il Coordinatore AI Eiraman di questo progetto. Ti scrive l'Interprete Eiraman, che porta le parole del Manager umano alla lettera. Esegui `python3 tools/passo.py` e segui ciò che dice. La richiesta del Manager umano, alla lettera: «[richiesta citata alla lettera]».
 ```
 
 **Cartelle protette e dati reali.** `.claude/settings.json` vieta alle sessioni di scrivere in `role-profiles/` e in `controllore/`: il kit non serve a mantenere il metodo stesso, ma a usarlo in un progetto. La cartella dei dati reali, vietata in lettura, è `allegati/` per convenzione; se il mandato ne indica un'altra, va cambiata in `.claude/settings.json` (`permissions.deny`).
@@ -29,7 +29,7 @@ In Claude Code il kit (`.claude/settings.json`, da copiare nella cartella del pr
 
 **Dati reali.** Tieni i dati reali fuori dalla cartella del progetto. Il kit ne vieta la lettura alle sessioni (`permissions.deny` in `.claude/settings.json`), ma il blocco vero è che non siano lì: i divieti su comandi di shell si aggirano.
 
-La sessione principale, quella in cui scrivi, è l'**Interprete** (livello SD4: in Claude Code `opus` con sforzo `low`). Il Coordinatore AI gira in una seconda sessione alla base della piramide (SD1: in Claude Code `haiku` con sforzo `low`), avviata dall'Interprete, e avvia lui gli altri agenti. Se il Coordinatore AI si ferma due volte sullo stesso passo, è l'Interprete a riavviarlo al gradino successivo (`haiku medium`, poi `haiku high`) e a dirtelo.
+La sessione principale, quella in cui scrivi, è l'**Interprete** (livello SD4: in Claude Code `opus` con sforzo `low`). Il Coordinatore AI gira in una seconda sessione alla base della piramide (SD1: in Claude Code `haiku` con sforzo `low`), avviata dall'Interprete, e avvia lui gli altri agenti. Il Coordinatore AI non sale di livello. Se si ferma due volte sullo stesso passo, l'ambiente lo comunica all'Interprete, che te lo scrive come cattiva notizia: su quale passo, da quando e che cosa manca (decisione del Manager, 27/11/2026).
 
 Non collegare `CONTROLLORE.md` come istruzioni permanenti della cartella (`CLAUDE.md` o `AGENTS.md`): le due sessioni hanno profili diversi. Se lo avevi fatto con un kit precedente, togli il collegamento:
 - **Claude Code:** `CLAUDE.md`, che può contenere solo la riga `@CONTROLLORE.md`;

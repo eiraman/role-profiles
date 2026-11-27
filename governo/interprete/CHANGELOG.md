@@ -9,6 +9,21 @@ All notable changes to the Role Profile `interprete`, «Interprete» are documen
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-27
+
+Bump: MINOR (0.3.0 to 0.4.0): duties are changed and a tool is added to the register of tools (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, findings B4, B5, C1, C2, C3 and the decisions of the Human Manager of 27/11). **Local candidate, not released.**
+
+### Changed
+- §1 ter, «Stallo del Coordinatore AI» (B4, decision of the Manager "Non scaliamo il coordinatore"): the Coordinator never goes up a level and stays `haiku` `low`; after two stalls on the same step the Interpreter writes to the Manager, as first bad news, the step, since when and what `passo.py` shows as missing, and logs it for the method. The text replaces the former §1 ter (restart one step up) and the references to the rise in §3 and §4 (finding B4 point 1, replaced by decision).
+- §1 bis, control A (B5 point 2): there is a stall when `eiraman/wire/` holds a message from the environment (`@interprete ambiente … T:stall`) newer than the last message from the Coordinator; two such messages on the same step go to the Manager.
+- §1 bis, events (C2 points 1 and 2): one command per event, `tools/consegna.py` (`manager <draft>`, `coordinator <answer> <draft.wire>`): format checks, files and register in one call. `eiraman/wire/` copies are written by that tool. The decision "new session of the Interpreter at every phase" (C2 point 3) is not applied.
+- §1 bis (C1): the Interpreter writes the text for the Manager from the fields `RES`, `Q`, `CRIT`, `NEXT` and `REF`; it does not ask the Coordinator for it.
+- §1 bis (C3): `NEXT` only says how to record the answer ("record as approval of option 1", "do not record as approval"); never what the Coordinator does next. The environment rejects any other `NEXT`.
+- §1 bis and §4 (C4): the Interpreter restarts the Coordinator at the same level only on its request (task `restart`, long context).
+
+### Added
+- `profilo.json`: tool `consegna.py` in `strumenti_deterministici`.
+
 ## [0.3.0] - 2026-11-27
 
 Bump: MINOR (0.2.0 to 0.3.0): rules and duties are added and broadened (VERSIONING.md, section 2.2). Review of the profiles (CR-033, findings B6, B3, C2, C5, C8, decisions 1, 2, 4 and 6 of 27/11). **Local candidate, not released.**

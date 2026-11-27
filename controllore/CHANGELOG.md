@@ -16,6 +16,37 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-27
+
+Bump: MINOR (0.14.0 to 0.15.0): procedure, tools and cards change (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, REVIEW-PILOTA4-FABLE: findings B1 to B9 and C1 to C6, with the decisions of the Human Manager of 27/11 that prevail over the proposals). **Local candidate, not released.**
+
+### Changed
+- **B1** `tools/passo.py` 0.2.0, `CONTROLLORE.md`: an open question no longer stops the turn when independent work is ready ("ATTESA" only if no start is ready and no agent is running). A question stops the turn only if it was registered with `passo.py --domanda "<text>" <message file>` at the current step and the message file exists; `--risposta` closes it. Core, "Quando scrivi al Manager": "A question you did not send is not registered".
+- **B2** (decision: **two rounds** of correction, then the Manager, threshold `giudizi >= 3`) `passo.py`, `schede/scoperta.md`: after a negative judge outcome `passo.py` computes one correction round at a time (Facilitator fixes the package, security and privacy reviewers, Facilitator packages for the judge, judge again), twice; after the third negative outcome the outcome goes to the Manager as is. Every order gets the judge outcome in `IN`. The `-fix` suffix of the review's draft is not used: one entry, one output file (B8).
+- **B3** `tools/registra_agente.py` 0.3.0, `passo.py`, `claude-settings.json`: `PostToolUse` is removed (the Agent tool returns at once, the event fires at start). The start record carries `out`; an agent is "in course" while its output file is missing. New `tools/consumi.py` 0.1.0 reads the session transcripts, sums tokens per session and per agent (role from the Wire header), applies the price list, writes the `consumi` event and `budget.speso`; `fine_turno.py` runs it at every end of turn. `passo.py` prints the 80% and 100% of the cap on the first lines and at 100% proposes no start.
+- **B4 (version of the decision of 27/11)** The Coordinator **never goes up a level** (`haiku` `low`): `CONTROLLORE.md` rule 12, `schede/promozione.md`, `AVVIO.md`, `RIFERIMENTO.md` no longer mention the rise; the Interpreter writes the stall to the Manager (profile 0.4.0, §1 ter). The AI Reviewer **stays after the judge, at step 4**; when the correction rounds are used up `passo.py` proposes R1 before the message to the Manager. Manager View bad news: "Scoperta chiusa o portata al Manager senza la verifica del Revisore AI". Not applied: moving R1 before the judge (point 2).
+- **B5** `tools/fine_turno.py` 0.2.0: the Coordinator session is recognised from `eiraman/.sessione-coordinatore` (written with `passo.py --sessione`), with the earlier recognition as fallback (plus a call to `tools/passo.py` in the transcript). On a stall it also writes a Wire message from the environment to the Interpreter (`eiraman/wire/NNNN-ambiente-to-interprete.md`, sender `ambiente` added to `_dialetto/wire.json` 0.3.1); `passo.py` prints "Stalli su questo passo: N" (without the sentence on the rise, by decision).
+- **B6** `passo.py`, `registra_agente.py`, `schede/scoperta.md`: the model of the K1 judge is computed (first model of haiku, sonnet, opus that no member used); the hook rejects a used model; a Do only if no model is free (event `modello_giudice`).
+- **B7** `passo.py --ordine giudice-k1` fills `IN` (package, reviewers outcomes, criteria, `<wp>-motori.md` written from the register) and exits with an error naming a missing file; the hook rejects an order that is not among the ready ones at steps 2 to 4 (exception `REF: retry <id>`; decision "ok" of the Manager); "Ruoli obbligatori non ancora avviati" is printed only when nothing is ready. The R1 report is not in the judge `IN` (R1 comes after the judge).
+- **B8** `passo.py`: every entry of the Discovery plan has its own output file `<wp>-<role>-<task>-<round>.md` and is done when the file exists and is not empty (no counting by role); `--giro` selects the entry.
+- **B9** `passo.py --criteri`: after the plan, `criteri_convergenza` is a checkpoint; the command copies the criteria section, adds the three fixed criteria of the kit, writes the file and the event with its fingerprint, and refuses a second confirmation; later orders carry the file in `IN`.
+- **C1, C5** New `tools/controlla_messaggio.py` 0.1.0 (hook `PreToolUse` on `SendMessage`): messages of the Coordinator must be valid Wire with a task from the closed list; messages of the Interpreter need a `NEXT` that starts with `record` or `do not record`. Core, "Messaggi all'Interprete": content goes in the fields. The list also has `restart` (not in the review, needed by C4).
+- **C2 (points 1 and 2 only; point 3 not applied by decision)** New `tools/consegna.py` 0.1.0: one command per Interpreter event.
+- **C3** see Interpreter 0.4.0 and C1.
+- **C4** `AVVIO.md`: the start message no longer asks to read the Guide; `passo.py` prints "Contesto lungo" above 150,000 tokens (measured by `fine_turno.py` in `eiraman/.contesto`).
+- **C5** `passo.py`: the Discovery package is never the gate package (fallback `WP-S-01`; the hook opens it as "Scoperta"); `MUST` carries the classification mode; `OUT` adds the profile's `scritture_consentite`.
+- **C6** The hook writes runs, stalls and consumption in `eiraman/ambiente.jsonl` (denied to `Edit` and `Write` in `claude-settings.json`); checkpoints go through `passo.py --evento <name>` (closed list, `fonte: coordinatore`). A shell can still bypass it: the AI Reviewer compares line counts with the agents' transcripts.
+- **Manager View** (request of the Human Manager, after the review) `tools/vista_manager.py` 0.3.0: regenerated at every end of turn, by `consegna.py` and by every writing command of `passo.py` (the "Aggiornato" time is the generation time); bad news computed from the register (negative judge outcome, stall, spend, AI Reviewer missing) and manual ones with `chiusa_da`; decisions of the Manager read from `approvazione_do` and `risposta_manager`; no Work Package (no tree, no package table, no column): phases with deliverables and technical, acceptance and publication states, "non ancora deciso" for empty fields; level, class and cycle written explicitly; one table of roles (readable name, effort from the level map, tasks and runs from the register); "where we are" from `passo.py`; measured spend with the bar. `schede/vista.md`, `STATO.md` updated.
+- Core `CONTROLLORE.md` 0.15.0: closed list of message tasks, `--evento` and `--domanda`; steps 3 and 4 of the table.
+- `schede/apertura.md`, `ordine.md`, `scoperta.md`, `revisore-ai.md`, `vista.md`, `promozione.md`, `RIFERIMENTO.md`, `QUALIFICAZIONE.md`, `STATO.md`: aligned.
+
+### Not applied (decisions of the Human Manager of 27/11)
+C2 point 3 (new Interpreter session at every phase); C7 (bench with the Coordinator started from the command line, answer "no"; the limit stays declared in the pilot report); B4 point 2 (R1 before the judge).
+
+### Not verified
+Event names of the hooks on the Claude Code version in use (`SendMessage` matcher, the format of its `tool_input`, `session_id` in the `Stop` event); the environment variable with the session id read by `passo.py --sessione`.
+
+
 ## [0.14.0] - 2026-11-27
 
 *Sixth amendment (bench pilot 4):* `tools/fine_turno.py` 0.1.2 recognises the Coordinator also when the first message of the session opens with the app's linked-sessions note; 0.1.1 skipped that message and the Stop hook never fired.

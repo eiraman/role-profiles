@@ -4,18 +4,21 @@
 # Earlier copies distributed up to version 0.3.x under the MIT licence remain available under that licence.
 """Vista del Manager · Eiraman
 
-Legge eiraman/stato.json (e, se presente, eiraman/registro.jsonl) e genera
-eiraman/vista/index.html: una pagina autonoma, senza rete né dipendenze,
+Legge eiraman/stato.json (e, se presenti, eiraman/registro.jsonl, eiraman/ambiente.jsonl e il passo corrente che calcola
+`passo.py`) e genera eiraman/vista/index.html: una pagina autonoma, senza rete né dipendenze,
 che il Coordinatore AI fa aprire al Manager umano nel pannello del browser
-di Claude Code o di Codex.
+di Claude Code o di Codex. La pagina mostra fasi e consegne, non i Work Package.
+La rigenerano l'hook di avvio, `fine_turno.py` a ogni fine turno, `consegna.py` e ogni comando di `passo.py` che scrive.
 
 Uso:  python3 tools/vista_manager.py [cartella_progetto]
 Stampa il percorso assoluto della pagina generata.
 """
 import html, json, os, sys
 
-__version__ = "0.2.0"
-from datetime import date, datetime
+__version__ = "0.3.0"
+from datetime import date, datetime, timezone
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)   # con python3 -I la cartella dello script non è nel percorso
 
 L = {
  "it": dict(title="Vista del Manager", proj="Progetto", phase="Fase", cls="Classe", lvl="Livello", cycle="Ciclo",
@@ -47,6 +50,25 @@ L = {
    d_sr="Security Report", sr_link="Read the Security Report", sr_date="updated on", cls_sr="in the Security Report",
    auto_nomode="The mode of the security checks is not recorded: the mandate must state it.", auto_nosr="Informative mode: the current Security Report is not available in the project folder.", auto_noreg="The run log is missing: it is not known who worked, on which model and at what cost.", auto_nowp="Packages started or completed with no agent started by the environment (work done by the AI Coordinator or not recorded)", auto_disc="Discovery declared closed, or later work started, without these mandatory roles", auto_ridotta="The log records a «reduced» Discovery: the method does not provide for it.", auto_norai="Construction started with no run of the AI Reviewer.", auto_manual="Runs are recorded by hand, without the environment check: the View cannot verify who worked.", auto_stallo="The AI Coordinator stopped for no reason at step", ),
 }
+
+L["it"].update(
+    phases="Fasi del progetto", phases_hint="Dove sta il lavoro, fase per fase. Le consegne e il loro stato, non i singoli pacchetti.",
+    ph_done="completata", ph_prog="in corso", ph_todo="da fare", not_decided="non ancora deciso", deliv_phase="Consegne",
+    closed_of="chiuse su prova", where="Dove siamo", step="Passo", working="Il Coordinatore AI sta lavorando.", waiting_for="In attesa di",
+    unmeasured="non ancora misurata", measured="Misurata il", by_role="Spesa per ruolo", cls_nd="non ancora decisa", lvl_nd="non ancora deciso",
+    cycle_from="iniziato il", review_at="revisione prevista", tech_s="Stato tecnico", acc_s="Accettazione", pub_s="Pubblicazione",
+    auto_giudice="Giudice indipendente (K1): esito negativo", auto_norai_sc="Scoperta chiusa o portata al Manager senza la verifica del Revisore AI",
+    auto_nowp_n="pacchetti avviati o completati senza nessun agente registrato dall'ambiente", auto_phase_n="Lavoro di costruzione avviato con una fase non chiusa",
+    ph_names=["Scoperta", "Prova di fattibilità", "Design e planning", "Costruzione", "Consegna e accettazione"], role_k1="Giudice indipendente (K1)", not_declared="non dichiarato")
+L["en"].update(
+    phases="Project phases", phases_hint="Where the work is, phase by phase. Deliverables and their state, not individual packages.",
+    ph_done="completed", ph_prog="in progress", ph_todo="to do", not_decided="not decided yet", deliv_phase="Deliverables",
+    closed_of="closed on evidence", where="Where we are", step="Step", working="The AI Coordinator is working.", waiting_for="Waiting for",
+    unmeasured="not measured yet", measured="Measured on", by_role="Spend by role", cls_nd="not decided yet", lvl_nd="not decided yet",
+    cycle_from="started on", review_at="review planned", tech_s="Technical state", acc_s="Acceptance", pub_s="Publication",
+    auto_giudice="Independent judge (K1): negative outcome", auto_norai_sc="Discovery closed or brought to the Manager without the AI Reviewer's check",
+    auto_nowp_n="packages started or completed with no agent recorded by the environment", auto_phase_n="Build work started with a phase not closed",
+    ph_names=["Discovery", "Proof of concept", "Design and planning", "Construction", "Delivery and acceptance"], role_k1="Independent judge (K1)", not_declared="not declared")
 
 import re as _re
 _CTRL = _re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -153,42 +175,77 @@ def phase_alerts(s, t):
         started = [p for p in active if ph(p) is not None and ph(p) >= later]
         if started and not closed:
             name = t["ph_disc"] if need == 0 else t["ph_design"]
-            out.append(f"{t['auto_phase']}: {name} ({', '.join(str(p.get('id')) for p in started)}).")
+            out.append(f"{t['auto_phase']}: {name}.")
     return out
 
 RUOLI_SCOPERTA = [("facilitatore-design-thinking", "Facilitatore"), ("analista-funzionale", "analista funzionale"),
                   ("business-analyst", "Business Analyst"), ("ux-designer", "UX-UI designer"), ("user-persona", "User Persona"),
                   ("revisore-sicurezza", "revisore di sicurezza"), ("revisore-privacy", "revisore di privacy"), ("giudice-k1", "giudice K1")]
 
-def agent_alerts(s, reg, t):
-    """Cattive notizie automatiche sul lavoro degli agenti, lette dalle esecuzioni che registra l'ambiente (`fonte: ambiente`):
-    una voce di `squad` scritta a mano o un'esecuzione scritta dal Coordinatore AI non contano."""
+def leggi_jsonl(p):
+    out = []
+    try:
+        with open(p, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                try: d = json.loads(line)
+                except Exception: continue
+                if isinstance(d, dict): out.append(d)
+    except OSError:
+        pass
+    return out
+
+def leggi_eventi(reg):
+    """(registro.jsonl: punti di controllo; ambiente.jsonl: esecuzioni, stalli, consumi). Le esecuzioni che contano sono quelle di
+    ambiente.jsonl, che scrive solo l'hook; le righe `run` di registro.jsonl (kit precedenti) valgono solo se manca ambiente.jsonl."""
+    r = leggi_jsonl(os.path.join(reg, "registro.jsonl"))
+    a = leggi_jsonl(os.path.join(reg, "ambiente.jsonl"))
+    if not os.path.exists(os.path.join(reg, "ambiente.jsonl")):
+        a = [e for e in r if e.get("tipo") == "run" or e.get("evento") == "run" or e.get("evento") == "stallo"]
+        r = [e for e in r if e not in a]
+    return r, a
+
+def _e_run(e): return e.get("tipo") == "run" or e.get("evento") == "run"
+
+def agent_alerts(s, reg, t, eventi=None):
+    """Cattive notizie automatiche, calcolate dal registro: esito negativo del giudice K1, stallo del Coordinatore AI, Revisore AI
+    mancante, lavoro non registrato dall'ambiente. Le esecuzioni sono quelle che registra l'ambiente (`ambiente.jsonl`): una voce
+    di `squad` scritta a mano non conta."""
     pk = [as_dict(x) for x in as_list(s.get("pacchetti"))]
     avviati = [p for p in pk if _status(p)[0] in ("prog", "done")]
     def ph(p): return _PHASES.get(" ".join(str(p.get("fase") or "").lower().split()))
     per_wp, ruoli, nomi, manuali, out = {}, set(), [], False, []
-    rj = os.path.join(reg, "registro.jsonl")
-    have = os.path.exists(rj)
-    for line in (open(rj, encoding="utf-8", errors="replace") if have else []):
-        try: ev = json.loads(line)
-        except Exception: continue
-        if not isinstance(ev, dict): continue
+    r, a = eventi if eventi else leggi_eventi(reg)
+    have = bool(r or a) or os.path.exists(os.path.join(reg, "registro.jsonl"))
+    tutti = r + a
+    for ev in tutti:
         nomi.append(str(ev.get("evento") or ""))
-        if ev.get("evento") == "stallo":
-            out.append(f'{t["auto_stallo"]} {ev.get("passo", "?")}' + (f' ({ev.get("nome")})' if ev.get("nome") else "") + (f': {ev.get("mancante")}' if ev.get("mancante") else "") + (f' · {ev.get("data")}' if ev.get("data") else ""))
-        if ev.get("tipo") == "run" or ev.get("evento") == "run":
+        if _e_run(ev):
             if ev.get("fonte") == "ambiente":
                 per_wp.setdefault(str(ev.get("wp")), set()).add(str(ev.get("profilo"))); ruoli.add(str(ev.get("profilo")))
             elif ev.get("fonte") == "manuale": manuali = True
+    # stallo: vale finché un evento successivo (un'esecuzione o un punto di controllo) non lo chiude
+    stalli = [e for e in a if e.get("evento") == "stallo"]
+    if stalli:
+        ult = stalli[-1]
+        dopo = [e for e in tutti if str(e.get("data") or "") > str(ult.get("data") or "") and e.get("evento") not in ("stallo", "consumi")]
+        if not dopo:
+            out.append(f'{t["auto_stallo"]} {ult.get("passo", "?")}' + (f' ({ult.get("nome")})' if ult.get("nome") else "") + (f': {ult.get("mancante")}' if ult.get("mancante") else "") + (f' · {ult.get("data")}' if ult.get("data") else ""))
+    giudizi = [e for e in r if e.get("evento") == "esito_giudice"]
+    if giudizi:
+        u = giudizi[-1]
+        if str(u.get("esito", "")).strip().lower().startswith(("non", "neg", "fail")):
+            out.append(f'{t["auto_giudice"]}: {u.get("esito")}' + (f' · {u.get("data")}' if u.get("data") else "") + f' ({len(giudizi)})')
+    if "giudice-k1" in ruoli and "revisore-ai" not in ruoli and ("decisione_scoperta" in nomi or "mandato_approvato" in nomi):
+        out.append(t["auto_norai_sc"])
     if not avviati: return out
     if not have: return [t["auto_noreg"]] + out
     if manuali and not ruoli:    # ambiente senza hook (Codex): è un limite, non lavoro mancante
         return [t["auto_manual"]] + out
     senza = [str(p.get("id")) for p in avviati if not per_wp.get(str(p.get("id"))) and p.get("tipo") != "coordinamento"]
-    if senza: out.append(t["auto_nowp"] + ": " + ", ".join(senza) + ".")
+    if senza: out.append(f'{t["auto_nowp_n"]}: {len(senza)}.')
     disc = [p for p in pk if ph(p) == 0]
     if any(_status(p)[0] == "done" for p in disc) or any(ph(p) is not None and ph(p) >= 1 for p in avviati):
-        visti = set().union(*[per_wp.get(str(p.get("id")), set()) for p in disc]) if disc else set()
+        visti = set(ruoli)
         manca = [nome for rid, nome in RUOLI_SCOPERTA if not any(v == rid or v.startswith(rid + "-") for v in visti)]
         if manca: out.append(t["auto_disc"] + ": " + ", ".join(manca) + ".")
     if any("ridott" in x.lower() for x in nomi) or any("ridott" in str(p.get("titolo") or "").lower() for p in disc):
@@ -197,109 +254,140 @@ def agent_alerts(s, reg, t):
         out.append(t["auto_norai"])
     return out
 
-def build_tree(s, t, cur):
-    pk = [as_dict(x) for x in as_list(s.get("pacchetti"))]
-    if not pk: return ""
-    sids, used = {}, set()
-    for p in pk:
-        b = _slug(p.get("id")); sid = b; k = 2
-        while sid.lower() in used: sid = f"{b}-{k}"; k += 1
-        used.add(sid.lower()); sids[id(p)] = sid
-    waves = []
-    for p in pk:
-        w = str(p.get("wave") or "—")
-        if w not in waves: waves.append(w)
-    rowh, top = 62, 30
-    n = len(pk); H = max(140, top * 2 + n * rowh)
-    xr, xw, xp = 95, 300, 600
-    ys = {}
-    i = 0
-    for w in waves:
-        for p in pk:
-            if str(p.get("wave") or "—") == w:
-                ys[id(p)] = top + i * rowh + rowh / 2; i += 1
-    wy = {w: sum(ys[id(p)] for p in pk if str(p.get("wave") or "—") == w) / max(1, sum(1 for p in pk if str(p.get("wave") or "—") == w)) for w in waves}
-    ry = H / 2
-    g = [f'<svg class="tree" viewBox="0 0 1000 {H:.0f}" role="img" aria-label="{e(t["tree"])}">']
-    for w in waves:
-        g.append(f'<path class="br" d="M{xr+85} {ry:.0f} C{xr+130} {ry:.0f} {xw-110} {wy[w]:.0f} {xw-62} {wy[w]:.0f}"/>')
-    for p in pk:
-        w = str(p.get("wave") or "—"); y = ys[id(p)]
-        g.append(f'<path class="br" d="M{xw+62} {wy[w]:.0f} C{xw+150} {wy[w]:.0f} {xp-130} {y:.0f} {xp-20} {y:.0f}"/>')
-        est = p.get("stima_costo")
-        lab = (f"{t['est']}: " + (money(est, cur) if est not in (None, "") else "?"))
-        g.append(f'<text class="cost" x="{xp - 26}" y="{y - 6:.0f}" text-anchor="end">{e(lab)}</text>')
-    g.append(f'<rect class="nroot" x="{xr-85}" y="{ry-20:.0f}" width="170" height="40" rx="8"/><text class="tl" x="{xr}" y="{ry+5:.0f}" text-anchor="middle">{e(_short(s.get("progetto"), 20))}</text>')
-    for w in waves:
-        g.append(f'<rect class="nwave" x="{xw-62}" y="{wy[w]-17:.0f}" width="124" height="34" rx="17"/><text class="tl" x="{xw}" y="{wy[w]+5:.0f}" text-anchor="middle">{e(_short(w, 15))}</text>')
-    for p in pk:
-        y = ys[id(p)]; st, pc = _status(p); sid = sids[id(p)]
-        node = ""
-        if st == "done":
-            node = f'<circle class="n-done" cx="{xp}" cy="{y:.0f}" r="17"/><path class="tick" d="M{xp-7} {y:.0f} l5 5 l10 -11"/>'
-        elif st == "prog":
-            import math
-            frac = (pc or 0) / 100.0; r = 17; ang = 2 * math.pi * frac
-            x2 = xp + r * math.sin(ang); y2 = y - r * math.cos(ang); large = 1 if frac > 0.5 else 0
-            arc = (f'<circle class="n-arc" cx="{xp}" cy="{y:.0f}" r="17"/>' if frac >= 0.999 else
-                   (f'<path class="n-arc" d="M{xp} {y-r:.1f} A{r} {r} 0 {large} 1 {x2:.1f} {y2:.1f}"/>' if frac > 0 else ""))
-            node = (f'<circle class="n-prog" cx="{xp}" cy="{y:.0f}" r="17"/>{arc}'
-                    f'<text class="pct" x="{xp}" y="{y+4:.0f}" text-anchor="middle">{e(_prog_label(p, pc))}</text>')
+def notizie_manuali(s, eventi):
+    """Cattive notizie scritte a mano in stato.json: stringhe, oppure oggetti {testo, data, chiusa_da: [nomi di eventi]}. Un oggetto vale
+    finché non c'è un evento di quei nomi più recente della sua data (senza data, finché non c'è un evento di quel nome)."""
+    out = []
+    for x in as_list(s.get("cattive_notizie")):
+        if x in (None, ""): continue
+        if isinstance(x, dict):
+            testo, data, chiusa = x.get("testo") or x.get("titolo"), str(x.get("data") or ""), set(as_list(x.get("chiusa_da")))
+            if not testo or x.get("chiusa") is True: continue
+            if any(e.get("evento") in chiusa and str(e.get("data") or "") > data for e in eventi): continue
+            out.append(testo)
         else:
-            node = f'<circle class="n-todo" cx="{xp}" cy="{y:.0f}" r="17"/>'
-        title = str(p.get("titolo") or "")
-        g.append(f'<a href="#{sid}" class="nd" data-wp="{sid}">{node}'
-                 f'<text class="wid" x="{xp+28}" y="{y-3:.0f}">{e(_short(p.get("id"), 24))}</text>'
-                 f'<text class="wt" x="{xp+28}" y="{y+14:.0f}">{e(title[:52] + ("…" if len(title) > 52 else ""))}</text></a>')
-    g.append("</svg>")
-    cards = []
-    for p in pk:
-        st, pc = _status(p); sid = sids[id(p)]
-        stl = {"done": t["done_s"], "prog": t["prog_s"], "todo": t["todo_s"]}[st] + ((" · " + (_prog_label(p, pc) + " " + t["checks"] if _checks(p) else t["no_den"])) if st == "prog" else "")
-        dels = "".join(f"<li>{e(x)}</li>" for x in as_list(p.get("deliverable")))
-        sq = "".join(f'<tr><td>{e(m.get("ruolo"))}</td><td>{e(m.get("profilo"))}</td><td>{e(m.get("modello"))}</td><td>{e(m.get("ragionamento"))}</td></tr>'
-                     for m in (as_dict(x, "ruolo") for x in as_list(p.get("squad"))))
-        cards.append(
-            f'<details class="wpc" id="{sid}"><summary><span class="dot {st}"></span><b>{e(p.get("id"))}</b> {e(p.get("titolo"))} <span class="muted">· {e(stl)}</span></summary>'
-            + (f'<p><span class="lbl">{e(t["desc"])}</span><br>{e(p.get("descrizione"))}</p>' if p.get("descrizione") else "")
-            + (f'<p class="lbl">{e(t["deliverable"])}</p><ul>{dels}</ul>' if dels else "")
-            + f'<p class="meta"><span class="lbl">{e(t["est"])}:</span> {e(money(p.get("stima_costo"), cur)) if p.get("stima_costo") not in (None, "") else "?"}'
-            + (f' · <span class="lbl">{e(t["actual"])}:</span> {e(money(p.get("costo_effettivo"), cur)) if isinstance(p.get("costo_effettivo"), (int, float)) else e(p.get("costo_effettivo"))}' if p.get("costo_effettivo") not in (None, "") else "") + '</p>'
-            + (f'<p class="lbl">{e(t["squad"])}</p><div class="tbl"><table><thead><tr><th>{e(t["role"])}</th><th>{e(t["profile"])}</th><th>{e(t["model"])}</th><th>{e(t["reasoning"])}</th></tr></thead><tbody>{sq}</tbody></table></div>' if sq else "")
-            + f'<p class="meta muted">{e(t["tech"])}: {e(p.get("tecnico"))} · {e(t["acc"])}: {e(p.get("accettazione"))} · {e(t["pub"])}: {e(p.get("pubblicazione"))}' + (f' · {e(t["ev"])}: {e(p.get("evidenza"))}' if p.get("evidenza") else "") + '</p>'
-            + "</details>")
-    legend = (f'<p class="legend"><span><span class="dot done"></span>{e(t["legend_done"])}</span><span><span class="dot prog"></span>{e(t["legend_prog"])}</span>'
-              f'<span><span class="dot todo"></span>{e(t["legend_todo"])}</span></p>')
-    js = ("<script>(function(){function o(h){var d=document.getElementById(h);if(!d)return;"
-          "document.querySelectorAll('details.wpc').forEach(function(x){x.classList.remove('sel')});d.open=true;d.classList.add('sel');d.scrollIntoView({block:'nearest',behavior:'smooth'});}"
-          "document.querySelectorAll('a.nd').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();o(a.getAttribute('data-wp'));history.replaceState(null,'','#'+a.getAttribute('data-wp'));});});"
-          "if(location.hash)o(location.hash.slice(1));})();</script>")
-    return (f'<section class="card"><h2>{e(t["tree"])}</h2><p class="muted">{e(t["tree_hint"])}</p>{legend}'
-            f'<div class="treebox">{"".join(g)}</div><div class="wplist">{"".join(cards)}</div>{js}</section>')
+            out.append(x)
+    return out
 
-def build_profili(s, t):
-    """Role Profile attivati: da stato.profili_attivi se presente, altrimenti ricavati dalle squad dei Work Package."""
-    rp = [as_dict(x, "ruolo") for x in as_list(s.get("profili_attivi"))]
-    if not rp:
-        acc = {}
-        for p in (as_dict(x) for x in as_list(s.get("pacchetti"))):
-            for m in (as_dict(x, "ruolo") for x in as_list(p.get("squad"))):
-                k = (str(m.get("ruolo")), str(m.get("profilo")), str(m.get("modello")))
-                d = acc.setdefault(k, {"ruolo": m.get("ruolo"), "profilo": m.get("profilo"), "modello": m.get("modello"),
-                                       "ragionamento": m.get("ragionamento"), "work_package": []})
-                if p.get("id") and p.get("id") not in d["work_package"]:
-                    d["work_package"].append(p.get("id"))
-        rp = list(acc.values())
-    if not rp:
+def decisioni_registro(evs):
+    """Decisioni del Manager che il registro riporta: `approvazione_do` e `risposta_manager` con una decisione o una domanda;
+    una correzione sostituisce le parole dell'evento che corregge."""
+    voci, per_msg = [], {}
+    for ev in evs:
+        nome = ev.get("evento")
+        if nome == "risposta_manager" and ev.get("correzione_di"):
+            v = per_msg.get(str(ev.get("messaggio")))
+            if v is not None and (ev.get("parole_del_manager_complete") or ev.get("parole_del_manager")):
+                v["esito"] = ev.get("parole_del_manager_complete") or ev.get("parole_del_manager")
+            continue
+        if nome == "approvazione_do":
+            titolo, esito = ev.get("do") or ev.get("titolo"), ev.get("parole_del_manager")
+        elif nome == "risposta_manager" and (ev.get("decisione") or ev.get("domanda")) and not ev.get("non_approvato"):
+            titolo, esito = ev.get("domanda") or ev.get("decisione"), ev.get("decisione") or ev.get("parole_del_manager_complete") or ev.get("parole_del_manager")
+        else:
+            continue
+        m = _re.search(r"risposta-(\d+)", str(ev.get("riferimento") or ""))
+        v = {"id": f"R-{m.group(1)}" if m else "", "titolo": titolo, "esito": esito}
+        voci.append(v)
+        if ev.get("messaggio") is not None: per_msg[str(ev.get("messaggio"))] = v
+    return voci
+
+_ROOT = None  # cartella del progetto, impostata da main()
+
+def _passo(root):
+    """Passo corrente come lo calcola `passo.py` (sola lettura); None se non calcolabile o se il progetto non è aperto."""
+    try:
+        import passo
+        a = passo.analizza(root)
+        return a if a.get("n", 0) >= 1 else None
+    except Exception:
+        return None
+
+def _profilo(root, pid):
+    try:
+        import passo
+        prof, _ = passo.trova_profilo(root, pid)
+        return prof, (passo.modello_del_ruolo(root, prof) if prof else (None, None, None))
+    except Exception:
+        return None, (None, None, None)
+
+def nome_ruolo(root, pid, t):
+    if pid == "giudice-k1": return t["role_k1"]
+    prof, _ = _profilo(root, pid)
+    return (prof or {}).get("nome") or pid
+
+def build_profili(s, t, runs=None):
+    """Una sola tabella dei ruoli. Con le esecuzioni dell'ambiente: nome leggibile, modello, ragionamento (dalla mappa del livello del
+    ruolo), compiti ed esecuzioni. Senza (progetti senza il controllo dell'ambiente): stato.profili_attivi o le squad dei pacchetti."""
+    ps = {}
+    for r_ in (runs or []):
+        d = ps.setdefault(str(r_.get("profilo")), {"modelli": [], "compiti": [], "n": 0})
+        d["n"] += 1
+        if r_.get("modello") and r_["modello"] not in d["modelli"]: d["modelli"].append(r_["modello"])
+        if r_.get("task") and r_["task"] not in d["compiti"]: d["compiti"].append(r_["task"])
+    att = {str(m.get("profilo")): m for m in (as_dict(x, "ruolo") for x in as_list(s.get("profili_attivi")))}
+    rows = []
+    if ps:
+        for pid, d in ps.items():
+            prof, (liv, mod, eff) = _profilo(_ROOT, pid)
+            cat = {c.get("id"): c.get("task") for c in (prof or {}).get("catalogo", []) if isinstance(c, dict)}
+            comp = "".join(f'<span title="{e(cat.get(c, ""))}">{e(c)}</span> ' for c in sorted(d["compiti"])) or "—"
+            rows.append(f'<tr><td><b>{e(nome_ruolo(_ROOT, pid, t))}</b></td><td>{e(pid)}</td>'
+                        f'<td>{e((att.get(pid) or {}).get("qualificazione") or (prof or {}).get("stato") or "—")}</td>'
+                        f'<td>{e(", ".join(d["modelli"]) or "—")}</td><td>{e(eff or t["not_declared"])}</td><td>{comp}</td><td>{d["n"]}</td></tr>')
+    else:
+        rp = list(att.values())
+        if not rp:
+            acc = {}
+            for p in (as_dict(x) for x in as_list(s.get("pacchetti"))):
+                for m in (as_dict(x, "ruolo") for x in as_list(p.get("squad"))):
+                    k = (str(m.get("ruolo")), str(m.get("profilo")), str(m.get("modello")))
+                    acc.setdefault(k, {"ruolo": m.get("ruolo"), "profilo": m.get("profilo"), "modello": m.get("modello"), "ragionamento": m.get("ragionamento")})
+            rp = list(acc.values())
+        for m in rp:
+            rows.append(f'<tr><td><b>{e(m.get("ruolo"))}</b></td><td>{e(m.get("profilo"))}</td><td>{e(m.get("qualificazione") or "—")}</td>'
+                        f'<td>{e(m.get("modello"))}</td><td>{e(m.get("ragionamento") or t["not_declared"])}</td>'
+                        f'<td>{e(", ".join(map(str, as_list(m.get("compiti")))) or "—")}</td>'
+                        f'<td>{e(m.get("esecuzioni") if m.get("esecuzioni") not in (None, "") else "—")}</td></tr>')
+    if not rows:
         return f'<section class="card"><h2>{e(t["rp_title"])}</h2><p class="muted">{e(t["rp_none"])}</p></section>'
-    rows = "".join(
-        f'<tr><td><b>{e(m.get("ruolo"))}</b>' + (f'<br><span class="muted">{e(m.get("descrizione"))}</span>' if m.get("descrizione") else "") + '</td>'
-        f'<td>{e(m.get("profilo"))}</td><td>{e(m.get("qualificazione") or "—")}</td><td>{e(m.get("modello"))}</td><td>{e(m.get("ragionamento") or "—")}</td>'
-        f'<td>{e(", ".join(map(str, as_list(m.get("compiti")))) or "—")}</td><td>{e(", ".join(map(str, as_list(m.get("work_package")))) or "—")}</td>'
-        f'<td>{e(m.get("esecuzioni") if m.get("esecuzioni") not in (None, "") else "—")}</td></tr>' for m in rp)
     return (f'<section class="card"><h2>{e(t["rp_title"])}</h2><p class="muted">{e(t["rp_hint"])}</p><div class="tbl"><table><thead><tr>'
             f'<th>{e(t["role"])}</th><th>{e(t["profile"])}</th><th>{e(t["rp_qual"])}</th><th>{e(t["model"])}</th><th>{e(t["reasoning"])}</th>'
-            f'<th>{e(t["rp_tasks"])}</th><th>{e(t["rp_wp"])}</th><th>{e(t["rp_runs"])}</th></tr></thead><tbody>{rows}</tbody></table></div></section>')
+            f'<th>{e(t["rp_tasks"])}</th><th>{e(t["rp_runs"])}</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+
+_STEP_FASE = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4}
+
+def _agg(pks, campo, t):
+    v = []
+    for p in pks:
+        x = str(p.get(campo) or "").strip()
+        if x and x not in v: v.append(x)
+    return ", ".join(v) or t["not_decided"]
+
+def build_fasi(s, t, a):
+    """Fasi con consegne e avanzamento. Lo stato di ogni fase viene dal passo corrente (`passo.py`) se il progetto è aperto con il kit,
+    altrimenti dai pacchetti di stato.json; i pacchetti non compaiono per nome."""
+    pk = [as_dict(x) for x in as_list(s.get("pacchetti"))]
+    cur = None
+    if a:
+        cur = 5 if a["n"] == 10 else _STEP_FASE.get(a["n"])
+    out = []
+    for i, nome in enumerate(t["ph_names"]):
+        pks = [p for p in pk if _PHASES.get(" ".join(str(p.get("fase") or "").lower().split())) == i]
+        if cur is not None: st = "done" if i < cur else ("prog" if i == cur else "todo")
+        elif pks: st = "done" if all(_status(p)[0] == "done" for p in pks) else ("prog" if any(_status(p)[0] in ("prog", "done") for p in pks) else "todo")
+        else: st = "todo"
+        lab = {"done": t["ph_done"], "prog": t["ph_prog"], "todo": t["ph_todo"]}[st]
+        det = ""
+        if pks:
+            ch = sum(1 for p in pks if _status(p)[0] == "done")
+            det += f'<p class="meta"><span class="lbl">{e(t["deliv_phase"])}:</span> {ch} / {len(pks)} {e(t["closed_of"])}</p>'
+            dl = "".join(f'<li><span class="dot {_status(p)[0]}"></span>{e(d)}</li>' for p in pks for d in as_list(p.get("deliverable")))
+            if dl: det += f"<ul>{dl}</ul>"
+            det += (f'<p class="meta muted">{e(t["tech_s"])}: {e(_agg(pks, "tecnico", t))} · {e(t["acc_s"])}: {e(_agg(pks, "accettazione", t))}'
+                    f' · {e(t["pub_s"])}: {e(_agg(pks, "pubblicazione", t))}</p>')
+        out.append(f'<div class="fase {st}"><p><span class="dot {st}"></span><b>{e(nome)}</b> <span class="muted">· {e(lab)}</span></p>{det}</div>')
+    return (f'<section class="card"><h2>{e(t["phases"])}</h2><p class="muted">{e(t["phases_hint"])}</p><div class="fasi">{"".join(out)}</div></section>')
 
 DEFAULT_DOCS = [("mandato.md", "d_mandato", "strategico"), ("architettura.md", "d_arch", "manageriale"),
                 ("piano.md", "d_piano", "manageriale"), ("decisioni.md", "d_decisioni", "manageriale"),
@@ -438,8 +526,8 @@ def collect_docs(s, reg, t):
 def main():
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
     reg = os.path.join(root, "eiraman")
-    global _REG
-    _REG = reg
+    global _REG, _ROOT
+    _REG, _ROOT = reg, root
     src = os.path.join(reg, "stato.json")
     if not os.path.exists(src):
         sys.exit(f"Manca {src}: il Coordinatore AI deve crearlo (vedi STATO.md).")
@@ -452,17 +540,12 @@ def main():
     lang = s.get("lingua") if isinstance(s.get("lingua"), str) and s.get("lingua") in L else "it"
     t = L[lang]
 
-    runs = None
-    rj = os.path.join(reg, "registro.jsonl")
-    if os.path.exists(rj):
-        runs = 0
-        for line in open(rj, encoding="utf-8", errors="replace"):
-            try:
-                ev = json.loads(line)
-                if ev.get("tipo") == "run" or ev.get("evento") == "run":
-                    runs += 1
-            except Exception:
-                pass
+    eventi = leggi_eventi(reg)
+    ev_reg, ev_amb = eventi
+    run_list = [x for x in ev_amb if _e_run(x)]
+    runs = len(run_list) if (os.path.exists(os.path.join(reg, "registro.jsonl")) or os.path.exists(os.path.join(reg, "ambiente.jsonl"))) else None
+    a_passo = _passo(root)
+    adesso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     b = s.get("budget") if isinstance(s.get("budget"), dict) else {}
     cur = b.get("valuta", "EUR")
@@ -478,7 +561,8 @@ def main():
     except Exception:
         pass
 
-    bad = [x for x in as_list(s.get("cattive_notizie")) if x not in (None, "")]
+    bad = notizie_manuali(s, ev_reg + ev_amb)
+    consumi = [x for x in ev_amb if x.get("evento") == "consumi"]
 
     md = mode_of(s)
     map_docs(collect_docs(s, reg, t))
@@ -490,16 +574,22 @@ def main():
         sr_html = (f'<a href="doc/{e(sr_page)}">{e(t["sr_link"])}</a>'
                    + (f' <span class="muted">· {e(t["sr_date"])} {e(sr_date)}</span>' if sr_date else ""))
     mode_txt = {"bloccante": t["mode_block"], "informativa": t["mode_info"]}.get(md, t["mode_none"])
-    if md == "informativa" and s.get("classe") in (None, ""):
-        cls_html = (f'<a href="doc/{e(sr_page)}">{e(t["cls_sr"])}</a>' if sr_page else e(t["cls_sr"]))
-    else:
+    gate_cls = next((str(x.get("classe")) for x in reversed(ev_reg) if x.get("evento") == "gate_applicabilita" and x.get("classe")), None)
+    if s.get("classe") not in (None, ""):
         cls_html = e(s.get("classe"))
+    elif md == "informativa":
+        base_cls = gate_cls or t["cls_nd"]
+        cls_html = e(base_cls) + (f' (<a href="doc/{e(sr_page)}">{e(t["cls_sr"])}</a>)' if sr_page else "")
+    else:
+        cls_html = e(gate_cls or t["cls_nd"])
+    lvl_txt = s.get("livello") if s.get("livello") not in (None, "") else t["lvl_nd"]
 
     dos_open, dos_done = [], []
     auto = phase_alerts(s, t)
     if md is None: auto.insert(0, t["auto_nomode"])
     elif md == "informativa" and not sr_page: auto.insert(0, t["auto_nosr"])
     auto.extend(agent_alerts(s, reg, t))
+    dos_done.extend(decisioni_registro(ev_reg))
     for d in as_list(s.get("decisioni")):
         d = as_dict(d)
         st = str(d.get("stato") or "aperto").strip().lower()
@@ -530,17 +620,27 @@ def main():
                 + f'<p class="meta"><span class="lbl">{e(t["ifnot"])}:</span> ' + (e(d.get("se_non_rispondi")) or f'<span class="late">{e(t["missing"])}</span>') + '</p>'
                 + "</article>")
     dos_html = "".join(do_card(d) for d in dos_open) or f'<p class="muted">{e(t["none_do"])}</p>'
-    done_html = "".join(f'<li><b>{e(d.get("id"))}</b> {e(d.get("titolo"))} — {e(d.get("esito"))}</li>' for d in dos_done)
-
-    rows = "".join(
-        f'<tr><td><b>{e(p.get("id"))}</b><br><span class="muted">{e(p.get("titolo"))}</span></td><td>{e(p.get("wave"))}</td>'
-        f'<td>{e(p.get("tecnico"))}</td><td>{e(p.get("accettazione"))}</td><td>{e(p.get("pubblicazione"))}</td>'
-        f'<td class="ev">{e(p.get("evidenza"))}</td></tr>' for p in (as_dict(x) for x in as_list(s.get("pacchetti"))))
+    done_html = "".join(f'<li>' + (f'<b>{e(d.get("id"))}</b> ' if d.get("id") else "") + f'{e(d.get("titolo"))} — {e(d.get("esito"))}</li>' for d in dos_done)
 
     cyc = s.get("ciclo") if isinstance(s.get("ciclo"), dict) else {}
     ndo = s.get("escalation_ciclo"); ref = s.get("indicatore_do", 3)
     risks = "".join(f"<li>{e(x)}</li>" for x in as_list(s.get("rischi")))
     deliv = "".join(f"<li>{e(x)}</li>" for x in as_list(s.get("consegne")))
+    rev = cyc.get("revisione")
+    cyc_txt = (f'{e(cyc.get("numero"))}' if cyc.get("numero") not in (None, "") else e(t["not_decided"])) + \
+              (f' ({e(t["cycle_from"])} {e(cyc.get("inizio"))}' + (f', {e(t["review_at"])} {e(rev)}' if rev not in (None, "", "sconosciuta", "unknown") else "") + ")" if cyc.get("inizio") else "")
+    if a_passo:
+        att = a_passo["esito"][len("ATTESA "):] if a_passo["esito"].startswith("ATTESA") else None
+        where_html = (f'<section class="card"><h2>{e(t["where"])}</h2><p>{e(t["step"])} {e(a_passo["n"])} · <b>{e(a_passo["nome"])}</b></p>'
+                      f'<p class="muted">' + (f'{e(t["waiting_for"])} {e(att)}' if att else e(t["working"])) + "</p></section>")
+    elif s.get("prossimo_ciclo"):
+        where_html = f'<section class="card"><h2>{e(t["next"])}</h2><p>{e(s.get("prossimo_ciclo"))}</p></section>'
+    else:
+        where_html = ""
+    per_ruolo = ""
+    if consumi and consumi[-1].get("per_agente"):
+        per_ruolo = ", ".join(f"{e(nome_ruolo(root, k, t) if k not in ('sessione', 'agente') else k)} {e(money(v, cur))}" for k, v in consumi[-1]["per_agente"].items() if v)
+    spent_txt = e(money(spent, cur)) if isinstance(spent, (int, float)) else e(t["unmeasured"])
 
     page = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -566,26 +666,17 @@ h1{{margin:0;font-size:26px}}h2{{margin:0 0 10px;font-size:18px}}h3{{margin:0;fo
 .bar s{{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}}
 table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}}
 th{{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}}.ev{{word-break:break-word;color:var(--muted)}}
-.treebox{{overflow-x:auto}}.tree{{display:block;width:100%;min-width:720px;height:auto}}
-.tree .br{{fill:none;stroke:var(--rule);stroke-width:2}}.tree .cost{{font-size:12px;fill:var(--muted)}}
-.tree .nroot{{fill:var(--accent);}}.tree .nroot+.tl{{fill:var(--paper)}}.tree .nwave{{fill:var(--paper);stroke:var(--accent);stroke-width:1.5}}
-.tree .tl{{font-size:13px;font-weight:600;fill:var(--ink)}}.tree .wid{{font:600 12px ui-monospace,Menlo,monospace;fill:var(--accent)}}.tree .wt{{font-size:13px;fill:var(--ink)}}
-.tree .n-done{{fill:var(--ok);stroke:var(--ok)}}.tree .tick{{fill:none;stroke:var(--paper);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}}
-.tree .n-prog{{fill:var(--paper);stroke:var(--rule);stroke-width:4}}.tree .n-arc{{fill:none;stroke:var(--accent);stroke-width:4}}
-.tree .pct{{font-size:10px;font-weight:700;fill:var(--ink)}}.tree .n-todo{{fill:var(--paper);stroke:var(--muted);stroke-width:2;stroke-dasharray:4 3}}
-.tree a.nd{{cursor:pointer}}.tree a.nd:hover circle,.tree a.nd:focus circle{{stroke:var(--accent);stroke-width:4}}
 .legend{{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}}.legend span{{display:inline-flex;align-items:center;gap:6px}}
 .dot{{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px}}.dot.done{{background:var(--ok)}}.dot.prog{{background:var(--paper);border:3px solid var(--accent)}}.dot.todo{{border:2px dashed var(--muted)}}
-.wplist{{display:grid;gap:8px;margin-top:12px}}.wpc{{border:1px solid var(--rule);border-radius:8px;padding:8px 12px}}.wpc summary{{cursor:pointer}}
-.wpc.sel{{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}}
+.fasi{{display:grid;gap:8px;margin-top:12px}}.fase{{border:1px solid var(--rule);border-radius:8px;padding:8px 12px}}.fase p{{margin:4px 0}}.fase.prog{{border-color:var(--accent)}}.fase ul{{margin:4px 0;padding-left:18px;list-style:none}}
 .nav{{display:flex;gap:18px;font-size:14px}}.nav a{{color:var(--accent)}}.doc h2,.doc h3,.doc h4{{margin:18px 0 8px}}.doc li.i1{{margin-left:20px}}.doc li.i2{{margin-left:40px}}.doc li.i3{{margin-left:60px}}.doc img{{max-width:100%;height:auto;background:#fff;border-radius:6px}}.doc pre{{overflow-x:auto;background:var(--bg);padding:10px;border-radius:6px}}.doclist li{{margin:6px 0}}.doclist .na{{color:var(--muted)}}
 .mode{{margin:8px 0 0}}.mode a{{color:var(--accent)}}.tbl{{overflow-x:auto}}footer{{color:var(--muted);font-size:13px}}
 </style></head><body><div class="wrap">
 <nav class="nav"><b>{e(t['nav_view'])}</b><a href="documenti.html">{e(t['nav_docs'])}</a></nav>
 <header><h1>{e(t['title'])} · {e(s.get('progetto'))}</h1>
 <div class="top"><span>{e(t['phase'])}: <b>{e(s.get('fase'))}</b></span><span>{e(t['cls'])}: <b>{cls_html}</b></span>
-<span>{e(t['lvl'])}: <b>{e(s.get('livello'))}</b></span><span>{e(t['cycle'])}: <b>{e(cyc.get('numero'))}</b> ({e(cyc.get('inizio'))} → {e(t['review'])} {e(cyc.get('revisione'))})</span>
-<span>{e(t['updated'])}: <b>{e(s.get('aggiornato'))}</b></span></div>
+<span>{e(t['lvl'])}: <b>{e(lvl_txt)}</b></span><span>{e(t['cycle'])}: <b>{cyc_txt}</b></span>
+<span>{e(t['updated'])}: <b>{e(adesso)}</b></span></div>
 <p class="mode"><span class="lbl">{e(t['mode'])}</span> <b>{e(mode_txt)}</b>{(' · ' + sr_html) if sr_html else ""}</p>
 {f'<p class="muted">{e(t["vision"])}: {e(s.get("visione"))}</p>' if s.get("visione") else ""}</header>
 <section class="card bad"><h2>{e(t['bad'])}</h2><ul>{bad_html}</ul></section>
@@ -594,20 +685,19 @@ th{{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;l
 {f'<p class="lbl">{e(t["decided"])}</p><ul>{done_html}</ul>' if done_html else ""}
 {f'<p class="muted">{e(t["do_count"])}: {e(ndo)} ({e(t["ref"])} {e(ref)})</p>' if ndo is not None else ""}</section>
 <section class="card"><h2>{e(t['budget'])}</h2>
-<p><b>{e(money(spent, cur))}</b> {e(t['spent'])} · {e(t['cap'])} {e(money(cap, cur))}</p>
+<p><b>{spent_txt}</b> {e(t['spent'])} · {e(t['cap'])} {e(money(cap, cur))}</p>
 <div class="bar {bar_state}" role="img" aria-label="{e(t['budget'])}"><i style="width:{0 if pct is None else min(pct,1)*100:.0f}%"></i><s style="left:80%"></s></div>
-{f'<p class="muted">{e(t["unknown_spend"])}</p>' if bar_state=="unknown" else ""}{f'<p class="soon">{e(t["alert80"])}</p>' if bar_state=="warn" else ""}{f'<p class="late">{e(t["block100"])}</p>' if bar_state=="stop" else ""}
-{f'<p class="muted">{e(b.get("sconosciuto"))} {e(t["unknown"])}. {e(b.get("nota",""))}</p>' if b.get("sconosciuto") else ""}
+{f'<p class="muted">{e(t["unknown_spend"])}</p>' if bar_state=="unknown" else ""}{f'<p class="muted">{e(t["measured"])} {e(b.get("misurato"))}. {per_ruolo and (e(t["by_role"]) + ": " + per_ruolo + ".")}</p>' if b.get("misurato") else ""}{f'<p class="soon">{e(t["alert80"])}</p>' if bar_state=="warn" else ""}{f'<p class="late">{e(t["block100"])}</p>' if bar_state=="stop" else ""}
+{f'<p class="muted">{e(b.get("sconosciuto"))} {e(t["unknown"])}. {e(b.get("nota",""))}</p>' if b.get("sconosciuto") else (f'<p class="muted">{e(b.get("nota"))}</p>' if b.get("nota") else "")}
 <p class="muted">{e(t['runs']) + ': ' + str(runs) if runs is not None else e(t['no_reg'])}</p>
 <p class="muted">{e(t['gov_share'])}: {e(_share(cyc.get('quota_governo'), 'governo', 'totale', t, cur))} · {e(t['off_cat'])}: {e(_share(cyc.get('fuori_catalogo'), 'task', 'totale', t))}</p>
 {f'<h2>{e(t["risks"])}</h2><ul>{risks}</ul>' if risks else ""}</section>
 </div>
-{build_profili(s, t)}
-{build_tree(s, t, cur)}
-<section class="card"><h2>{e(t['pk'])}</h2><div class="tbl"><table><thead><tr><th>ID</th><th>Wave</th><th>{e(t['tech'])}</th><th>{e(t['acc'])}</th><th>{e(t['pub'])}</th><th>{e(t['ev'])}</th></tr></thead><tbody>{rows}</tbody></table></div></section>
+{build_profili(s, t, run_list)}
+{build_fasi(s, t, a_passo)}
 <div class="grid">
 {f'<section class="card"><h2>{e(t["deliv"])}</h2><ul>{deliv}</ul></section>' if deliv else ""}
-{f'<section class="card"><h2>{e(t["next"])}</h2><p>{e(s.get("prossimo_ciclo"))}</p></section>' if s.get("prossimo_ciclo") else ""}
+{where_html}
 </div>
 <footer>{e(t['foot'])}</footer>
 </div></body></html>"""

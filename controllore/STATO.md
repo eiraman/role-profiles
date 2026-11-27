@@ -1,6 +1,6 @@
 # Formato di `eiraman/stato.json`
 
-Il Coordinatore AI mantiene `eiraman/stato.json` come **istantanea strutturata** del progetto. La Vista del Manager (`tools/vista_manager.py`) la legge e genera `eiraman/vista/index.html`, con l'albero dei Work Package, e `eiraman/vista/documenti.html`, con i documenti di progetto del Manager umano. I file narrativi restano la fonte di dettaglio: `mandato.md`, `decisioni.md`, `piano.md` e `registro.jsonl`. `stato.json` li riassume per il Manager umano.
+Il Coordinatore AI mantiene `eiraman/stato.json` come **istantanea strutturata** del progetto. La Vista del Manager (`tools/vista_manager.py`) la legge e genera `eiraman/vista/index.html`, con le fasi, le consegne e il loro stato (i Work Package non compaiono: la forma delle viste la sceglie il Manager, Guida §9, «Shape of control artifacts», e la scelta si registra fra le decisioni del progetto), e `eiraman/vista/documenti.html`, con i documenti di progetto del Manager umano. I file narrativi restano la fonte di dettaglio: `mandato.md`, `decisioni.md`, `piano.md` e `registro.jsonl`. `stato.json` li riassume per il Manager umano.
 
 Il Coordinatore AI aggiorna `stato.json` e rigenera la vista:
 - all'apertura del progetto;
@@ -29,7 +29,7 @@ Ogni dato numerico ha la sua fonte nel registro. Se non è misurato, si indica �
             "fuori_catalogo": {"task": 2, "totale": 31}},
   "budget": {"valuta": "EUR", "tetto": 100, "speso": 12.5, "sconosciuto": 3,
              "nota": "3 esecuzioni in abbonamento senza importo"},
-  "cattive_notizie": ["Una prova è fallita ed è stata ripetuta.", "…"],
+  "cattive_notizie": [{"testo": "Una prova è fallita ed è stata ripetuta.", "data": "2026-11-25T09:00:00Z", "chiusa_da": ["esito_poc"]}, "…"],
   "decisioni": [
     {"id": "Do-04", "titolo": "Scelta dello stack", "domanda": "Quale opzione approvi?",
      "opzioni": [{"nome": "A", "effetto": "costi, tempi, funzioni"}, {"nome": "B", "effetto": "…"}],

@@ -7,6 +7,14 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-27 (candidata locale, non pubblicata)
+
+Bump: PATCH (0.3.0 to 0.3.1). Review dopo il pilota 4 (CR-033, B5 punto 2 e C1).
+
+### Changed
+- `wire.json`: i mittenti ammessi sono anche `ambiente`, per l'avviso di stallo che `fine_turno.py` scrive all'Interprete (B5, punto 2). `valida_wire.py` non cambia: legge i mittenti dal registro.
+- `WIRE.md`: i task dei messaggi dal Coordinatore AI all'Interprete sono un elenco chiuso (C1, C5), controllato da `controlla_messaggio.py`.
+
 ## [0.3.0] - 2026-11-27 (candidata locale, non pubblicata)
 
 Review dei profili (CR-033, B3): una sola forma di Wire fra `WIRE.md`, `wire.json`, `valida_wire.py` (tools 0.5.0) e l'hook `registra_agente.py` 0.2.0. Nei piloti nessuno dei 32 messaggi fra Interprete e Coordinatore AI superava il controllo.

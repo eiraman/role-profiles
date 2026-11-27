@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Controllo dell'ambiente prima e dopo l'avvio di un agente · Eiraman
 
-Hook PreToolUse e PostToolUse di Claude Code per gli strumenti Agent e Task (configurati in `.claude/settings.json` del kit).
+Hook PreToolUse di Claude Code per gli strumenti Agent e Task (configurato in `.claude/settings.json` del kit).
 
 Prima che un agente parta (PreToolUse):
   1. l'ordine di lavoro è un messaggio Eiraman Wire valido (Guida 1.0.0-rc.7, §12, «Messages between agents»): stesso
@@ -13,11 +13,14 @@ Prima che un agente parta (PreToolUse):
      è `coordinator`, l'ordine consegna il profilo del ruolo in `IN` (o l'agente è avviato con `subagent_type`);
   3. il modello è quello del livello del ruolo nella mappa `_seniority/seniority.json`; un altro modello solo con
      `REF: promotion <causa> <evidenza>`; Security Officer e Revisore AI mai sul motore del Coordinatore AI;
-  4. se è tutto in regola registra l'esecuzione in `eiraman/registro.jsonl` (`fonte: ambiente`), aggiorna `eiraman/stato.json`
-     (pacchetto con `fase` e `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo
-     e rigenera la Vista con `tools/vista_manager.py`.
-Dopo che l'agente ha consegnato (PostToolUse) registra la chiusura con durata e token come li riporta l'ambiente
-(«sconosciuto» se mancano, mai zero).
+  4. nei passi 2, 3 e 4 (controllo di sicurezza, Scoperta, Revisore AI) l'avvio deve essere fra quelli pronti che calcola
+     `passo.py` (ruolo, task, pacchetto e file di uscita): un avvio fuori sequenza è respinto, salvo `REF: retry <id>`; il
+     giudice K1 non può usare un modello già usato da un membro del gruppo;
+  5. se è tutto in regola registra l'esecuzione in `eiraman/ambiente.jsonl` (file che scrive solo l'ambiente, con il campo
+     `out`: finché il file di uscita manca l'agente è «in corso»), aggiorna `eiraman/stato.json` (pacchetto con `fase` e
+     `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo e rigenera la Vista.
+La chiusura non si registra: lo strumento Agent ritorna subito («Async agent launched»), l'evento di fine arriverebbe all'avvio.
+Costi e durata li misura `tools/consumi.py` dalle trascrizioni (B3, review del pilota 4).
 
 Se la cartella `eiraman/` non esiste (progetto non ancora aperto) il controllo non interviene.
 Codici di uscita: 0 consente, 2 respinge (il messaggio su stderr torna all'agente che avvia). Un controllo che si rompe
@@ -28,10 +31,10 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
-RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # scelta del modello: Do del Manager umano (review CR-033, decisione 5)
+RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
 
 
 def root():
@@ -129,14 +132,30 @@ def pre(ev, base, eir):
         err.append(f"manca il modello di {ruolo}: è quello che il Manager umano sceglie con il Do (diverso da quello di tutti i membri)")
     if ruolo in RUOLI_MODELLO_DIVERSO and modello in ("", "haiku", "inherit"):
         err.append(f"{ruolo} lavora su un modello diverso da quello del Coordinatore AI (SD3: sonnet)")
+    ref = next((r[5:] for r in prompt.splitlines() if r.startswith("REF: ")), "")
+    out = next((r[5:].strip() for r in prompt.splitlines() if r.startswith("OUT: ")), "")
+    outs = [o.strip() for o in out.split(";") if o.strip()]
+    if not err and not ref.startswith("retry "):
+        import passo
+        a = passo.analizza(base)
+        if a["n"] in (2, 3, 4):
+            if not any(x.ruolo == ruolo and x.task == task and x.wp == wp and x.out in outs for x in a["avvii"]):
+                pronti = "; ".join(f"{x.ruolo} {x.task} #{x.wp} ({x.out})" for x in a["avvii"][:6]) or "nessuno"
+                err.append(f"Fuori sequenza: il passo corrente è «{a['nome']}»; avvii pronti: {pronti}. "
+                           "Per ripetere un'esecuzione fallita scrivi in REF «retry <id dell'esecuzione>»")
+        if ruolo == "giudice-k1" and not err:
+            scelto, ammessi = passo.modelli_giudice(a["st"], passo.scoperta_wp(a["st"])[1])
+            if passo.famiglia(modello) not in ammessi:
+                err.append(f"modello «{modello}» già usato da un membro del gruppo: il giudice usa «{scelto}»" if scelto else
+                           "nessun modello libero per il giudice: la scelta è un Do del Manager (scheda do.md)")
     if err:
         respingi(err, W, ruolo, wp, task)
     t = ora()
-    with open(os.path.join(eir, "registro.jsonl"), "a", encoding="utf-8") as f:
+    with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"tipo": "run", "evento": "run", "fonte": "ambiente", "id": ev.get("tool_use_id") or t,
                             "data": t, "profilo": ruolo, "versione": (prof or {}).get("versione"), "wp": wp, "task": task,
                             "fuori_catalogo": fuori_catalogo, "modello": modello, "promozione": promozione,
-                            "descrizione": ti.get("description") or "", "esito": "avviato"}, ensure_ascii=False) + "\n")
+                            "descrizione": ti.get("description") or "", "out": out, "esito": "avviato"}, ensure_ascii=False) + "\n")
     sp = os.path.join(eir, "stato.json")
     lock = blocca(sp)
     try:
@@ -145,7 +164,10 @@ def pre(ev, base, eir):
             pk = s.get("pacchetti") if isinstance(s.get("pacchetti"), list) else []
             p = next((x for x in pk if isinstance(x, dict) and x.get("id") == wp), None)
             if p is None:   # campi del formato di STATO.md, perché la Vista lo veda come lavoro avviato
-                p = {"id": wp, "titolo": ti.get("description") or wp, "fase": s.get("fase"), "avanzamento": "in corso",
+                titolo, fs = ti.get("description") or wp, s.get("fase")
+                if wp.startswith("WP-S"): titolo, fs = "Scoperta", "Scoperta"                  # C5: la Scoperta non è il gate
+                elif wp.startswith("WP-G"): titolo, fs = "Controllo di sicurezza (gate)", "Scoperta"
+                p = {"id": wp, "titolo": titolo, "fase": fs, "avanzamento": "in corso",
                      "tecnico": "aperto", "squad": [], "creato_da": "ambiente"}
                 pk.append(p)
             sq = p.setdefault("squad", [])
@@ -175,16 +197,6 @@ def pre(ev, base, eir):
     return 0
 
 
-def post(ev, eir):
-    """Chiude l'esecuzione: durata e token come li riporta l'ambiente; «sconosciuto» se mancano, mai zero."""
-    tr = ev.get("tool_response") if isinstance(ev.get("tool_response"), dict) else {}
-    with open(os.path.join(eir, "registro.jsonl"), "a", encoding="utf-8") as f:
-        f.write(json.dumps({"tipo": "run_fine", "fonte": "ambiente", "id": ev.get("tool_use_id") or "sconosciuto", "data": ora(),
-                            "token": tr.get("totalTokens", "sconosciuto"), "durata_ms": tr.get("totalDurationMs", "sconosciuto"),
-                            "strumenti_usati": tr.get("totalToolUseCount", "sconosciuto")}, ensure_ascii=False) + "\n")
-    return 0
-
-
 def main():
     if sys.argv[1:] == ["--version"]:
         print(f"registra_agente.py {__version__}")
@@ -200,8 +212,6 @@ def main():
     eir = os.path.join(base, "eiraman")
     if not os.path.isdir(eir):
         return 0
-    if ev.get("hook_event_name") == "PostToolUse":
-        return post(ev, eir)
     return pre(ev, base, eir)
 
 

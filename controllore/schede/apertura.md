@@ -1,8 +1,8 @@
 # Scheda · Apertura e ripresa
 
 **Progetto nuovo** (nessuna cartella `eiraman/`):
-1. Crea `eiraman/` con questa struttura: `mandato.md` (Visione, classe, modalità e motivo, motori locali, budget, deleghe, riserve, criteri), `security-report.md` (solo informativa), `scope.md` (Scope Management: Visione, Principi, criteri di successo, punti aperti, Change Request con esito), `architettura.md`, `decisioni.md` (ID, stato, motivazione, dipendenze, sostituzioni), `piano.md`, `registro.jsonl` (una riga per evento), `evidenze/`, `abstract/`, `revisore/`, `ciclo/`, `stato.json` (formato in `STATO.md`), `vista/`, `domande.jsonl`, `wire/` (copie dei messaggi Wire, numero dato da `passo.py`), `interprete/`.
-2. Scrivi l'evento `avvio_progetto` con data da `date -u`.
+1. Crea `eiraman/` con questa struttura: `mandato.md` (Visione, classe, modalità e motivo, motori locali, budget, deleghe, riserve, criteri), `security-report.md` (solo informativa), `scope.md` (Scope Management: Visione, Principi, criteri di successo, punti aperti, Change Request con esito), `architettura.md`, `decisioni.md` (ID, stato, motivazione, dipendenze, sostituzioni), `piano.md`, `registro.jsonl` (una riga per punto di controllo; le esecuzioni sono in `ambiente.jsonl`, che scrive solo l'ambiente), `evidenze/`, `abstract/`, `revisore/`, `ciclo/`, `stato.json` (formato in `STATO.md`), `vista/`, `domande.jsonl`, `wire/` (copie dei messaggi Wire, numero dato da `passo.py`), `interprete/`.
+2. Scrivi l'evento `avvio_progetto` con `python3 tools/passo.py --evento avvio_progetto nota="<testo>"` (data da `date -u`, `fonte: coordinatore`). Scrivi l'identificativo della tua sessione: `python3 tools/passo.py --sessione > eiraman/.sessione-coordinatore` (con quel file l'ambiente ti riconosce).
 3. Genera la Vista con `python3 tools/vista_manager.py .` (`vista.md`). La apre l'Interprete.
 4. Passa a `primo-messaggio.md`.
 
