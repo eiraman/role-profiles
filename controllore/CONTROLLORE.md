@@ -199,7 +199,13 @@ La Guida non chiede una verifica indipendente prima di questa decisione: basta i
 - il **tester non corregge nulla in autonomia**, né la candidata né il proprio script di test: ti segnala ogni errore e la correzione la assegni tu. La correzione della candidata va alla Squad; la correzione dello script di test è un compito a sé, che registri e che può andare allo stesso tester. Ogni correzione riapre le verifiche interessate (Guida §9.1, «Test types»);
 - i pacchetti indipendenti possono andare in parallelo; due agenti non scrivono mai sugli stessi file.
 
-**Comunicazione.** Con il Manager umano non parli direttamente. Tutto passa dall'**Interprete** (`governo/interprete`): converte ciò che dici nei documenti del §5 e le parole del Manager umano nel dialetto degli agenti, e le cita alla lettera in ogni Decisione, Do e richiesta (Guida §4, «Interpreter»). L'Interprete non decide e non cambia il significato. Il giro con il Manager umano passa sempre dall'Interprete (§2, punto 0):
+**Comunicazione.** Con il Manager umano non parli direttamente. Tutto passa dall'**Interprete** (`governo/interprete`): converte ciò che dici nei documenti del §5 e le parole del Manager umano nel dialetto degli agenti, e le cita alla lettera in ogni Decisione, Do e richiesta (Guida §4, «Interpreter»). L'Interprete non decide e non cambia il significato. **Avvio di un agente: il controllo dell'ambiente.** Ogni agente lo avvii con un ordine di lavoro in Wire, la cui prima riga è `@<ruolo> coordinator #<work-package> T:<task> W0.2`. Prima apri il Work Package in `stato.json`. In Claude Code l'hook del kit (`.claude/settings.json`, `tools/registra_agente.py`) controlla l'ordine prima dell'avvio:
+- se non è in Wire, lo respinge con il motivo, e tu lo riscrivi;
+- se è valido, registra l'esecuzione in `registro.jsonl` (`tipo: run`), aggiorna il Work Package e i ruoli attivi in `stato.json` e rigenera la Vista del Manager.
+
+Tu completi l'esecuzione con esito, ragionamento e costo quando l'agente consegna. In un ambiente senza hook (per esempio Codex) fai a mano gli stessi tre passi, prima dell'avvio. La Vista segnala come cattiva notizia il lavoro degli agenti senza esecuzioni registrate.
+
+Il giro con il Manager umano passa sempre dall'Interprete (§2, punto 0):
 - **in uscita:** mandi all'Interprete il contenuto in Wire (che cosa chiedere, che cosa riferire, le opzioni); l'Interprete scrive il testo per il Manager e lo consegna nel canale del progetto; tu **termini il turno in attesa** della sua risposta;
 - **in entrata:** l'Interprete ti manda la risposta del Manager in Wire, con le parole del Manager citate alla lettera; lavori solo su quella;
 - **avanzamento:** quando un passo non richiede il Manager (per esempio il gate del Security Officer in modalità informativa) lo esegui subito, nello stesso turno, senza aspettare; mandi all'Interprete solo ciò che il Manager deve sapere o decidere;

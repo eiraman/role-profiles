@@ -18,6 +18,8 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [0.14.0] - 2026-11-27
 
+*Third amendment before release (27/11, decision of the Human Manager after bench pilot 3: packages and runs missing from the Manager View):* new `tools/registra_agente.py` 0.1.0, a Claude Code PreToolUse hook on Agent and Task (`claude-settings.json`, shipped in the kit as `.claude/settings.json`): it refuses a work order not in Eiraman Wire, records the run in `registro.jsonl` (`tipo: run`, source «ambiente»), updates the Work Package and the active roles in `stato.json` and regenerates the Manager View. `tools/vista_manager.py` counts runs recorded as `tipo` or `evento` «run» and shows, as automatic bad news, agent work without recorded runs. §3 «Avvio di un agente: il controllo dell'ambiente»; `AVVIO.md` mentions the hook.
+
 *Second amendment before release (27/11, decision of the Human Manager after bench pilot 2):* the AI Coordinator works in a session started by the Interpreter; §2 step 0 «Due sessioni» replaces «Istanzia l'Interprete»; §3 «Comunicazione» routes every exchange with the Human Manager through the Interpreter and asks to run at once the steps that need no Manager (for example the Security Officer gate in the informative mode); `AVVIO.md` starts the Interpreter session and no longer links `CONTROLLORE.md` as permanent instructions.
 
 

@@ -16,6 +16,8 @@
 Leggi role-profiles/governo/interprete/PROFILO.md e guide/EIRAMAN-GUIDE.md. Da ora sei l'Interprete Eiraman di questo progetto e io sono il Manager umano. Avvia il Coordinatore AI in una sessione separata nella stessa cartella, come dice il tuo profilo, e apri la Vista del Manager. [Visione, se già disponibile: problema, utenti, beneficio atteso.]
 ```
 
+Il kit contiene `.claude/settings.json`, che in Claude Code fa passare ogni avvio di un agente dal controllo dell'ambiente (`tools/registra_agente.py`): ordine di lavoro in Eiraman Wire, esecuzione registrata, Vista aggiornata. Copialo nella cartella del progetto insieme a `tools/`.
+
 La sessione in cui scrivi è l'**Interprete** (livello SD4: in Claude Code `opus` con sforzo `low`). Il Coordinatore AI gira in una seconda sessione alla base della piramide (SD1: in Claude Code `haiku` con sforzo `low`), avviata dall'Interprete, e avvia lui gli altri agenti.
 
 Non collegare `CONTROLLORE.md` come istruzioni permanenti della cartella (`CLAUDE.md` o `AGENTS.md`): le due sessioni hanno profili diversi. Se lo avevi fatto con un kit precedente, togli il collegamento:
