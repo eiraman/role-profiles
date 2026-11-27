@@ -233,6 +233,9 @@
     "tetto_promozioni": "5% dei run per ciclo",
     "soglia_costo_errori": "50% dei token su almeno 3 run dello stesso tipo di task",
     "campionamento": "normale 10%, rinforzata 100% dopo 2 campioni respinti su 5, ritorno a normale dopo 5 accettati, ridotta 2% con qualità stabile; classe di rischio sempre 100% su un modello diverso (soglie ISO 2859-1 da verificare)",
-    "fonte": "framework guidance/VALUES.md 0.4.0 (candidata)"
+    "fonte": "framework guidance/VALUES.md 0.4.0 (candidata)",
+    "revisione_max": "costo della revisione al massimo il 10% delle Work Unit di esecuzione",
+    "wire": "800 caratteri per campo, 4.000 per messaggio (_dialetto/wire.json)",
+    "ora_macchina_locale": "tasso orario fissato nel mandato"
   }
 }
