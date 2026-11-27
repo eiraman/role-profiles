@@ -13,10 +13,12 @@
 4. Incolla questo messaggio, sostituendo la parte tra parentesi:
 
 ```text
-Leggi CONTROLLORE.md e guide/EIRAMAN-GUIDE.md. Da ora sei il Coordinatore AI Eiraman di questo progetto e io sono il Manager umano. Segui la procedura di avvio del profilo e apri la Vista del Manager. [Visione, se già disponibile: problema, utenti, beneficio atteso.]
+Leggi role-profiles/governo/interprete/PROFILO.md e guide/EIRAMAN-GUIDE.md. Da ora sei l'Interprete Eiraman di questo progetto e io sono il Manager umano. Avvia il Coordinatore AI in una sessione separata nella stessa cartella, come dice il tuo profilo, e apri la Vista del Manager. [Visione, se già disponibile: problema, utenti, beneficio atteso.]
 ```
 
-Per far partire il Coordinatore AI in automatico, rinomina o collega `CONTROLLORE.md` come istruzioni permanenti della cartella:
+La sessione in cui scrivi è l'**Interprete** (livello SD4: in Claude Code `opus` con sforzo `low`). Il Coordinatore AI gira in una seconda sessione alla base della piramide (SD1: in Claude Code `haiku` con sforzo `low`), avviata dall'Interprete, e avvia lui gli altri agenti.
+
+Non collegare `CONTROLLORE.md` come istruzioni permanenti della cartella (`CLAUDE.md` o `AGENTS.md`): le due sessioni hanno profili diversi. Se lo avevi fatto con un kit precedente, togli il collegamento:
 - **Claude Code:** `CLAUDE.md`, che può contenere solo la riga `@CONTROLLORE.md`;
 - **Codex:** `AGENTS.md`.
 
@@ -26,7 +28,7 @@ Per far partire il Coordinatore AI in automatico, rinomina o collega `CONTROLLOR
 
 **Controlli di sicurezza: fermare o annotare.** Nel primo messaggio il Coordinatore AI ti chiede se i controlli di sicurezza devono fermare il lavoro quando trovano un rischio (modalità bloccante) o annotarlo in un rapporto, il Security Report, che ricevi con ogni rilascio e di cui rispondi tu (modalità informativa). Se non scegli, vale l'informativa quando usi il metodo per conto tuo, non per un'organizzazione né con un suo incarico, anche se lo strumento lo useranno altri, per esempio i tuoi clienti; vale la bloccante in ogni altro caso, o nel dubbio; le regole della tua organizzazione possono imporre la bloccante. La modalità vale per tutto il progetto: per cambiarla serve un nuovo progetto. Un motore AI che gira su questo computer si usa solo per i compiti su cui ha superato le prove (oggi nessuno) e dopo la tua approvazione, con il mandato o con una decisione che il Coordinatore AI ti chiede prima (Guida §14).
 
-**Interprete.** All'avvio il Coordinatore AI istanzia l'Interprete (profilo `governo/interprete`), prima di scriverti. Il Manager umano parla con l'Interprete, non con il Coordinatore AI: i messaggi passano da lì, nel canale che il progetto usa (la chat o i file che l'incarico indica), e fra agenti si usa Eiraman Wire. Dopo ogni messaggio il Coordinatore AI aspetta la tua risposta: non applica scelte per default.
+**Interprete.** Parli solo con l'Interprete, nella sessione che hai aperto. L'Interprete passa le tue parole al Coordinatore AI in Eiraman Wire e ti scrive secondo le regole della Guida §12, citando alla lettera le tue parole. Non decide e non cambia il significato. Dopo ogni messaggio aspetta la tua risposta: nessuna scelta per default.
 
 Per riprendere un progetto, apri una nuova sessione nella stessa cartella e scrivi: «Riprendi come Coordinatore AI Eiraman». Il registro in `eiraman/` conserva lo stato.
 

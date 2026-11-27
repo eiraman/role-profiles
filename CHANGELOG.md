@@ -31,7 +31,7 @@ Human Manager on 27 November 2026 (Digital Seniority as a pyramid). Written agai
 released**; publication belongs to the session «Versionamento e coerenza materiali framework» (D-PUB-1).
 
 ### Added
-- `governo/interprete` 0.1.0: the Interpreter, the only channel between the Human Manager and the agents, at SD4 (D20).
+- `governo/interprete` 0.2.0: the Interpreter, the only channel between the Human Manager and the agents, at SD4 (D20); it is the session in contact with the Human Manager and starts the AI Coordinator in a second session.
 - `_dialetto/` 0.2.0: Eiraman Wire, the dialect of messages between agents (`WIRE.md`, `wire.json`, `CHANGELOG.md`),
   with obligations and prohibitions in words (fields `MUST` and `NEVER`) after the first test of Wire 0.1 (D19).
 - Every task of every catalogue gains `tipo`, `oracolo` and `classe_rischio`; every profile gains `seniority.ruolo`.
@@ -91,7 +91,7 @@ released**; publication belongs to the session «Versionamento e coerenza materi
 | `finops/finops-forecast-budget` | 0.3.1 | 0.4.0 | SD1 |
 | `finops/finops-practitioner` | 0.2.1 | 0.3.0 | SD1 |
 | `finops/finops-rate-optimization` | 0.2.1 | 0.3.0 | SD1 |
-| `governo/interprete` | — | 0.1.0 | SD4 |
+| `governo/interprete` | — | 0.2.0 | SD4 |
 | `governo/revisore-ai` | 0.5.0 | 0.6.0 | SD3 |
 | `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.0 | SD3 |
 | `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.0 | SD3 |

@@ -18,6 +18,9 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [0.14.0] - 2026-11-27
 
+*Second amendment before release (27/11, decision of the Human Manager after bench pilot 2):* the AI Coordinator works in a session started by the Interpreter; §2 step 0 «Due sessioni» replaces «Istanzia l'Interprete»; §3 «Comunicazione» routes every exchange with the Human Manager through the Interpreter and asks to run at once the steps that need no Manager (for example the Security Officer gate in the informative mode); `AVVIO.md` starts the Interpreter session and no longer links `CONTROLLORE.md` as permanent instructions.
+
+
 *Amended before release, after the first bench pilot of the candidate (27/11):* §2 step 0 instantiates the Interpreter before the first message to the Human Manager; §3 «Comunicazione» states the channel (chat or the file the assignment names, also when relayed by the session that started the Coordinator), the outgoing and incoming round through the Interpreter, and no choice by default (silence is not consent, Guide §5); `AVVIO.md` says the same and loses a duplicated parenthesis.
 
 **Local candidate, not published.** Change Request CR-033 of the method project, decisions approved by the human Manager. Method: The Eiraman Guide 1.0.0-rc.7 (candidate, RFC 0007); seniority map 0.3.0; Eiraman Wire 0.2.0.
