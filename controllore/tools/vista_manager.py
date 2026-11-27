@@ -29,7 +29,7 @@ L = {
    expired="scaduta", today="oggi", days="giorni", do_count="Do in questo ciclo", ref="riferimento", runs="Esecuzioni registrate", no_reg="Registro delle esecuzioni non presente.",
    mode="Controlli di sicurezza", mode_block="bloccante: fermano il lavoro quando trovano un rischio", mode_info="informativa: annotano i rischi nel Security Report, di cui rispondi tu", mode_none="modalità non registrata",
    d_sr="Security Report", sr_link="Leggi il Security Report", sr_date="aggiornato al", cls_sr="nel Security Report",
-   auto_nomode="La modalità dei controlli di sicurezza non è registrata: il mandato deve riportarla.", auto_nosr="Modalità informativa: il Security Report corrente non è disponibile nella cartella del progetto.", auto_noruns="Lavoro degli agenti senza esecuzioni registrate: non si sa chi ha lavorato, con quale modello e a che costo."),
+   auto_nomode="La modalità dei controlli di sicurezza non è registrata: il mandato deve riportarla.", auto_nosr="Modalità informativa: il Security Report corrente non è disponibile nella cartella del progetto.", auto_noruns="Lavoro degli agenti senza esecuzioni registrate: non si sa chi ha lavorato, con quale modello e a che costo.", auto_disc="Scoperta con meno dei ruoli obbligatori (Facilitatore, analista funzionale, Business Analyst, UX-UI designer, User Persona, revisori, giudice K1)"),
  "en": dict(title="Manager view", proj="Project", phase="Phase", cls="Class", lvl="Level", cycle="Cycle",
    review="review", updated="Updated", bad="Bad news first", none_bad="No bad news recorded.",
    dos="Decisions for you", none_do="No decision pending.", deadline="Deadline", rec="Recommendation",
@@ -43,7 +43,7 @@ L = {
    expired="overdue", today="today", days="days", do_count="Do this cycle", ref="reference", runs="Recorded runs", no_reg="No run log available.",
    mode="Security checks", mode_block="blocking: they stop the work when they find a risk", mode_info="informative: they record the risks in the Security Report, for which you answer", mode_none="mode not recorded",
    d_sr="Security Report", sr_link="Read the Security Report", sr_date="updated on", cls_sr="in the Security Report",
-   auto_nomode="The mode of the security checks is not recorded: the mandate must state it.", auto_nosr="Informative mode: the current Security Report is not available in the project folder.", auto_noruns="Agent work without recorded runs: it is not known who worked, on which model and at what cost."),
+   auto_nomode="The mode of the security checks is not recorded: the mandate must state it.", auto_nosr="Informative mode: the current Security Report is not available in the project folder.", auto_noruns="Agent work without recorded runs: it is not known who worked, on which model and at what cost.", auto_disc="Discovery with fewer than the mandatory roles (Facilitator, functional analyst, Business Analyst, UX-UI designer, User Persona, reviewers, K1 judge)"),
 }
 
 import re as _re
@@ -457,6 +457,10 @@ def main():
     if md is None: auto.insert(0, t["auto_nomode"])
     elif md == "informativa" and not sr_page: auto.insert(0, t["auto_nosr"])
     if runs == 0 and (sr_page or as_list(s.get("pacchetti"))): auto.insert(0, t["auto_noruns"])
+    for p in (as_dict(x) for x in as_list(s.get("pacchetti"))):
+        if str(p.get("fase") or "").strip().lower() in ("scoperta", "discovery") and _status(p)[0] != "todo" and any(k in str(p.get("titolo") or "").lower() for k in ("scoperta", "discovery")):
+            if len([m for m in as_list(p.get("squad")) if m]) < 5:
+                auto.append(f'{t["auto_disc"]}: {p.get("id")} {p.get("titolo") or ""}')
     for d in as_list(s.get("decisioni")):
         d = as_dict(d)
         st = str(d.get("stato") or "aperto").strip().lower()

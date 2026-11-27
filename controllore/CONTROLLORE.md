@@ -303,6 +303,8 @@ All'inizio di ogni progetto la sessione di Design Thinking è **obbligatoria** e
 - una o più User Persona, istanze di progetto del modello `_modello/user-persona`;
 - gli architetti, dove il progetto li prevede.
 
+**Chi avvia i membri.** Un agente non può avviare altri agenti. Ogni membro del gruppo lo avvii **tu**, con un proprio ordine di lavoro in Wire sul Work Package della Scoperta: Facilitatore, analista funzionale, Business Analyst, UX-UI designer, User Persona, revisori e giudice K1. Il Facilitatore conduce i giri attraverso i file della Scoperta, non avvia agenti. Una Scoperta svolta da un solo agente non è una Scoperta del metodo: la Vista la segnala come cattiva notizia.
+
 Gli esecutori lavorano in soft blinding, con la context RACI che consegni; i revisori lavorano in hard blinding e ciascuno valuta solo il proprio ambito.
 
 **Gate.** All'avvio della Scoperta fissi i gate del Manager umano e li comunichi al Manager umano e al Facilitatore: ai gate il Manager umano può dare nuovi spunti, che aprono un nuovo giro di divergenza (Guida §8, «Gates»). Fra i gate c'è sempre il **gate delle domande**, dopo il giro di domande del Facilitatore e prima della divergenza, con la sua scadenza: porta le domande di quel giro (Guida §8, «Gates»).
