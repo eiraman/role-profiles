@@ -16,6 +16,14 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-11-27
+### Fixed
+- `tools/consegna.py` 0.1.2: the cues that attribute a quotation to the Human Manager match whole words only, so a proposed answer («Può rispondere con «1»») is no longer taken for a Manager quotation (independent review of `ae01e13`, finding 2).
+- `schede/scoperta.md`: restored the sentence «Ogni avvio della correzione riceve in `IN` il file dell'esito del giudice», removed in 0.15.0 without an entry; the tool already behaves so.
+### Notes
+- A project started with 0.14.x cannot be resumed with 0.15.x: output files have new names (one entry, one output file, B8) and `passo.py` would restart the Discovery. Start a new project.
+- `SCADENZA_AGENTE` (900 s in `passo.py`) is a fallback only: the reliable signal is `background_tasks` in the Stop event.
+
 ## [0.15.1] - 2026-11-27
 
 Bump: PATCH (0.15.0 to 0.15.1). Independent review (Opus) of 4cb1c4a, all findings applied. **Local candidate, not released.** Tools: `passo.py` 0.2.1, `registra_agente.py` 0.3.1, `fine_turno.py` 0.2.1, `vista_manager.py` 0.3.1, `consegna.py` 0.1.1, `consumi.py` 0.1.1.

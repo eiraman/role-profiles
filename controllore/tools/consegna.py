@@ -25,7 +25,7 @@ Rigenera la Vista dopo la scrittura."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 TETTO_PAROLE = 400
 
@@ -55,8 +55,8 @@ def risposte_del_manager(root, extra=""):
     return norm(" ".join([open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(root, "manager", "risposta-*.md"))] + [extra]))
 
 
-CUE = re.compile(r"(ha scritto|ha detto|ha risposto|ha confermato|scrive|sue parole|sua risposta|parole del Manager|risposta del Manager|"
-                 r"dice|risponde|testualmente|alla lettera)[^«\"]{0,40}$", re.I)
+CUE = re.compile(r"\b(ha scritto|ha detto|ha risposto|ha confermato|scrive|sue parole|sua risposta|parole del Manager|risposta del Manager|"
+                 r"dice|risponde|testualmente|alla lettera)\b[^«\"]{0,40}$", re.I)   # confini di parola: «rispondere», «indice», «scriverà» non contano
 
 
 def citazioni_attribuite(t):
