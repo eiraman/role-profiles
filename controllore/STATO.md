@@ -10,7 +10,7 @@ Il Coordinatore AI aggiorna `stato.json` e rigenera la vista:
 - alla revisione del ciclo di governo;
 - quando cambia l'avanzamento di un Work Package in corso, almeno una volta al giorno di lavoro.
 
-Ogni dato numerico ha la sua fonte nel registro. Se non è misurato, si indica «sconosciuto»: non si scrive mai zero.
+Ogni dato numerico ha la sua fonte nel registro. Se non è misurato, si indica «sconosciuto»: non si scrive mai zero. `aggiornato` e ogni data li scrive l'ambiente o il comando `date -u`: mai a stima. Vale anche per `quota_governo` e `fuori_catalogo`: «0 su 0» non si scrive, si indica «sconosciuta».
 
 ```json
 {
@@ -24,7 +24,7 @@ Ogni dato numerico ha la sua fonte nel registro. Se non è misurato, si indica �
   "security_report": {"percorso": "security-report.md", "aggiornato": "2026-11-25"},
   "fase": "Scoperta | POC | Design e planning | Scale | Accettazione ed esercizio",
   "aggiornato": "2026-11-25T10:00:00Z",
-  "ciclo": {"numero": 1, "inizio": "2026-11-24", "revisione": "2026-11-28",
+  "ciclo": {"numero": 1, "inizio": "2026-11-24", "revisione": "AAAA-MM-GG",
             "quota_governo": {"governo": 3.2, "totale": 12.5},
             "fuori_catalogo": {"task": 2, "totale": 31}},
   "budget": {"valuta": "EUR", "tetto": 100, "speso": 12.5, "sconosciuto": 3,
@@ -69,6 +69,8 @@ Ogni dato numerico ha la sua fonte nel registro. Se non è misurato, si indica �
 **Fase dei pacchetti.** Ogni pacchetto dichiara in `fase` la fase a cui appartiene. In `avanzamento` valgono «completato» e «da fare»; ogni altro valore (in corso, da rivedere, sospeso, consegnato) conta come lavoro avviato e non chiuso. La vista usa i due campi per un controllo e aggiunge da sola, fra le cattive notizie:
 - che il lavoro di costruzione è partito con una fase non chiusa, se un pacchetto di una fase successiva è avviato o completato mentre i pacchetti di Scoperta, o quelli di Design e planning, mancano o non sono tutti completati;
 - che la fase non è dichiarata, se un pacchetto avviato o completato non ha `fase` o ne ha una che la vista non riconosce.
+
+**Pacchetti di coordinamento.** Un pacchetto con `"tipo": "coordinamento"` è lavoro che il Coordinatore AI fa da sé (per esempio il registro, la Vista, la Change Request): non ha un agente esecutore e la vista non lo segnala fra i pacchetti avviati senza esecuzione. **Esecuzioni.** La Vista legge le esecuzioni che registra l'ambiente (`tipo: run`, fonte «ambiente») in `eiraman/registro.jsonl`: un pacchetto avviato, non di coordinamento, senza nessuna esecuzione di questo tipo compare fra le cattive notizie. Le esecuzioni registrate a mano (fonte «manuale») sono un limite dichiarato, non lavoro mancante.
 
 Il controllo legge ciò che il Coordinatore AI scrive in `stato.json`: non vede un pacchetto di costruzione dichiarato con la fase sbagliata, né un elenco di pacchetti vuoto, né un pacchetto senza `avanzamento` il cui stato tecnico non è «chiuso su prova», che conta come «da fare». Gli avvisi automatici compaiono dopo le cattive notizie scritte dal Coordinatore AI. Non sostituisce il Revisore AI, che verifica il controllo delle fasi sulle evidenze.
 

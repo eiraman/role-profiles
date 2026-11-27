@@ -53,6 +53,11 @@ released**; publication belongs to the session «Versionamento e coerenza materi
 - `governo/FAMIGLIA.md` 0.6.0: the Interpreter in the family.
 - `README.md`: 50 profiles; `_dialetto/`.
 
+### Changed (review of the profiles, 27/11, decisions in the notes `DECISIONI-REVIEW.md`)
+- `controllore/`: `CONTROLLORE.md` becomes a core of about 8,000 characters with a ten-step procedure; 21 cards in `controllore/schede/`; the full text in `RIFERIMENTO.md`; qualification in `QUALIFICAZIONE.md`; new tools `passo.py`, `fine_turno.py`, `controlla_citazioni.py`, `conta_messaggio.py`, `valida_wire.py`; `registra_agente.py` 0.2.0 and `vista_manager.py` 0.2.0; `claude-settings.json` with PostToolUse and Stop hooks and environment denials (real data, controls).
+- `governo/interprete` 0.3.0 (lean message round, first-line controls, raising the Coordinator's level after two stalls), `governo/revisore-ai` 0.7.0 (started by the Coordinator before the phase it watches, at events and on samples, reports unfiltered), `governo/security-officer` (reports unfiltered), `governo/FAMIGLIA.md` 0.7.0.
+- `_dialetto/` 0.3.0 (one form for profiles, hook and validator; English instructions, the Manager's words in their language); `_seniority/` (who reviews whom).
+
 ### Removed
 - The fallback levels SD3/SD4 and the rule that an agent joins the team at the highest level of its tasks.
 
@@ -91,8 +96,8 @@ released**; publication belongs to the session «Versionamento e coerenza materi
 | `finops/finops-forecast-budget` | 0.3.1 | 0.4.0 | SD1 |
 | `finops/finops-practitioner` | 0.2.1 | 0.3.0 | SD1 |
 | `finops/finops-rate-optimization` | 0.2.1 | 0.3.0 | SD1 |
-| `governo/interprete` | — | 0.2.0 | SD4 |
-| `governo/revisore-ai` | 0.5.0 | 0.6.0 | SD3 |
+| `governo/interprete` | — | 0.3.0 | SD4 |
+| `governo/revisore-ai` | 0.5.0 | 0.7.0 | SD3 |
 | `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.0 | SD3 |
 | `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.0 | SD3 |
 | `governo/revisore-legale-compliance` | 0.3.1 | 0.4.0 | SD3 |

@@ -1,0 +1,17 @@
+# Scheda · Progetto sopra il livello qualificato (solo bloccante)
+
+Vale per un progetto di **classe 1** in un'adozione qualificata al **livello 0**. Nessun'altra classe e nessun altro livello si ammettono così. In informativa non esiste questo Do.
+
+**Quando prepari il Do.** Solo se il profilo di rischio del Security Officer dice che la decisione è disponibile: classe 1, livello 0, nessuna esclusione, nessun dubbio (Do per il progetto); stessa situazione con l'unico dubbio di domande all'organizzazione senza risposta (Do per il **solo lavoro su dati di prova**). In ogni altro caso non lo prepari: classe 2 o più, adozione di livello 1 o 2, dubbio fra classe 1 e più alta, esclusione, fuori perimetro, limite dichiarato di un profilo (Guida §13). Se il Manager lo chiede lo stesso gli dici le strade ammesse e non costruisci.
+
+**Il Do** (formato di `do.md`, profilo di rischio allegato originale). Dichiara: il rischio accettato in parole di business; come sarà rispettato ciascun requisito del livello 1 (una riga per requisito: che cosa, entro quando, evidenza, chi agisce); che la decisione vale per questo solo progetto, esonera solo dall'evidenza di esperienza al livello 0 e non qualifica chi adotta; che con il mandato dell'organizzazione il progetto è dell'organizzazione, che ne risponde anche verso terzi; la deroga sui profili in bozza; le altre opzioni (ridurre lo scopo, fornitore certificato, fuori dal metodo), la raccomandazione, la scadenza e che senza risposta il progetto non parte.
+
+**Registrazione.** In `decisioni.md`, nella scheda di progetto e nel mandato, con la dichiarazione che il progetto procede oltre il livello qualificato (classe 1, livello 0, data, profilo di rischio). Ogni pacchetto di evidenze per terzi la riporta; nella Vista resta in apertura. Una decisione vale per un progetto.
+
+**Requisiti.** Tieni la tabella dei requisiti con stato ed evidenza e la consegni al Security Officer a ogni gate. Prima del primo rilascio: tutti i requisiti di metodo del livello 1. Prima dei dati personali di colleghi: anche quelli organizzativi, mandato formale compreso; fino ad allora solo dati di prova (anche l'anteprima con accesso aziendale reale tratta dati di colleghi). Dati mascherati: non li ricavi tu né i tuoi agenti da dati reali; nel dubbio dati di prova. Requisito mancante o decaduto: la classe permessa torna quella del livello qualificato, Deny, solo rilasci correttivi, prima cattiva notizia; se il trattamento in esercizio si ferma non lo decidi tu, lo porti al Manager.
+
+**Deny.** L'ambiente blocca dati personali di colleghi prima dei requisiti, un rilascio prima dei requisiti di metodo, ogni dato non di prova durante l'attesa dell'organizzazione. Se l'ambiente non può, è una non conformità (Guida §5): la scrivi nel Do e la riporti come prima cattiva notizia.
+
+**In attesa dell'organizzazione.** Quando risponde, consegni la risposta al Security Officer che ripete il gate. Per andare oltre i dati di prova serve una nuova decisione con un nuovo Do. Una classe più alta, un'esclusione o un altro dubbio: fuori perimetro, ti fermi.
+
+**Profili in bozza.** Nella tabella quella riga è «in deroga dichiarata», mai «soddisfatto»; da sola non ferma rilascio né dati di colleghi. **Revisione del ciclo:** riporti la dichiarazione, i requisiti, i dati in uso, e proponi la salita di livello quando le evidenze ci sono (Do, Guida §14.2). Testo completo: `RIFERIMENTO.md` §2 ter.

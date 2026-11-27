@@ -15,6 +15,7 @@ All notable changes to the Digital Seniority map are documented in this file: `s
 
 ### Changed
 
+- Review of the profiles (CR-033, C2, C8): who reviews whom. SD4 gives full review to the SD3 work of Discovery (Business Analyst, User Persona) and to the Do records, and only a form check to the texts of the AI Reviewer and of the Security Officer, which reach the Human Manager unfiltered. The level of the AI Coordinator is raised by the Interpreter, one step at a time and after two stalls on the same step, not by the Coordinator itself. Texts in `seniority.json` (SD4 `quando`) and `SENIORITY.md`; the levels and configurations do not change.
 - Level by role (pyramid): SD1 base, `haiku` `low` (Coordinatore AI included); SD2 planning, design and verifiers of SD1, `haiku` `high`; SD3 Business Analyst, User Persona of Discovery and reviewers of SD2 and of the risk class, `sonnet` `medium`; SD4 only the Interpreter, `opus` `low`; SD5 only after a Do, `opus` `medium`. Codex: `gpt-6-luna`, `gpt-6.2-sol`, `gpt-6.2-astra`. Copilot has three steps (Haiku, Sonnet, Opus 5.5).
 - Reviewer always one level above; the highest level in use is verified by the Human Manager or a model of another provider.
 - Review: oracle first, then sampling with switching rules (ISO 2859-1), risk class always 100% on a different model.

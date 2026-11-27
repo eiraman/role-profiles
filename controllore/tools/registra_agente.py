@@ -1,105 +1,215 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Paolo Ungari and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Controllo dell'ambiente prima dell'avvio di un agente · Eiraman
+"""Controllo dell'ambiente prima e dopo l'avvio di un agente · Eiraman
 
-Hook PreToolUse di Claude Code per gli strumenti Agent e Task (configurato in `.claude/settings.json` del kit).
-Prima che un agente parta:
-  1. controlla che l'ordine di lavoro sia un messaggio Eiraman Wire (Guida 1.0.0-rc.7, §12, «Messages between
-     agents»): intestazione `@<ruolo> <mittente> #<work-package> T:<task> W0.2` e nessun `!` o `!!` fuori dal
-     codice; se no, l'avvio è respinto con il motivo, e il Coordinatore AI lo riscrive;
-  2. registra l'esecuzione in `eiraman/registro.jsonl` (`tipo: run`, fonte «ambiente») con ruolo, Work Package,
-     task, modello e descrizione (Guida §7.1, «Cost per level»; §11, «Run traceability»);
-  3. aggiorna `eiraman/stato.json`: il Work Package indicato (creato «in corso» se manca) e il ruolo in
-     `profili_attivi`, con il numero di esecuzioni;
-  4. rigenera la Vista del Manager con `tools/vista_manager.py`.
+Hook PreToolUse e PostToolUse di Claude Code per gli strumenti Agent e Task (configurati in `.claude/settings.json` del kit).
 
-Se la cartella `eiraman/` non esiste (progetto non ancora avviato) il controllo non interviene.
-Codici di uscita: 0 consente l'avvio, 2 lo respinge (il messaggio su stderr torna all'agente che avvia).
+Prima che un agente parta (PreToolUse):
+  1. l'ordine di lavoro è un messaggio Eiraman Wire valido (Guida 1.0.0-rc.7, §12, «Messages between agents»): stesso
+     controllo di `valida_wire.py`, stessa `role-profiles/_dialetto/wire.json` (intestazione, un solo campo per tipo,
+     ordine dei campi, nessuna prosa, tetti, nessun `!` fuori da codice e parole citate);
+  2. il destinatario è l'id di un Role Profile del registro (o `giudice-k1`, che non ha ancora un profilo), il mittente
+     è `coordinator`, l'ordine consegna il profilo del ruolo in `IN` (o l'agente è avviato con `subagent_type`);
+  3. il modello è quello del livello del ruolo nella mappa `_seniority/seniority.json`; un altro modello solo con
+     `REF: promotion <causa> <evidenza>`; Security Officer e Revisore AI mai sul motore del Coordinatore AI;
+  4. se è tutto in regola registra l'esecuzione in `eiraman/registro.jsonl` (`fonte: ambiente`), aggiorna `eiraman/stato.json`
+     (pacchetto con `fase` e `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo
+     e rigenera la Vista con `tools/vista_manager.py`.
+Dopo che l'agente ha consegnato (PostToolUse) registra la chiusura con durata e token come li riporta l'ambiente
+(«sconosciuto» se mancano, mai zero).
+
+Se la cartella `eiraman/` non esiste (progetto non ancora aperto) il controllo non interviene.
+Codici di uscita: 0 consente, 2 respinge (il messaggio su stderr torna all'agente che avvia). Un controllo che si rompe
+respinge: non lascia partire un agente senza registrazione.
+Limiti: non controlla il lavoro che il Coordinatore AI fa da sé né altri modi di avviare agenti (li segnala la Vista,
+dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo, il kit genera `.claude/agents/<id>.md`.
 """
-import json, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.1.0"
-HEADER = re.compile(r"^@(?P<a>[a-z0-9-]+) (?P<da>[a-z0-9-]+) #(?P<wp>\S+) T:(?P<task>\S+) W0\.\d+$")
+__version__ = "0.2.0"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
+RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
+RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # scelta del modello: Do del Manager umano (review CR-033, decisione 5)
 
 
 def root():
     return os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 
 
-def respingi(motivo):
+def ora():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def respingi(motivi, W=None, ruolo="<role-id>", wp="<work-package>", task="<task>"):
+    schema = (W or {}).get("schema") or ["@<role-id> coordinator #<work-package> T:<catalog-task-id> W0.2", "OBJ: <goal>", "IN: <role-profile path> ; <other paths>", "OUT: <output paths>", "CRIT: <criteria>", "MUST: <obligation> ; <obligation>", "NEVER: <prohibition> ; <prohibition>"]
+    schema = [x.replace("<role-id>", ruolo).replace("<work-package>", wp).replace("<catalog-task-id>", task) for x in schema]
     sys.stderr.write(
-        "Avvio dell'agente respinto dal controllo dell'ambiente (Guida §12, «Messages between agents»): " + motivo + "\n"
-        "Riscrivi l'ordine di lavoro in Eiraman Wire (role-profiles/_dialetto/WIRE.md). Esempio di prime righe:\n"
-        "@security-officer coordinator #WP-G-01 T:gate W0.2\n"
-        "OBJ: applicability gate, informative mode\n"
-        "IN: role-profiles/governo/security-officer/PROFILO.md ; role-profiles/governo/security-officer/ALLEGATO.md ; richiesta.md\n"
-        "NEVER: do not read allegati/\n"
-        "OUT: eiraman/security-report.md\n")
+        "Avvio dell'agente respinto dal controllo dell'ambiente (Guida §12, «Messages between agents»):\n- "
+        + "\n- ".join(motivi) + "\n"
+        "Riscrivi l'ordine in Eiraman Wire (role-profiles/_dialetto/WIRE.md): una riga per campo, ogni campo una volta,\n"
+        "in quest'ordine, istruzioni in inglese telegrafico. Schema (python3 tools/passo.py --ordine <ruolo> <work-package> lo compone):\n"
+        + "\n".join(schema) + "\n")
     sys.exit(2)
 
 
+def carica_json(p):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def profilo_del_ruolo(base, ruolo):
+    for p in glob.glob(os.path.join(base, "role-profiles", "*", ruolo, "profilo.json")):
+        d = carica_json(p)
+        if isinstance(d, dict):
+            return d, os.path.relpath(os.path.dirname(p), os.path.join(base)).replace(os.sep, "/")
+    return None, None
+
+
+def modello_del_file_agente(base, ruolo):
+    p = os.path.join(base, ".claude", "agents", ruolo + ".md")
+    try:
+        with open(p, encoding="utf-8") as f:
+            testa = f.read(2000)
+    except Exception:
+        return False, None
+    m = re.search(r"^model:\s*(\S+)", testa, re.M)
+    return True, (m.group(1) if m else None)
+
+
+def blocca(path):
+    """Blocco esclusivo fra hook paralleli; su sistemi senza fcntl prosegue senza blocco."""
+    f = open(path + ".lock", "w")
+    try:
+        import fcntl
+        fcntl.flock(f, fcntl.LOCK_EX)
+    except Exception:
+        pass
+    return f
+
+
+def pre(ev, base, eir):
+    import valida_wire as VW
+    ti = ev.get("tool_input") or {}
+    prompt = str(ti.get("prompt") or "")
+    W = carica_json(os.path.join(base, "role-profiles", "_dialetto", "wire.json"))
+    if not W:
+        respingi(["manca role-profiles/_dialetto/wire.json: il controllo non è eseguibile e l'avvio non è consentito"])
+    m = VW.intestazione(prompt, W)
+    err = VW.check(prompt, W)
+    if m is None:
+        respingi(err, W)
+    ruolo, wp, task = m.group("a"), m.group("wp"), m.group("task")
+    prof, cartella = profilo_del_ruolo(base, ruolo)
+    modello = ti.get("model") or ""
+    via_file, modello_file = (modello_del_file_agente(base, ruolo) if ti.get("subagent_type") == ruolo else (False, None))
+    if via_file and not modello:
+        modello = modello_file or ""
+    fuori_catalogo, promozione = None, False
+    if prof is None and ruolo not in RUOLI_SENZA_PROFILO:
+        err.append(f"«{ruolo}» non è l'id di un Role Profile del registro (cartella role-profiles/<famiglia>/{ruolo}/)")
+    elif prof is not None:
+        if not via_file and f"{cartella}/PROFILO.md" not in prompt:
+            err.append(f"l'ordine non consegna il profilo: aggiungi {cartella}/PROFILO.md in IN")
+        livello = (prof.get("seniority") or {}).get("ruolo")
+        mappa = carica_json(os.path.join(base, "role-profiles", "_seniority", "seniority.json")) or {}
+        atteso = next((l.get("claude", {}).get("model") for l in mappa.get("livelli", []) if l.get("id") == livello), None)
+        promozione = bool(re.search(W.get("promozione", r"^promotion"), next((r[5:] for r in prompt.splitlines() if r.startswith("REF: ")), "")))
+        if not modello:
+            err.append(f"manca il modello: passa model=\"{atteso}\" (livello {livello} del ruolo)" if atteso else "manca il modello")
+        elif atteso and modello != atteso and not promozione:
+            err.append(f"modello «{modello}» diverso dal livello del ruolo ({livello}: «{atteso}»). "
+                       "Per una promozione scrivi in REF «promotion <causa I, A, R, P o C> <evidenza>»")
+        fuori_catalogo = task not in [t.get("id") for t in prof.get("catalogo", [])]
+    elif not modello:
+        err.append(f"manca il modello di {ruolo}: è quello che il Manager umano sceglie con il Do (diverso da quello di tutti i membri)")
+    if ruolo in RUOLI_MODELLO_DIVERSO and modello in ("", "haiku", "inherit"):
+        err.append(f"{ruolo} lavora su un modello diverso da quello del Coordinatore AI (SD3: sonnet)")
+    if err:
+        respingi(err, W, ruolo, wp, task)
+    t = ora()
+    with open(os.path.join(eir, "registro.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps({"tipo": "run", "evento": "run", "fonte": "ambiente", "id": ev.get("tool_use_id") or t,
+                            "data": t, "profilo": ruolo, "versione": (prof or {}).get("versione"), "wp": wp, "task": task,
+                            "fuori_catalogo": fuori_catalogo, "modello": modello, "promozione": promozione,
+                            "descrizione": ti.get("description") or "", "esito": "avviato"}, ensure_ascii=False) + "\n")
+    sp = os.path.join(eir, "stato.json")
+    lock = blocca(sp)
+    try:
+        s = carica_json(sp)
+        if isinstance(s, dict):
+            pk = s.get("pacchetti") if isinstance(s.get("pacchetti"), list) else []
+            p = next((x for x in pk if isinstance(x, dict) and x.get("id") == wp), None)
+            if p is None:   # campi del formato di STATO.md, perché la Vista lo veda come lavoro avviato
+                p = {"id": wp, "titolo": ti.get("description") or wp, "fase": s.get("fase"), "avanzamento": "in corso",
+                     "tecnico": "aperto", "squad": [], "creato_da": "ambiente"}
+                pk.append(p)
+            sq = p.setdefault("squad", [])
+            if not any(isinstance(x, dict) and x.get("profilo") == ruolo for x in sq):      # un ruolo, una voce
+                sq.append({"ruolo": (prof or {}).get("nome") or ruolo, "profilo": ruolo, "modello": modello})
+            pa = s.get("profili_attivi") if isinstance(s.get("profili_attivi"), list) else []
+            r = next((x for x in pa if isinstance(x, dict) and x.get("profilo") == ruolo), None)
+            if r is None:
+                r = {"ruolo": (prof or {}).get("nome") or ruolo, "profilo": ruolo, "modello": modello,
+                     "qualificazione": (prof or {}).get("stato"), "work_package": [], "esecuzioni": 0}
+                pa.append(r)
+            if wp not in r.setdefault("work_package", []):
+                r["work_package"].append(wp)
+            r["esecuzioni"] = int(r.get("esecuzioni") or 0) + 1
+            s["pacchetti"], s["profili_attivi"], s["aggiornato"] = pk, pa, t
+            with open(sp + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(s, f, ensure_ascii=False, indent=2)
+            os.replace(sp + ".tmp", sp)
+    finally:
+        lock.close()
+    vm = os.path.join(base, "tools", "vista_manager.py")
+    if os.path.exists(vm):
+        try:
+            subprocess.run([sys.executable, "-I", vm, base], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+        except Exception:
+            pass
+    return 0
+
+
+def post(ev, eir):
+    """Chiude l'esecuzione: durata e token come li riporta l'ambiente; «sconosciuto» se mancano, mai zero."""
+    tr = ev.get("tool_response") if isinstance(ev.get("tool_response"), dict) else {}
+    with open(os.path.join(eir, "registro.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps({"tipo": "run_fine", "fonte": "ambiente", "id": ev.get("tool_use_id") or "sconosciuto", "data": ora(),
+                            "token": tr.get("totalTokens", "sconosciuto"), "durata_ms": tr.get("totalDurationMs", "sconosciuto"),
+                            "strumenti_usati": tr.get("totalToolUseCount", "sconosciuto")}, ensure_ascii=False) + "\n")
+    return 0
+
+
 def main():
+    if sys.argv[1:] == ["--version"]:
+        print(f"registra_agente.py {__version__}")
+        return 0
     try:
         ev = json.load(sys.stdin)
     except Exception:
-        return 0
+        sys.stderr.write("Controllo dell'ambiente: evento non leggibile; avvio non consentito.\n")
+        return 2
     if ev.get("tool_name") not in ("Agent", "Task"):
         return 0
     base = root()
     eir = os.path.join(base, "eiraman")
     if not os.path.isdir(eir):
         return 0
-    ti = ev.get("tool_input") or {}
-    prompt = str(ti.get("prompt") or "")
-    righe = [r for r in prompt.splitlines() if r.strip()]
-    m = HEADER.match(righe[0].strip()) if righe else None
-    if not m:
-        respingi("la prima riga non è un'intestazione Wire «@<ruolo> <mittente> #<work-package> T:<task> W0.2».")
-    senza_codice = re.sub(r"`[^`]*`", "", prompt)
-    if re.search(r"(^|\s)!{1,2}(?=\s|\w)", senza_codice):
-        respingi("obblighi e divieti vanno scritti a parole nei campi MUST e NEVER, non con «!» o «!!».")
-    ruolo, wp, task = m.group("a"), m.group("wp"), m.group("task")
-    modello = ti.get("model") or "ereditato"
-    ora = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(os.path.join(eir, "registro.jsonl"), "a", encoding="utf-8") as f:
-        f.write(json.dumps({"tipo": "run", "evento": "run", "fonte": "ambiente", "data": ora, "profilo": ruolo,
-                            "wp": wp, "task": task, "modello": modello,
-                            "descrizione": ti.get("description") or "", "esito": "avviato"}, ensure_ascii=False) + "\n")
-    sp = os.path.join(eir, "stato.json")
-    if os.path.exists(sp):
-        try:
-            s = json.load(open(sp, encoding="utf-8"))
-            pk = s.get("pacchetti") if isinstance(s.get("pacchetti"), list) else []
-            p = next((x for x in pk if isinstance(x, dict) and x.get("id") == wp), None)
-            if p is None:
-                p = {"id": wp, "titolo": ti.get("description") or wp, "stato": "in corso", "squad": []}
-                pk.append(p)
-            sq = p.setdefault("squad", [])
-            if not any(isinstance(x, dict) and x.get("profilo") == ruolo and x.get("modello") == modello for x in sq):
-                sq.append({"ruolo": ruolo, "profilo": ruolo, "modello": modello})
-            s["pacchetti"] = pk
-            pa = s.get("profili_attivi") if isinstance(s.get("profili_attivi"), list) else []
-            r = next((x for x in pa if isinstance(x, dict) and x.get("profilo") == ruolo and x.get("modello") == modello), None)
-            if r is None:
-                r = {"ruolo": ruolo, "profilo": ruolo, "modello": modello, "work_package": [], "esecuzioni": 0}
-                pa.append(r)
-            if wp not in r.setdefault("work_package", []):
-                r["work_package"].append(wp)
-            r["esecuzioni"] = int(r.get("esecuzioni") or 0) + 1
-            s["profili_attivi"] = pa
-            s["aggiornato"] = ora[:10]
-            tmp = sp + ".tmp"
-            json.dump(s, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-            os.replace(tmp, sp)
-        except Exception as ex:
-            sys.stderr.write(f"Nota: stato.json non aggiornato ({ex.__class__.__name__}); l'esecuzione è registrata.\n")
-    vm = os.path.join(base, "tools", "vista_manager.py")
-    if os.path.exists(vm):
-        subprocess.run([sys.executable, "-I", vm, base], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-    return 0
+    if ev.get("hook_event_name") == "PostToolUse":
+        return post(ev, eir)
+    return pre(ev, base, eir)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as ex:            # un controllo che si rompe non lascia passare l'avvio
+        sys.stderr.write(f"Controllo dell'ambiente non eseguito ({ex.__class__.__name__}: {ex}); avvio non consentito.\n")
+        sys.exit(2)

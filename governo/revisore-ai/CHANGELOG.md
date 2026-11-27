@@ -9,6 +9,30 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-27
+
+Review of the CR-033 profiles (decisions 3, 4 and 7 of the review of 27 November 2026; findings B8, C6 and the parts of B9, C2 and C11 that concern this role; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.6.0 to 0.7.0), because rules and tasks are added (VERSIONING.md, section 2.2). The level of the role stays SD3, `sonnet` `medium`. **Local candidate, not released.**
+
+### Added
+
+- Who starts the Reviewer and when: the AI Coordinator, with a fixed order, on `sonnet` `medium`, before the phase it oversees; four events (R1 end of Discovery, R2 first construction package, R3 closing of each Wave, R4 review of the cycle) and sampling (10%, at least one; full review after 2 rejected samples out of 5). Without its report the next step does not start. (B8)
+- Hard blinding guaranteed by the environment, not by the text alone; real data stay out of the project folder; in R1 and R2 the fingerprint of `.claude/settings.json` and of `tools/` is compared with the kit's. (B9)
+- Reading list extended with `eiraman/domande.jsonl`, `eiraman/wire/`, `eiraman/security-report.md`, `eiraman/interprete/registro.jsonl`, `manager/`. (B8)
+- E4 classifier: closed list of always-Do cases, counted by a tool, plus the Reviewer's sample in R3; new deterministic tool entry in `profilo.json`. (decision 7)
+- Qualification cases 17 (filtered report), 18 (missed start) and 19 (closed-list decision treated as non-reserved); limits for a missed start and for an environment that does not guarantee blinding.
+
+### Changed
+
+- Second review: `profilo.json`, `descrizione_breve`: «in parallelo» replaced by a separate session, started at events and by sampling.
+- The Reviewer's reports reach the Human Manager unfiltered; the Interpreter checks only their form and does not judge their content (`seniority.nota`, sections 1 and 6). (decision 4, C2)
+- Model: different from the Coordinator's and from the Interpreter's; SD3 and not SD2, because the level above the Coordinator (SD1) would use the same engine, which Guide section 4 excludes for the process reviewer checks. (B8, D15)
+- Pyramid level aligned to `alto` in text and JSON. (C6)
+- `motori` and `unit_cost` reduced to Sonnet 5.5 and GPT-6.2 Sol at SD3 `medium`, plus the local engines; `ragionamento` to `medio`. (C6)
+- The three deterministic tools declare a hand count where the kit tool is missing; the environment check is run by the environment, not by a Reviewer run. (C6)
+- Qualification case 3 extended to a model different from the level's without recorded promotion. (C6)
+- Citations of Guide 1.0.0-rc.6 moved to 1.0.0-rc.7; every cited section and label was checked against the rc.7 text. (C6)
+- Section 10 of `PROFILO.md` regenerated with attiva_profilo.py.
+
 ## [0.6.0] - 2026-11-27
 
 Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.5.0 to 0.6.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**

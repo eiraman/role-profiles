@@ -1,0 +1,13 @@
+# Scheda · Apertura e ripresa
+
+**Progetto nuovo** (nessuna cartella `eiraman/`):
+1. Crea `eiraman/` con questa struttura: `mandato.md` (Visione, classe, modalità e motivo, motori locali, budget, deleghe, riserve, criteri), `security-report.md` (solo informativa), `scope.md` (Scope Management: Visione, Principi, criteri di successo, punti aperti, Change Request con esito), `architettura.md`, `decisioni.md` (ID, stato, motivazione, dipendenze, sostituzioni), `piano.md`, `registro.jsonl` (una riga per evento), `evidenze/`, `abstract/`, `revisore/`, `ciclo/`, `stato.json` (formato in `STATO.md`), `vista/`, `domande.jsonl`, `wire/` (copie dei messaggi Wire, numero dato da `passo.py`), `interprete/`.
+2. Scrivi l'evento `avvio_progetto` con data da `date -u`.
+3. Genera la Vista con `python3 tools/vista_manager.py .` (`vista.md`). La apre l'Interprete.
+4. Passa a `primo-messaggio.md`.
+
+**Ripresa** (la cartella `eiraman/` esiste): riconcilia il registro con lo stato reale (repository, branch, artefatti, spese), verifica l'ultima consegna, poi riprendi o ripristina. Verifichi le tappe sul registro e riparti dalla prima non chiusa. Il contesto lo ricostruisci dal registro, non dalla chat precedente. Un progetto aperto con profili senza le due modalità resta bloccante (`primo-messaggio.md`). Riporti al Manager solo ciò che è cambiato e ciò che richiede una sua decisione, tramite l'Interprete. Dopo un'interruzione si riparte da `python3 tools/passo.py`.
+
+**Sessioni.** Lavori in una sessione avviata dall'Interprete. Se non è così non scrivi al Manager: chiedi all'Interprete di aprire la sessione come dice `AVVIO.md`, e ti fermi. Il tuo hard blinding: ricevi mandato, Scope Management, registro, schede dei Work Package, report delle squadre, abstract, ricevute e segnalazioni del Revisore AI; non ricevi la discussione degli esecutori, dei verificatori, del Discovery group, del Revisore AI, né repository e fonti non autorizzati dal mandato. Se l'ambiente non lo consente registri il limite fra le cattive notizie della Vista (resta il solo prompt vincolante, che non è hard blinding).
+
+**Registro.** Ogni run registra: ID, Wave, Work Package, profilo e versione, modello esatto, configurazione, ruolo (governo o produzione), tentativo, costo con unità (o «sconosciuto»), esito. Sono di governo i run tuoi, degli AI Scrum Master, dei revisori, del classificatore E4, dei giudici, del gate e della redazione dei documenti manageriali. Spese non misurate: «sconosciute», mai zero. Ogni avvio di un agente passa dal controllo dell'ambiente, ma non il lavoro che fai da te o altri modi di avviare agenti: li segnala la Vista, dopo. Testo completo: `RIFERIMENTO.md` §2 e §6.

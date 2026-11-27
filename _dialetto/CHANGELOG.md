@@ -7,6 +7,21 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-27 (candidata locale, non pubblicata)
+
+Review dei profili (CR-033, B3): una sola forma di Wire fra `WIRE.md`, `wire.json`, `valida_wire.py` (tools 0.5.0) e l'hook `registra_agente.py` 0.2.0. Nei piloti nessuno dei 32 messaggi fra Interprete e Coordinatore AI superava il controllo.
+
+### Changed
+- `WIRE.md`: the valid examples are those of `wire.json`; the hook shows the schema with placeholders.
+- Intestazione: id in minuscolo per destinatario e mittente; i mittenti ammessi sono `coordinator` e `interprete` (`wire.json`: `mittenti`). Il Coordinatore AI è `coordinator`, l'Interprete `interprete`.
+- Più elementi numerati (risposte o domande) vanno in un solo campo, `MUST: 1 "…" ; 2 "…"`: niente campi ripetuti, niente `Q1:`, `NOTA:` o `QUOTE:`.
+- Lingua (decisione 6 della review): istruzioni in inglese telegrafico; parole del Manager umano nella lingua originale, fra virgolette.
+- `!` e `!!` e gli altri simboli vietati non si cercano più dentro il codice e dentro le parole citate (`"…"`, `«…»`).
+- Promozione: `REF: promotion <causa> <evidenza>`, controllata dall'hook (`wire.json`: `promozione`).
+
+### Added
+- `wire.json`: `mittenti`, `lingua`, `separatore_elementi`, `promozione`, `schema` ed `esempio` (lo schema e l'esempio validi che l'hook mostra al rifiuto), `esempio_risposte_manager`.
+
 ## [0.2.0] - 2026-11-27 (candidata locale, non pubblicata)
 
 ### Added

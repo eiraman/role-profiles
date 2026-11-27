@@ -101,7 +101,7 @@
       "id": "SD4",
       "nome": "Lead",
       "analogo_umano": "lead, architetto, esperto di dominio",
-      "quando": "L'Interprete, unico ruolo a contatto con le persone; revisione dei lavori SD3 e delle schede Do.",
+      "quando": "L'Interprete, unico ruolo a contatto con le persone; revisione piena dei lavori SD3 della Scoperta (Business Analyst, User Persona) e delle schede Do; solo controllo di forma sui testi del Revisore AI e del Security Officer, che arrivano al Manager umano senza filtro.",
       "claude": {
         "model": "opus",
         "effort": "low",

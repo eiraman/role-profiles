@@ -15,6 +15,8 @@ Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman
 
 ### Changed
 
+- Second review: `seniority.nota` no longer says the Interpreter reviews the Security Officer's work (aligned with `rivisto_da`); method references moved to «1.0.0-rc.7 candidata» in `PROFILO.md`, `ALLEGATO.md` and `profilo.json`.
+- `seniority.rivisto_da`: «al Manager umano, senza filtro: l'Interprete ne controlla solo la forma» (decision 4 of the review of the profiles); section 10 regenerated.
 - `seniority`: level of the role SD3 (`ruolo`, `minima`, `massima`), was SD2 to SD4; every task runs at SD3. `piramide`: alto.
 - Every task gains `tipo`, `oracolo` and `classe_rischio`; section 10 of `PROFILO.md` regenerated with attiva_profilo.py 0.5.0 and the map 0.3.0.
 - Method: The Eiraman Guide 1.0.0-rc.7 (candidate).

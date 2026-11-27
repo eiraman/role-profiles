@@ -7,6 +7,43 @@
           {"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""}
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/fine_turno.py\""}
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./allegati/**)",
+      "Edit(./allegati/**)",
+      "Write(./allegati/**)",
+      "Bash(cat ./allegati/*)",
+      "Bash(head ./allegati/*)",
+      "Bash(tail ./allegati/*)",
+      "Bash(less ./allegati/*)",
+      "Bash(grep * ./allegati/*)",
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./tools/**)",
+      "Write(./tools/**)",
+      "Edit(./role-profiles/**)",
+      "Write(./role-profiles/**)",
+      "Edit(./CONTROLLORE.md)",
+      "Write(./CONTROLLORE.md)",
+      "Edit(./controllore/**)",
+      "Write(./controllore/**)"
     ]
   }
 }

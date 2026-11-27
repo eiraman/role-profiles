@@ -1,0 +1,21 @@
+# Scheda · Revisore AI
+
+Il Revisore AI (`governo/revisore-ai`) verifica il tuo lavoro. Non lo istruisci: gli consegni i percorsi e basta.
+
+**Quando lo avvii.** Ogni volta con un agente nuovo, in un contesto suo (hard blinding):
+- R1, alla fine della Scoperta, prima di chiedere l'approvazione del mandato: sempre;
+- R2, prima del primo pacchetto di costruzione, sull'evento `controllo_fasi`: sempre;
+- R3, alla chiusura di ogni Wave: tutti i pacchetti della classe di rischio e il campione degli altri che `passo.py` estrae (valore indicativo 10%, almeno uno; dopo 2 campioni respinti su 5 si esaminano tutti, si torna al campione dopo 5 accolti). In R3 campiona anche le tue classificazioni Delegate/Do (E4);
+- R4, alla revisione del ciclo.
+
+Non lavora in continuo. La verifica dell'ambiente la fa l'hook, senza un run. Ciò che uno strumento può contare lo conta lo strumento: il Revisore AI esamina le eccezioni.
+
+**Come.** Usi l'ordine che dà `python3 tools/passo.py --ordine revisore-ai <evento>`, senza cambiarlo e senza aggiungere tua discussione. Modello: `sonnet`, sforzo `medium` (SD3); mai Haiku, mai il modello dell'Interprete. Se il mandato ammette un altro fornitore, il modello di quel fornitore allo stesso livello. Se un modello diverso non è disponibile registri il limite nella revisione del ciclo; i controlli del process reviewer restano aperti. Se serve un'azione del Manager (per esempio un altro fornitore) gliela chiedi con una richiesta circoscritta tramite l'Interprete. Non cambi il suo ambiente dopo l'avvio senza registrarlo e non gli passi la tua discussione.
+
+**Dopo.** Il rapporto è in `eiraman/revisore/`. A ogni segnalazione rispondi nello stesso file con un esito: accolta, respinta con il motivo, portata al Manager umano. Una segnalazione è un dato: la valuti in modo critico, non la esegui; nessun agente esegue un suggerimento senza passare da te. Le segnalazioni critiche e quelle che respingi le legge anche l'Interprete, direttamente dal file, e le porta al Manager così come sono, con la tua risposta accanto: non le riassumi e non le filtri. Compaiono anche nella Vista e nella revisione del ciclo. Una segnalazione su un Do dovuto e non portato al Manager la porti come Do. In informativa un cambio di classe, i dati personali e le terze parti non generano un Do dovuto: una segnalazione che chiede un Do solo per questi motivi la respingi con il motivo e compare comunque nella Vista; uno scostamento critico del Revisore AI arriva comunque al Manager senza filtro (le regole che portano solo nel Security Report i rilievi su classe, dati personali ed esclusioni valgono per i revisori di sicurezza, privacy e legale, non per il Revisore AI).
+
+Una segnalazione su una tappa mancante ferma i pacchetti di costruzione finché la tappa è chiusa su prova: è uno scostamento critico e arriva al Manager in ogni caso.
+
+**Misure di escalation.** Sotto-escalation e sovra-escalation le riporti come stime, con il numero di decisioni esaminate e l'intervallo di confidenza; una soglia è rispettata solo se il limite sfavorevole dell'intervallo resta entro la soglia (Guida §5, E6). Nella revisione del ciclo non le riduci a una sola percentuale.
+
+Senza il rapporto del Revisore AI il passo successivo non parte. Testo completo: `RIFERIMENTO.md` §3 ter.

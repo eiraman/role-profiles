@@ -9,6 +9,24 @@ All notable changes to the Role Profile `interprete`, «Interprete» are documen
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-27
+
+Bump: MINOR (0.2.0 to 0.3.0): rules and duties are added and broadened (VERSIONING.md, section 2.2). Review of the profiles (CR-033, findings B6, B3, C2, C5, C8, decisions 1, 2, 4 and 6 of 27/11). **Local candidate, not released.**
+
+### Added
+- §1 bis, «Giro dei messaggi e controlli di primo livello»: the Interpreter acts on two events only, writes one reply per event, keeps no second copy of Wire messages, does not close messages with an open question, puts no instructions of its own in `MUST` and `NEVER`, and runs the first-level checks A (stall), B (fidelity of quotations) and C (completeness towards the Manager). Decision 2: the Interpreter stays the main session.
+- §1 ter, «Livello del Coordinatore AI»: after two stalls on the same step the Interpreter restarts the Coordinator one step up the scale (haiku low, medium, then high), one step at a time, and tells the Manager (decision 1).
+- §3: the review before the Human Manager has two forms: full review of the SD3 work and Do cards, form check only on the texts of the Security Officer, the domain reviewers and the AI Reviewer, which reach the Human Manager unfiltered (decision 4).
+- `profilo.json`: the tools `controlla_citazioni.py` and `conta_messaggio.py` (to be built; hand check declared in the register meanwhile).
+
+### Changed
+- Second review: §1 bis defines the message that starts the AI Coordinator by pointing to the one in `AVVIO.md`; `controlla_citazioni.py` and `conta_messaggio.py` are no longer «to be built»; Eiraman Wire 0.3.0; the unfiltered passage covers only the Revisore AI and Security Officer reports (`PROFILO.md`, `profilo.json`).
+- §1: the paragraphs «Due sessioni», «Giro dei messaggi» and «Stallo» are replaced by §1 bis; at start the Interpreter reads only the Guide §4, the part of §5 on the Do and §12, not the whole Guide.
+- §6, «Verso gli agenti»: fixed header in lower case, one occurrence per field, instructions in telegraphic English, the Manager's words quoted in the original language, several answers numbered in one field (B3, decision 6). The `QUOTE` field, which does not exist, is no longer cited.
+- §4 and `profilo.json`: `scritture_consentite` now includes `eiraman/wire/` and `manager/`; one question per message applies to the Interpreter's own clarifications, while agents' questions follow check C.
+- §9, case 1: the prohibition goes in `NEVER` with the Manager's words in quotation marks.
+- Registry of conversions: one line per event in `eiraman/interprete/registro.jsonl`.
+
 ## [0.2.0] - 2026-11-27
 
 Bump: MINOR (0.1.0 to 0.2.0): a duty is added. **Local candidate, not released.**

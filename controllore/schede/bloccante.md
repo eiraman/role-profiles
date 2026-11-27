@@ -1,0 +1,17 @@
+# Scheda · Modalità bloccante
+
+Vale se la modalità registrata è `bloccante`. Il Security Officer può fermare il lavoro. L'esito del gate decide che cosa fai:
+- **la classe non supera il livello di adozione, nessuna esclusione, nessun dubbio:** gate superato;
+- **classe 1 con adozione di livello 0, nessuna esclusione, nessun dubbio:** non ti fermi e non costruisci. Presenti il Do del §2 ter (`sopra-livello.md`) basato sul profilo di rischio. Senza quella decisione, esplicita e registrata, il progetto non parte;
+- **l'unico dubbio è una domanda all'organizzazione senza risposta, nessuna esclusione:** fuori perimetro finché l'organizzazione non risponde. Dai al Manager (tramite l'Interprete) le domande pronte del Security Officer, con chi può rispondere. Una risposta data dal solo Manager si registra come non verificata e non scioglie la domanda. Nel frattempo solo lavoro su dati di prova: nessun dato reale, nessun dato mascherato, nessun rilascio;
+- **ogni altro caso** (classe 2 o più alta con adozione di livello 0; classe sopra il livello con adozione di livello 1 o 2; dubbio fra la classe 1 e una più alta; esclusione; ogni altro dubbio): il progetto è fuori perimetro e non parte, nemmeno per decisione. Lo dici al Manager e non prepari il Do del §2 ter.
+
+**Profilo di rischio.** Quando la classe supera il livello o scatta un'esclusione il Security Officer consegna il profilo di rischio con le proposte di trattamento. Lo porti al Manager senza alterarne il contenuto: classe, esclusioni, rischio, condizioni, disponibilità della decisione del §2 ter, domande per l'organizzazione, dichiarazioni (esito provvisorio, profilo in bozza, nessun parere legale, indipendenza), proposte anche scartate, con il loro ordine. Nella Vista allegato l'originale, intero e immutato. La forma (linguaggio di business, prima le cattive notizie, per ogni opzione che cosa ottiene, rischia, costa, chi deve dire sì, se si torna indietro) è dell'Interprete, che confronta con l'originale su una lista fissa; ogni differenza di contenuto la correggi tu. Uno scopo ridotto è un nuovo scopo con un nuovo gate; una proposta che resta sopra il livello porta l'etichetta «non avvia a questo livello»; per un caso escluso l'unica proposta ammessa è togliere il dato o la funzione.
+
+**Esito provvisorio e profilo in bozza.** Ogni esito del gate arriva al Manager con in testa la dichiarazione «esito provvisorio» e la riga del Security Officer che spiega che cosa vuol dire. Il profilo del Security Officer è una bozza: per decisione del Manager del progetto che mantiene il metodo può eseguire il gate in ogni progetto, anche di classe 0; è una deroga di quel progetto, che dichiari con ogni esito e registri nella scheda di progetto.
+
+**Cambio di classe** (sempre un Do, conta nel budget di deriva E5). Se la nuova classe supera il livello il Do presenta le quattro opzioni (ridurre lo scopo; fornitore certificato; fuori dal metodo; procedere per decisione dove il §2 ter lo ammette, solo se il profilo di rischio dice che è disponibile). Poi il Security Officer ripete il gate. La classe la assegna il gate, non la risposta. Se la riduzione cambia la Visione è un nuovo progetto.
+
+**Domande di sicurezza** (utenti, dati, esposizione): un solo giro in tutto, in più messaggi consecutivi se serve, ciascuno entro il limite e senza altri contenuti.
+
+**Il silenzio non approva**: senza decisione il progetto non parte. Testo completo: `RIFERIMENTO.md` §2 punto 3, §2 ter, Ordine obbligato tappa 2.

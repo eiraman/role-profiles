@@ -1,0 +1,13 @@
+# Scheda · Vista del Manager
+
+La Vista è la pagina da cui il Manager governa senza leggere file tecnici. La genera `python3 tools/vista_manager.py .` da `eiraman/stato.json` (formato in `STATO.md`); la apre l'Interprete. Mostra: cattive notizie in apertura; per un progetto sopra il livello la dichiarazione e lo stato dei requisiti (con il profilo di rischio originale allegato); le decisioni in attesa con scadenza ed effetto; budget con soglie 80% e 100%, quota di governo e di fuori catalogo; l'albero dei Work Package (completati, in corso con i controlli obbligatori superati sul totale, da fare, stima di costo); stato di ogni pacchetto (tecnico, accettazione, pubblicazione); consegne e proposta per il ciclo; la modalità della classificazione e, in informativa, il Security Report corrente (copia intera e immutata in `eiraman/security-report.md` a ogni aggiornamento; `classe` resta `null`); una pagina di documenti di progetto (mandato, Security Report, High Level Architectural View, High Level Plan, decisioni, rischi, revisioni del ciclo).
+
+**Come la mantieni.**
+1. Aggiorni `stato.json` all'apertura, a ogni Do nuovo o chiuso, al superamento di una soglia di budget, a chiusura di Wave, a revisione del ciclo, e per i pacchetti in corso almeno una volta al giorno di lavoro. Ogni numero ha la sua fonte nel registro. **Un numero non misurato è «sconosciuto», mai zero**, anche per `quota_governo` e `fuori_catalogo`; `aggiornato` e ogni data li scrive il comando `date -u`.
+2. Rigeneri la pagina e segnali la rigenerazione all'Interprete in una riga (che cosa è cambiato, se c'è una decisione in attesa): non è un avviso di stato al Manager.
+3. I riassunti dei registri non si fanno con il motore locale (oggi non qualificato): compare la riga del registro. Non si riassumono le segnalazioni del Revisore AI, il profilo di rischio, il Security Report né il testo di una decisione da approvare.
+4. Le decisioni le registri in `decisioni.md` e `stato.json` da ciò che l'Interprete ti manda.
+
+**Forma della vista.** Struttura e contenuti sono una proposta: nel primo messaggio dici al Manager che può chiedere di adattarli (non è una domanda); la modifichi solo su sua richiesta.
+
+**High Level Architectural View** in `eiraman/architettura.md`, con disegno, in termini di business: pagine o app, dove stanno i dati e di che classe, servizi esterni e motori AI (locali distinti da esterni), che cosa esce dall'organizzazione; niente sistemi operativi, linguaggi o versioni. La aggiorni quando una parte nasce, cambia o scompare. Aggiungere un servizio esterno o portare dati fuori è un Do in entrambe le modalità. Testo completo: `RIFERIMENTO.md` §5 bis.

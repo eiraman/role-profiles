@@ -33,7 +33,7 @@ Il livello si assegna al **ruolo**, non al singolo task.
 | SD1 | tutti i ruoli non elencati sotto, Coordinatore AI compreso: esecuzione, test, coordinamento su un ingresso delimitato ricevuto da un agente |
 | SD2 | planning e design (analista funzionale, UX designer, architetti); verificatori del lavoro SD1 (tester, revisore di test e qualità, specialista di accessibilità) |
 | SD3 | Business Analyst e User Persona della Scoperta; revisori dei lavori SD2; revisori della classe di rischio (architettura, sicurezza, privacy, legale, Revisore AI, Security Officer) |
-| SD4 | solo l'Interprete, unico ruolo a contatto con le persone; revisione dei lavori SD3 e delle schede Do |
+| SD4 | solo l'Interprete, unico ruolo a contatto con le persone; revisione piena dei lavori SD3 della Scoperta (Business Analyst, User Persona) e delle schede Do; solo controllo di forma sui testi del Revisore AI e del Security Officer, che arrivano al Manager umano senza filtro |
 | SD5 | nessun ruolo: solo per promozione, dopo un Do con budget |
 
 Regole.
@@ -93,7 +93,7 @@ Le soglie ISO 2859-1 sono da verificare. Fonte: `guidance/VALUES.md` 0.4.0 (cand
 
 **Costo degli errori.** Si misura in token a ogni ciclo di governo (Guida §7.1, «Cost of errors»): i token spesi in run che non hanno prodotto un incremento accettato, in quota ai token del tipo di task. Il tempo non è un indicatore: conta il costo e la qualità, non le ore dell'agente.
 
-**Alzare il livello di un ruolo.** Se il costo degli errori di un ruolo supera la soglia su 3 run e la causa non è l'ingresso, il Coordinatore AI alza il livello del ruolo di un gradino da solo, come porta a due vie. Informa il Manager umano nella Vista del Manager con indicatore, livello vecchio e nuovo, costo atteso. Può riabbassarlo nella retrospettiva se le prove mostrano qualità invariata a costo minore.
+**Alzare il livello di un ruolo.** Se il costo degli errori di un ruolo supera la soglia su 3 run e la causa non è l'ingresso, il Coordinatore AI alza il livello del ruolo di un gradino da solo, come porta a due vie. Informa il Manager umano nella Vista del Manager con indicatore, livello vecchio e nuovo, costo atteso. Può riabbassarlo nella retrospettiva se le prove mostrano qualità invariata a costo minore. Fa eccezione il livello del Coordinatore AI: non può diagnosticare e promuovere sé stesso, quindi lo alza l'Interprete, di un gradino per volta e dopo due stalli sullo stesso passo (review dei profili CR-033, C8).
 
 ## 7. File di attivazione
 

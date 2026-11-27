@@ -13,6 +13,8 @@ Uso:  python3 tools/vista_manager.py [cartella_progetto]
 Stampa il percorso assoluto della pagina generata.
 """
 import html, json, os, sys
+
+__version__ = "0.2.0"
 from datetime import date, datetime
 
 L = {
@@ -29,7 +31,7 @@ L = {
    expired="scaduta", today="oggi", days="giorni", do_count="Do in questo ciclo", ref="riferimento", runs="Esecuzioni registrate", no_reg="Registro delle esecuzioni non presente.",
    mode="Controlli di sicurezza", mode_block="bloccante: fermano il lavoro quando trovano un rischio", mode_info="informativa: annotano i rischi nel Security Report, di cui rispondi tu", mode_none="modalità non registrata",
    d_sr="Security Report", sr_link="Leggi il Security Report", sr_date="aggiornato al", cls_sr="nel Security Report",
-   auto_nomode="La modalità dei controlli di sicurezza non è registrata: il mandato deve riportarla.", auto_nosr="Modalità informativa: il Security Report corrente non è disponibile nella cartella del progetto.", auto_noruns="Lavoro degli agenti senza esecuzioni registrate: non si sa chi ha lavorato, con quale modello e a che costo.", auto_disc="Scoperta con meno dei ruoli obbligatori (Facilitatore, analista funzionale, Business Analyst, UX-UI designer, User Persona, revisori, giudice K1)"),
+   auto_nomode="La modalità dei controlli di sicurezza non è registrata: il mandato deve riportarla.", auto_nosr="Modalità informativa: il Security Report corrente non è disponibile nella cartella del progetto.", auto_noreg="Manca il registro delle esecuzioni: non si sa chi ha lavorato, con quale modello e a che costo.", auto_nowp="Pacchetti avviati o completati senza nessun agente avviato dall'ambiente (lavoro fatto dal Coordinatore AI o non registrato)", auto_disc="Scoperta dichiarata chiusa, o lavoro successivo avviato, senza questi ruoli obbligatori", auto_ridotta="Il registro riporta una Scoperta «ridotta»: il metodo non la prevede.", auto_norai="Costruzione avviata senza nessuna esecuzione del Revisore AI.", auto_manual="Le esecuzioni sono registrate a mano, senza il controllo dell'ambiente: la Vista non può verificare chi ha lavorato.", auto_stallo="Il Coordinatore AI si è fermato senza motivo al passo", ),
  "en": dict(title="Manager view", proj="Project", phase="Phase", cls="Class", lvl="Level", cycle="Cycle",
    review="review", updated="Updated", bad="Bad news first", none_bad="No bad news recorded.",
    dos="Decisions for you", none_do="No decision pending.", deadline="Deadline", rec="Recommendation",
@@ -43,7 +45,7 @@ L = {
    expired="overdue", today="today", days="days", do_count="Do this cycle", ref="reference", runs="Recorded runs", no_reg="No run log available.",
    mode="Security checks", mode_block="blocking: they stop the work when they find a risk", mode_info="informative: they record the risks in the Security Report, for which you answer", mode_none="mode not recorded",
    d_sr="Security Report", sr_link="Read the Security Report", sr_date="updated on", cls_sr="in the Security Report",
-   auto_nomode="The mode of the security checks is not recorded: the mandate must state it.", auto_nosr="Informative mode: the current Security Report is not available in the project folder.", auto_noruns="Agent work without recorded runs: it is not known who worked, on which model and at what cost.", auto_disc="Discovery with fewer than the mandatory roles (Facilitator, functional analyst, Business Analyst, UX-UI designer, User Persona, reviewers, K1 judge)"),
+   auto_nomode="The mode of the security checks is not recorded: the mandate must state it.", auto_nosr="Informative mode: the current Security Report is not available in the project folder.", auto_noreg="The run log is missing: it is not known who worked, on which model and at what cost.", auto_nowp="Packages started or completed with no agent started by the environment (work done by the AI Coordinator or not recorded)", auto_disc="Discovery declared closed, or later work started, without these mandatory roles", auto_ridotta="The log records a «reduced» Discovery: the method does not provide for it.", auto_norai="Construction started with no run of the AI Reviewer.", auto_manual="Runs are recorded by hand, without the environment check: the View cannot verify who worked.", auto_stallo="The AI Coordinator stopped for no reason at step", ),
 }
 
 import re as _re
@@ -152,6 +154,47 @@ def phase_alerts(s, t):
         if started and not closed:
             name = t["ph_disc"] if need == 0 else t["ph_design"]
             out.append(f"{t['auto_phase']}: {name} ({', '.join(str(p.get('id')) for p in started)}).")
+    return out
+
+RUOLI_SCOPERTA = [("facilitatore-design-thinking", "Facilitatore"), ("analista-funzionale", "analista funzionale"),
+                  ("business-analyst", "Business Analyst"), ("ux-designer", "UX-UI designer"), ("user-persona", "User Persona"),
+                  ("revisore-sicurezza", "revisore di sicurezza"), ("revisore-privacy", "revisore di privacy"), ("giudice-k1", "giudice K1")]
+
+def agent_alerts(s, reg, t):
+    """Cattive notizie automatiche sul lavoro degli agenti, lette dalle esecuzioni che registra l'ambiente (`fonte: ambiente`):
+    una voce di `squad` scritta a mano o un'esecuzione scritta dal Coordinatore AI non contano."""
+    pk = [as_dict(x) for x in as_list(s.get("pacchetti"))]
+    avviati = [p for p in pk if _status(p)[0] in ("prog", "done")]
+    def ph(p): return _PHASES.get(" ".join(str(p.get("fase") or "").lower().split()))
+    per_wp, ruoli, nomi, manuali, out = {}, set(), [], False, []
+    rj = os.path.join(reg, "registro.jsonl")
+    have = os.path.exists(rj)
+    for line in (open(rj, encoding="utf-8", errors="replace") if have else []):
+        try: ev = json.loads(line)
+        except Exception: continue
+        if not isinstance(ev, dict): continue
+        nomi.append(str(ev.get("evento") or ""))
+        if ev.get("evento") == "stallo":
+            out.append(f'{t["auto_stallo"]} {ev.get("passo", "?")}' + (f' ({ev.get("nome")})' if ev.get("nome") else "") + (f': {ev.get("mancante")}' if ev.get("mancante") else "") + (f' · {ev.get("data")}' if ev.get("data") else ""))
+        if ev.get("tipo") == "run" or ev.get("evento") == "run":
+            if ev.get("fonte") == "ambiente":
+                per_wp.setdefault(str(ev.get("wp")), set()).add(str(ev.get("profilo"))); ruoli.add(str(ev.get("profilo")))
+            elif ev.get("fonte") == "manuale": manuali = True
+    if not avviati: return out
+    if not have: return [t["auto_noreg"]] + out
+    if manuali and not ruoli:    # ambiente senza hook (Codex): è un limite, non lavoro mancante
+        return [t["auto_manual"]] + out
+    senza = [str(p.get("id")) for p in avviati if not per_wp.get(str(p.get("id"))) and p.get("tipo") != "coordinamento"]
+    if senza: out.append(t["auto_nowp"] + ": " + ", ".join(senza) + ".")
+    disc = [p for p in pk if ph(p) == 0]
+    if any(_status(p)[0] == "done" for p in disc) or any(ph(p) is not None and ph(p) >= 1 for p in avviati):
+        visti = set().union(*[per_wp.get(str(p.get("id")), set()) for p in disc]) if disc else set()
+        manca = [nome for rid, nome in RUOLI_SCOPERTA if not any(v == rid or v.startswith(rid + "-") for v in visti)]
+        if manca: out.append(t["auto_disc"] + ": " + ", ".join(manca) + ".")
+    if any("ridott" in x.lower() for x in nomi) or any("ridott" in str(p.get("titolo") or "").lower() for p in disc):
+        out.append(t["auto_ridotta"])
+    if any(ph(p) is not None and ph(p) >= 3 for p in avviati) and "revisore-ai" not in ruoli:
+        out.append(t["auto_norai"])
     return out
 
 def build_tree(s, t, cur):
@@ -456,11 +499,7 @@ def main():
     auto = phase_alerts(s, t)
     if md is None: auto.insert(0, t["auto_nomode"])
     elif md == "informativa" and not sr_page: auto.insert(0, t["auto_nosr"])
-    if runs == 0 and (sr_page or as_list(s.get("pacchetti"))): auto.insert(0, t["auto_noruns"])
-    for p in (as_dict(x) for x in as_list(s.get("pacchetti"))):
-        if str(p.get("fase") or "").strip().lower() in ("scoperta", "discovery") and _status(p)[0] != "todo" and any(k in str(p.get("titolo") or "").lower() for k in ("scoperta", "discovery")):
-            if len([m for m in as_list(p.get("squad")) if m]) < 5:
-                auto.append(f'{t["auto_disc"]}: {p.get("id")} {p.get("titolo") or ""}')
+    auto.extend(agent_alerts(s, reg, t))
     for d in as_list(s.get("decisioni")):
         d = as_dict(d)
         st = str(d.get("stato") or "aperto").strip().lower()

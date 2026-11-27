@@ -9,6 +9,15 @@ All notable changes to the common rules of the family «Governo (governance)» (
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-27
+
+Clarification of the paragraph «Differenze dell'Interprete» (CR-033, review of the profiles, decision 4). Bump: MINOR (0.6.0 to 0.7.0), because a limit is stated (VERSIONING.md, section 2.2). No rule is removed. **Local candidate, not released.**
+
+### Changed
+
+- `FAMIGLIA.md` (second review): the different model of the Security Officer is an obligation, not a recommendation; the unfiltered passage covers only the reports of the Revisore AI and of the Security Officer (the domain reviewers' work follows the normal review); method references of the current text moved to «1.0.0-rc.7 candidata».
+- The paragraph «Differenze dichiarate dell'Interprete»: of the texts of the Security Officer, the domain reviewers and the AI Reviewer, the Interpreter checks only the form; they reach the Human Manager unfiltered.
+
 ## [0.6.0] - 2026-11-27
 
 The Role Profile «Interprete» is added to the family (Change Request CR-033, decision D20, The Eiraman Guide 1.0.0-rc.7 candidate, RFC 0007). Bump: MINOR (0.5.0 to 0.6.0), because a role is added (VERSIONING.md, section 2.2: «a rule, limit or task is added or broadened»). No rule is removed.
