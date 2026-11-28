@@ -9,6 +9,13 @@ All notable changes to the Digital Seniority map are documented in this file: `s
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+Bump: PATCH (0.5.1 to 0.5.2): a reference realigned to a value already in the registry, no behaviour (decision D-041-I). **Local candidate, not released.**
+
+### Changed
+- `valori_indicativi.wire` of `seniority.json`: the cap of 2,400 characters of the field `IN` is added to the indicative values (800 per field, 2,400 for `IN`, 4,000 per message), as `_dialetto/wire.json` 0.5.2 already says (`limiti.campo_caratteri_IN`). `SENIORITY.md` has no line on the Wire caps.
+
 ## [0.5.1] - 2026-11-28
 
 Bump: PATCH (0.5.0 to 0.5.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

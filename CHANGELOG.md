@@ -25,7 +25,7 @@ the version.
 
 ## [0.12.0] - 2026-11-28
 
-Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (candidate, not measured). Depends on: tools 0.6.2 (local candidate, commit `f272e49`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Depends on: tools 0.6.2 (local candidate, commit `f272e49`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
 
 ### Why MINOR and why breaking
 The registry takes the largest bump among the changes it releases (VERSIONING.md, section 2.2). Here the largest is a MAJOR: below 1.0.0 it bumps MINOR and is marked **breaking** (section 2.6). Reasons (the second is the MAJOR event of section 2.2; the others are context):
@@ -43,13 +43,17 @@ The break comes from CR-033 to CR-036 (removed rules, approvals to the AI Manage
 - CR-039 (the K1 judge on the substance) and CR-040 (complete Design, real POC, acceptance criteria) have not been proved in a real pilot.
 - The summaries (riepiloghi) are written in English.
 - The kit lags behind the Guide on the minimal Discovery: the number of roles of the Discovery scaling with the project (D-041-B, Guide §8 «Discovery group») is not in the kit (`RIFERIMENTO.md` §3 bis, `deroga.md` unchanged). It is an exception declared by the Human Manager, tied to open question 7 of RFC 0008; the kit follows when that question is closed.
+- The kit lags behind the Guide on a second point: `controllore/RIFERIMENTO.md` still lists among the items of the mandate the number of attempts failed for lack of capability after which an agent goes up a level, which the Guide 1.0.0-rc.7 (RFC 0008) replaced with the decision of the AI Manager. The kit text is not touched (D-041-I); the kit follows the Guide in a later release.
 
 ### What is not measured
 The Guide 1.0.0-rc.7 and this registry are **not measured** (Guide §15, «Measuring the method»). Only one informal comparison exists, and it is not a campaign: pilot 7 cost about 33 USD and scored 5.7; the baseline pair cost about 1.6 USD and scored 6.2. It is not a measurement campaign and must not be read as a result.
 
+### CI (CR-041)
+- `.github/workflows/validate-profiles.yml`: the forbidden-content check of `controllore/` narrows the generic credential pattern («possibile credenziale») to a quoted value (`token = "..."`, `api_key: "..."`). The unquoted pattern of the validator flagged the price list `controllore/tools/consumi.py:183` («per milione di token: ingresso»), a false positive; the file is unchanged. Verified locally by simulating the step with tools 0.6.2: `controllore/` passes, and a fake credential in the true form is still reported. `TOOLS_REF` is unchanged (see the release steps).
+
 ### Model of the AI Manager and final text of the Guide (CR-041)
 - References to The Eiraman Guide 1.0.0-rc.7, now final: «RFC 0007 (candidata)» and «candidata» removed from `metodo`, headers and citations (form of VERSIONING.md, section 5); labels aligned to the final text: «Four differences between people and machines» (§2), «Role tiers» (§7), «AI Manager» (§4), «Messages between agents» and «Writing rules» (§12). The other profiles, families, `_seniority/` and `_dialetto/` take a PATCH for the references only (decision D-041-I).
-- `_seniority/` 0.5.1, `governo/manager-ai` 0.5.3 and `controllore/` 0.21.6 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. Only the model configuration changes: by D-041-H and D-041-I the rules and the text of the AI Manager and of the Coordinator that worked in the pilots are not modified. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
+- `_seniority/` 0.5.2, `governo/manager-ai` 0.5.3 and `controllore/` 0.21.6 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. Only the model configuration changes: by D-041-H and D-041-I the rules and the text of the AI Manager and of the Coordinator that worked in the pilots are not modified. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
 
 ### Fixed (developer order, last check)
 - `controllore/` 0.21.4 (`passo.py` 0.8.4): the analyst's backlog cannot be skipped with a waiver; a long list of items to do goes in `<wp>-da-fare.md`.
@@ -216,7 +220,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 | Artifact | 0.11.1 | 0.12.0 |
 |---|---|---|
 | `_modello/profilo.json` (template) | 0.2.1 | 0.2.2 |
-| `_seniority/seniority.json` | 0.2.1 | 0.5.1 |
+| `_seniority/seniority.json` | 0.2.1 | 0.5.2 |
 | `_seniority/motori-locali.json` | 0.1.1 | 0.2.0 |
 | `_dialetto/wire.json` | — | 0.5.2 |
 | `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.21.6 |

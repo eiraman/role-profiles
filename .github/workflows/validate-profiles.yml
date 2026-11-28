@@ -95,7 +95,8 @@ jobs:
           if [ "${#dirs[@]}" -eq 0 ]; then echo "No existing profile to validate."
           else python3 -I _strumenti/valida_profilo.py "${dirs[@]}" || status=$?; fi
           # The AI Coordinator profile (controllore/) does not follow the PROFILO.md structure (README.md): only the
-          # validator's forbidden-content patterns apply to it.
+          # validator's forbidden-content patterns apply to it. The generic credential pattern is narrowed here to a
+          # quoted value (token = "..."): the prose of the price list ("per milione di token: ingresso") is not a credential.
           python3 -I - <<'PY' || status=1
           import pathlib, re, sys
           sys.path.insert(0, "_strumenti"); import valida_profilo as v
@@ -104,6 +105,8 @@ jobs:
               if not f.is_file(): continue
               text = f.read_text(encoding="utf-8", errors="replace")
               for rx, label in v.vietati():
+                  if label == "possibile credenziale":
+                      rx = r"\b(api[_-]?key|secret|password|token)\s*[:=]\s*[\"']\S{6,}"
                   if re.search(rx, text):
                       print(f"::error file={f}::{label}"); bad = 1
           print("controllore/: forbidden-content check", "FAILED" if bad else "passed"); sys.exit(bad)
