@@ -68,7 +68,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -93,7 +93,7 @@ EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the 
 EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_scopo_invariato", "esito_giudice",
           "esito_poc", "controllo_fasi", "consegna")
 EVENTO_MANAGER_AI = "decisione_manager_ai"
-PUNTI = ("iterazione_scoperta", "iterazione_poc", "iterazione_design", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
+PUNTI = ("visione", "iterazione_scoperta", "iterazione_poc", "iterazione_design", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
 LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice", "mandato": "mandato_approvato",
           "poc": "poc_decisione", "design": "approvazione_design"}      # nomi dei kit precedenti, ancora letti
 # Controlli obbligatori della Guida (MUST): una deroga non li salta né li rinvia oltre la chiusura (CR-038, revisione). Ruolo «di costruzione»: sviluppatori, engineer, operations, tester e simili.
@@ -389,10 +389,10 @@ class Stato:
         """(k, chiusa, file) della fase. Si apre un'altra iterazione con `decisione_manager_ai … scelta=integra` o con `--deroga ripeti passo=<fase>`;
         `chiudi` chiude (Design e POC). Nella Scoperta l'iterazione si chiude da sola (CR-038): conta solo k."""
         pn = {"scoperta": "3", "poc": "6", "design": "7"}[fase]
-        ev = [e for e in self.reg if (e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == "iterazione_" + fase) or
+        ev = [e for e in self.reg if (e.get("evento") == EVENTO_MANAGER_AI and (e.get("punto") == "iterazione_" + fase or (fase == "scoperta" and e.get("punto") == "visione"))) or
               (e.get("evento") == "deroga" and e.get("tipo") == "ripeti" and str(e.get("passo")) == pn)]
-        riap = [e for e in ev if e.get("scelta") != "chiudi"]
-        chiusa = bool(ev) and ev[-1].get("scelta") == "chiudi"
+        riap = [e for e in ev if e.get("scelta") not in ("chiudi", "approva")]       # `rilancia` (Visione) riapre come `integra`
+        chiusa = bool(ev) and ev[-1].get("scelta") in ("chiudi", "approva")
         return len(riap) + 1, chiusa, [e.get("file") for e in ev if e.get("file")]
 
     def risposte_manager(self):
@@ -575,13 +575,18 @@ def passo(st):
     ej = esito_giudizio(st, out_j, k)
     if ej is None:
         return 3, "Scoperta", sc, "esito del giudice", [], [f"Nel file {out_j} manca la riga «ESITO: convergente|convergente_con_riserve|non_convergente»: registra l'esito con `--evento esito_giudice esito=<…> riferimento={out_j}`."] + nuovo_extra
-    chiusa_s = st.iterazione("scoperta")[1]
-    if ej != "convergente" and not chiusa_s:
-        if sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_scoperta") < k:
-            st.auto.append(dict(punto="iterazione_scoperta", testo=f"Fine iterazione {k} della Scoperta: il giudice dice «{ej}»", allegato=sint,
-                                esiti=";".join([out_j, out(SIC, "T02", "revisione%d" % k), out(PRI, "T02", "revisione%d" % k)]),
-                                alternative="integra: un'altra iterazione sui punti aperti | chiudi: le riserve passano nel mandato come punti aperti", stima="una iterazione, circa 9 avvii"))
-        return 3, "Scoperta", sc, f"decisione del Manager AI a fine iterazione {k} della Scoperta (giudice: {ej}; integra | chiudi)", [], nuovo_extra
+    if ej != "convergente":      # Guida §8: con una Scoperta non convergente (e, per la stessa regola, con riserve) la Visione la approva il Manager umano o rilancia l'esplorazione
+        vis = [e for e in st.reg if e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == "visione" and e.get("parole")]
+        try: mj = os.path.getmtime(os.path.join(r, out_j))
+        except OSError: mj = 0
+        if not (vis and vis[-1].get("scelta") == "approva" and st._t(vis[-1]) >= mj - 1):
+            if not any(x.get("punto") == "visione" for x in st.scelte_aperte()):
+                st.auto.append(dict(punto="visione", testo=f"Visione dopo l'iterazione {k} della Scoperta: il giudice dice «{ej}». La approva la persona o rilancia l'esplorazione", allegato=sint,
+                                    esiti=";".join([out_j, out(SIC, "T02", "revisione%d" % k), out(PRI, "T02", "revisione%d" % k)]),
+                                    alternative="approva: la Visione procede e le riserve passano nel mandato come punti aperti | rilancia: un'altra esplorazione", stima="una iterazione, circa 9 avvii"))
+            return 3, "Scoperta", sc, f"Visione da approvare dal Manager umano (giudice: {ej}; Guida §8)", [], \
+                ["La Visione non la chiude il Manager AI da sé: la porta alla persona con l'esito del giudice e la sua raccomandazione, e registra "
+                 "`decisione_manager_ai punto=visione scelta=<approva|rilancia> parole=<le parole della persona>`."] + nuovo_extra
     # iterazione completa: il report finale con la scheda d'ingaggio, poi R1. Giudice ed esiti sono informazione per il Manager AI (stato per gli agenti).
     rg = REPORT_FINALE
     g_rep = "%s%d" % (rg[2], k)
@@ -597,7 +602,9 @@ def passo(st):
         riv = st.rivedi("mandato")
         return 5, "Scheda di ingaggio e mandato", scheda(r, "mandato.md"), \
             "decisione del Manager AI sul mandato (decisione_manager_ai punto=mandato scelta=<approva|rivedi>)", [], \
-            ([f"Decisione «rivedi» del Manager AI: leggi {riv[-1].get('file')}, rivedi la scheda e il mandato e registra una nuova scelta aperta (`--scelta … punto=mandato`)"] if riv else [])
+            ([f"Decisione «rivedi» del Manager AI: leggi {riv[-1].get('file')}, rivedi la scheda e il mandato e registra una nuova scelta aperta (`--scelta … punto=mandato`)"] if riv else []) + \
+            ([f"Riserve del giudice ({rg_[1]}): {rg_[0]}. Elencale come punti aperti nella scheda e nel mandato; la scelta del mandato le riporta da sola (`riserve`, `punti_aperti`)."]
+             if (rg_ := riserve_giudice(st)) else [])
     poc = st.wp_fase(1)
     wpp = poc[0]["id"] if poc else "WP-POC-01"
     kp, chiusa_p, dfp = st.iterazione("poc")
@@ -663,6 +670,19 @@ def passo(st):
     return 10, "Fine", "", "", [], []
 
 
+def riserve_giudice(st):
+    """(file del giudice, esito, punti aperti) se l'ultima iterazione della Scoperta non è `convergente`; altrimenti None (CR-039, D37)."""
+    wp = scoperta_wp(st)[0]
+    k = st.iterazione("scoperta")[0]
+    f = calc_out(JUD, wp, "T01", "giudizio%d" % k)
+    ej = esito_giudizio(st, f, k)
+    if ej in (None, "convergente"): return None
+    try: t = open(os.path.join(st.root, f), encoding="utf-8").read()
+    except OSError: t = ""
+    m = re.search(r"^\W*ESITO:[^\n]*\n(.*)", t, re.M | re.S)
+    return f, ej, re.sub(r"\s+", " ", (m.group(1) if m else t))[:600].strip()
+
+
 def anticipo_ammesso(st, ruolo, wp=None):
     """Perimetro di `anticipa` (CR-038, revisione): nessun anticipo prima del gate di sicurezza (salvo il gate stesso) e del mandato; nessun ruolo di
     costruzione prima di R2. Ritorna (ammesso, motivo)."""
@@ -726,6 +746,10 @@ def comando_ordine(a):
 def stampa(root):
     auto = esegui_auto(root) if os.path.isdir(os.path.join(root, "eiraman")) else []
     a = analizza(root); st = a["st"]; o = list(auto)
+    for x in st.scelte_aperte():      # il Wire `decision` si ripete finché il file del messaggio manca (altrimenti la scelta non dà ATTESA e il turno stalla)
+        m = x.get("messaggio")
+        if m and not os.path.isfile(os.path.join(root, m)):
+            o.append(f"Scelta {x.get('id')} ({x.get('punto')}): scrivi il Wire `decision` al Manager AI in {m} (REF: la sintesi e gli esiti).")
     if st.contesto() > st.soglia_contesto():
         o.append(f"Contesto lungo ({st.contesto()} token, soglia {st.soglia_contesto()}): chiedi al Manager AI di riavviarti (messaggio Wire, task restart); la soglia la decide lui")
     if a["frac"] is not None and a["frac"] >= 0.8:
@@ -786,7 +810,8 @@ def esito_giudizio(st, out_j, k):
     except OSError: m = None
     if m: return m.group(1).lower()
     ev = st.ev_s("esito_giudice")
-    return ev[k - 1].get("esito") if len(ev) >= k and ev[k - 1].get("esito") in ESITI_GIUDICE else None
+    v = {"superato": "convergente", "non_superato": "non_convergente"}.get(ev[k - 1].get("esito"), ev[k - 1].get("esito")) if len(ev) >= k else None     # valori dei progetti già aperti
+    return v if v in ESITI_GIUDICE else None
 
 
 def scrivi_motori(root, st, wp, ids):
@@ -907,7 +932,7 @@ def cmd_evento(root, a):
         fonte = decisione_manager_ai(root, campi)
     if a[0] == "tetto_scoperta" and not (campi.get("tetto") and campi.get("stima")):
         sys.exit("tetto_scoperta: serve tetto=<euro e giorni, non inferiore alla stima> stima=<la stima di passo.py>; lo scrivi tu, non è un'approvazione (CR-036)")
-    if a[0] == "esito_giudice" and campi.get("esito") not in ESITI_GIUDICE: sys.exit("esito_giudice: serve esito=<" + "|".join(ESITI_GIUDICE) + ">")
+    if a[0] == "esito_giudice" and campi.get("esito") not in ESITI_GIUDICE + ("superato", "non_superato"): sys.exit("esito_giudice: serve esito=<" + "|".join(ESITI_GIUDICE) + ">")
     scrivi_evento(root, a[0], campi, fonte)
     print(f"evento {a[0]} scritto in eiraman/registro.jsonl")
     if a[0] == EVENTO_MANAGER_AI: wire_decisione(root, campi)
@@ -931,6 +956,8 @@ def decisione_manager_ai(root, campi):
     if not campi.get("scelta"): sys.exit("serve scelta=\"<che cosa è deciso>\"")
     if not (campi.get("legge") or campi.get("parole")):
         sys.exit("serve legge=<N> (decisa da te, la legge applicata) oppure parole=\"…\" (la risposta del Manager umano, alla lettera)")
+    if campi["punto"] == "visione" and (campi["scelta"] not in ("approva", "rilancia") or not campi.get("parole")):
+        sys.exit("punto=visione: scelta=<approva|rilancia> e parole=\"…\" (le parole del Manager umano: la Visione di una Scoperta non convergente o con riserve non la chiudi da te, Guida §8)")
     if campi["punto"] == "mandato" and campi["scelta"] not in SCELTE_REVISIONE:
         sys.exit("punto=mandato: scelta=<approva|rivedi> (altri valori non chiudono il passo); con «rivedi» scrivi motivo=\"…\"")
     if campi["punto"].startswith("iterazione_") and campi["scelta"] not in SCELTE_ITERAZIONE:
@@ -1061,6 +1088,8 @@ def cmd_scelta(root, testo, messaggio, campi):
         sys.exit(f"punto={campi['punto']}: serve allegato=<la sintesi dell'iterazione> (file esistente) e, se ci sono, esiti=<file del giudice e dei revisori separati da ;>")
     for k in ("alternative", "stima"):
         if not campi.get(k): sys.exit(f"serve {k}=…: le alternative con il loro effetto e la stima (se non misurata: «sconosciuta»)")
+    if campi["punto"] == "mandato" and riserve_giudice(st):      # le riserve del giudice entrano nella scelta del mandato come punti aperti
+        rg_ = riserve_giudice(st); campi.setdefault("riserve", rg_[0]); campi.setdefault("punti_aperti", rg_[2])
     d = _scrivi_scelta(root, st, testo, messaggio, campi)
     print(f"scelta {d['id']} registrata al passo {d['passo']} per il Manager AI: non è una richiesta di approvazione; prosegui con il lavoro che non ne dipende")
     return 0

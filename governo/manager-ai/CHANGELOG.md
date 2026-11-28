@@ -9,6 +9,11 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+Bump: PATCH. Independent review of CR-039. Case 18: with `non_convergente` or `convergente_con_riserve` the AI Manager does not close the Vision by itself (Guide §8): it takes it to the person with the judge's outcome and its recommendation and records it with the person's words (`punto=visione`); «di norma chiudi» is removed. **Local candidate, not released.**
+
+
 ## [0.5.0] - 2026-11-28
 
 Bump: MINOR. CR-039 (D37), «Rivediamo il ruolo del giudice. non ha approvato una sola revisione fino ad ora», then «Sì, apri la CR». Case 18: the K1 judge has three outcomes; with `convergente_con_riserve` or `non_convergente` the Coordinator brings the end-of-iteration choice with the reserves attached; as a rule the AI Manager closes and the reserves pass into the mandate as open points, and opens another iteration only if a reserve touches a need without a source of decision that its own answers can close and one more iteration costs less than the risk of building without it. As a case, not a rule (decision 8.3 of CR-035). **Local candidate, not released.**

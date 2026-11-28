@@ -16,6 +16,16 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-11-28
+Bump: PATCH (0.20.0 to 0.20.1). Independent review of CR-039 (`b398bbd`); the Guide does not change, so where a point touched a MUST the kit is made conform. **Local candidate, not released.**
+
+### Fixed
+- **Wire not repeated.** `passo.py` 0.7.1 prints «scrivi il Wire `decision` in <file>» for every open choice whose message file is missing, at each run (it appeared only in the turn that registered the choice, then ESEGUI without a command and a false stall).
+- **Reserves in the mandate.** When the judge's outcome is `convergente_con_riserve` (or `non_convergente` approved by the person), step 5 lists the judge's file among the inputs and the mandate choice (`--scelta … punto=mandato`) carries the reserves by itself (`riserve`: the file, `punti_aperti`: the list), so they no longer depend on the text of `mandato.md` alone.
+- **Projects already open.** `esito_giudice` values of before are translated: `superato` is `convergente`, `non_superato` is `non_convergente`.
+- **Non convergent Discovery (Guide §8: «the Human Manager MUST then approve the Vision or relaunch»).** With `non_convergente`, and by the same rule with `convergente_con_riserve`, the choice on the Vision is reserved to the Human Manager: `passo.py` registers it itself (`punto=visione`, outcome and reserves attached), the AI Manager takes it to the person with the judge's outcome and its recommendation (it may group it with other questions) and records it with the person's words, `decisione_manager_ai punto=visione scelta=<approva|rilancia> parole=…` (the command refuses it without the words, and the AI Manager cannot close the Discovery by itself); `rilancia` opens another iteration, `approva` goes on and the reserves pass into the mandate as open points. `scoperta.md` and `RIFERIMENTO.md` updated.
+
+
 ## [0.20.0] - 2026-11-28
 Bump: MINOR (0.19.1 to 0.20.0). Change Request CR-039, decisions D35, D36, D37. Human Manager: «Rivediamo il ruolo del giudice. non ha approvato una sola revisione fino ad ora», then «Sì, apri la CR». Facts: the K1 judge issued 6 judgements in 3 pilots (4, 7, 8), all negative, about 0.6 dollars each; after CR-036 to CR-038 the decisions are taken by the Human Manager and the AI Manager and the group produces questions and hypotheses, but the criteria still asked for group Decisions with door, undo cost and Delphi consensus, and the judge saw neither the Manager's answers nor the AI Manager's decisions. The Guide does not change. **Local candidate, not released.**
 

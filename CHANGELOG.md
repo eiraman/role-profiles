@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (CR-039, independent review)
+- `controllore/` 0.20.1 (`passo.py` 0.7.1) and `governo/manager-ai` 0.5.1: Wire reminder repeated, reserves in the mandate, old judge values translated, the Vision of a non convergent Discovery (and with reserves) is the Human Manager's (Guide §8). See each changelog.
+
 ### Changed (CR-039, the K1 judge measures the substance, D35 to D37)
 - `controllore/` 0.20.0 (`passo.py` 0.7.0), `governo/manager-ai` 0.5.0, `analisi-funzionale/facilitatore-design-thinking` 0.10.0: content criteria, complete inputs for the judge, three outcomes. See each changelog.
 
