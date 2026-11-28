@@ -23,6 +23,16 @@ the version.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-11-28
+
+Scope: Change Request CR-041 of the method project (work package WP-41H). Version bump: PATCH (compliance only; VERSIONING.md, section 1, notes: a change outside the versioned texts is a PATCH of the repository). The CI job "REUSE lint" failed on `v0.12.0` because 24 files added in 0.12.0 had no copyright and licence information: `_dialetto/wire.json`, `controllore/claude-settings.json` and the 22 files of `controllore/schede/`.
+
+### Changed
+
+- `REUSE.toml`: the existing annotation (CC-BY-4.0, the licence of the profile and kit files, which carry no in-file header) now also lists `_dialetto/**`, `controllore/schede/**` and `controllore/claude-settings.json`. The files themselves are not touched.
+
+**No profile, family, template, map, kit or tool changes**: every file other than `REUSE.toml` and this changelog is byte-identical to `v0.12.0`. The Profile versions are unchanged: the table of 0.12.0 still holds, and every profile keeps its qualification state.
+
 ## [0.12.0] - 2026-11-28
 
 Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Depends on: tools 0.6.2 (commit `62c2f08`). Version bump: MINOR, **breaking** (below). **Not yet published**; publication belongs to the Human Manager (a Do).

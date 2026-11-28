@@ -12,7 +12,10 @@ path = [
   "**/ALLEGATO.md",
   "_modello/**",
   "_seniority/**",
+  "_dialetto/**",
   "controllore/*.md",
+  "controllore/schede/**",
+  "controllore/claude-settings.json",
 ]
 # Paths added in 0.2.0 (governo/, _modello/business-analyst/, _modello/user-persona/) hold only
 # PROFILO.md, profilo.json and FAMIGLIA.md files, covered by the patterns above.
