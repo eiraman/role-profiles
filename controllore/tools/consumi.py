@@ -26,7 +26,7 @@ Un numero non misurato è «sconosciuto», mai zero: senza cartella delle trascr
 import collections, glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 # `fasce`: oltre `oltre` token di richiesta (input + cache) un turno si paga ai prezzi della fascia (Haiku 5.5: cinque volte tanto; scritture e
 # letture della cache in proporzione, perché il listino non le dà). Fable 5.2: 8 in ingresso, 40 in uscita, 0,20 lettura, 10 scrittura.
 LISTINO = {"valuta": "USD", "cambio": {},
@@ -34,6 +34,7 @@ LISTINO = {"valuta": "USD", "cambio": {},
            "fasce": {"haiku": {"oltre": 100000, "prezzi": [0.5, 2.5, 0.05, 0.625]}}}
 CAMPI = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 INTESTAZIONE = re.compile(r"^@([a-z0-9-]+) [a-z0-9-]+ #\S+ T:\S+ W0\.2", re.M)
+USCITA = re.compile(r"^OUT: ([^\s;]+)", re.M)      # primo file di uscita dell'ordine Wire: lega la spesa di un agente al suo task
 
 
 def cartella_trascrizioni(root):
@@ -47,7 +48,7 @@ def _testo(c):
 
 def leggi(path):
     """(modello, turni, token per campo, ruolo dall'ordine Wire o None, elenco dei token per turno). Un messaggio dell'assistente conta una volta."""
-    u, visti, modello, ruolo, coord, per_turno = collections.Counter(), set(), None, None, False, []
+    u, visti, modello, ruolo, coord, per_turno, uscita = collections.Counter(), set(), None, None, False, [], None
     for line in open(path, encoding="utf-8", errors="replace"):
         try: d = json.loads(line)
         except Exception: continue
@@ -55,14 +56,24 @@ def leggi(path):
         if m.get("role") == "user" and ruolo is None:
             tx = _testo(m.get("content"))
             h = INTESTAZIONE.search(tx)
-            if h: ruolo = h.group(1)
+            if h:
+                ruolo = h.group(1)
+                o = USCITA.search(tx)
+                uscita = o.group(1) if o else None
             if "sei il coordinatore ai" in tx.lower(): coord = True
         if m.get("role") == "assistant" and isinstance(m.get("usage"), dict) and m.get("id") not in visti:
             visti.add(m.get("id")); modello = m.get("model") or modello
             t = tuple(int(m["usage"].get(k) or 0) for k in CAMPI)
             per_turno.append(t)
             for k, v in zip(CAMPI, t): u[k] += v
-    return modello, len(visti), u, ("coordinator" if coord else ruolo), per_turno
+    return modello, len(visti), u, ("coordinator" if coord else ruolo), per_turno, uscita
+
+
+def fattore(L, cur):
+    """(fattore dal listino alla valuta del tetto, nota se il cambio non è dichiarato)."""
+    if cur == L["valuta"]: return 1.0, ""
+    if (L.get("cambio") or {}).get(cur): return float(L["cambio"][cur]), ""
+    return 1.0, f"cambio {L['valuta']}/{cur} non dichiarato nel listino: contato 1 a 1"
 
 
 def prezzi_turno(listino, modello, turno):
@@ -93,14 +104,14 @@ def calcola(root, trascrizioni=None, listino=None):
     L = listino or LISTINO
     righe, senza_prezzo = [], set()
     for f in sorted(glob.glob(os.path.join(base, "*.jsonl")) + glob.glob(os.path.join(base, "*", "subagents", "*.jsonl"))):
-        modello, turni, u, ruolo, per_turno = leggi(f)
+        modello, turni, u, ruolo, per_turno, uscita = leggi(f)
         if prezzo(L, modello) is None and turni: senza_prezzo.add(str(modello))
         costo = sum(costo_turno(L, modello, t) for t in per_turno)
         sub = os.sep + "subagents" + os.sep in f
         agente = ruolo or "agente" if sub else ("Coordinatore AI" if ruolo == "coordinator" else "Manager AI")   # le sessioni principali: Manager AI o Coordinatore AI
         ult = per_turno[-1] if per_turno else None
         righe.append({"file": os.path.basename(f)[:-6], "agente": agente, "modello": modello,
-                      "turni": turni, "token": dict(u), "costo": round(costo, 4),
+                      "turni": turni, "token": dict(u), "costo": round(costo, 4), "out": uscita,
                       "contesto": (ult[0] + ult[2] + ult[3]) if ult else None,
                       "costo_ultimo_turno": costo_turno(L, modello, ult) if ult else None})
     if not righe: return None          # nessuna trascrizione: la spesa non è misurata (mai zero)
@@ -126,10 +137,7 @@ def aggiorna(root, trascrizioni=None, listino_path=None):
     except Exception: return None
     b = s.get("budget") if isinstance(s.get("budget"), dict) else {}
     cur = b.get("valuta") or L["valuta"]
-    nota_cambio = ""
-    if cur == L["valuta"]: f = 1.0
-    elif (L.get("cambio") or {}).get(cur): f = float(L["cambio"][cur])
-    else: f, nota_cambio = 1.0, f"cambio {L['valuta']}/{cur} non dichiarato nel listino: contato 1 a 1"
+    f, nota_cambio = fattore(L, cur)
     tot = round(sum(x["costo"] for x in righe) * f, 2)
     per_agente = collections.Counter()
     for x in righe: per_agente[x["agente"]] += x["costo"] * f

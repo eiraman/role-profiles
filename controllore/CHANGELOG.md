@@ -16,6 +16,13 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.17.4] - 2026-11-28
+Bump: PATCH (0.17.3 to 0.17.4). CR-036, request of the Human Manager for the Manager View: «Nella vista del manager mantieni l'albero con i task ed i team». **Local candidate, not released.**
+
+### Added
+- `vista_manager.py` 0.4.2: under the text of the AI Manager the View shows the **project tree**, generated from the files (state, register, `ambiente.jsonl`) and not from the AI Manager's text: phases, then tasks in plain Italian with their state (done, in progress, to do), then the **team** of each task (readable role names, e.g. «Giudice indipendente», «UX designer»; status «ha lavorato», «al lavoro», «senza consegna», «previsto»). Style and click-to-open detail of the 0.3.x tree, light and dark. No Work Package or task codes. The spend of each task in the budget currency, when measured: `consumi.py` 0.2.2 reads the first `OUT:` path of each agent's order in the transcripts and `vista_manager.py` links it to the task. Models are not shown (the View forbids model names).
+
+
 ## [0.17.3] - 2026-11-28
 Bump: PATCH (0.17.2 to 0.17.3). Change Request CR-036 after bench pilot 7 (`sportello-cr036a`). **Local candidate, not released.**
 
