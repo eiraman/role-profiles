@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (CR-036, independent review)
+- `controllore/` 0.17.1 (tools `passo.py` 0.4.1, `fine_turno.py` 0.4.1, `registra_agente.py` 0.4.1) and `governo/manager-ai` 0.2.1: mandate and Design accept only `approva`/`rivedi`; spend cap handling; Discovery cap as an open choice; parallel Coordinators; Wire after a decision. See each changelog.
+
 ### Changed (CR-036, approvals and costs to the AI Manager, D26 and D27)
 - `controllore/` 0.17.0 (tools `passo.py` 0.4.0, `consumi.py` 0.2.0, `consegna.py` 0.3.0, `fine_turno.py` 0.4.0, `controlla_messaggio.py` 0.3.0): the Coordinator asks no approvals and reviews no costs in any phase; open choices go to the AI Manager; pilot 6 corrections (threshold 150.000, session file at restart, no duplicate message, Haiku band and Fable in the price list, `consumi.py --stima`). `governo/manager-ai` 0.2.0: rule «Prima di ogni azione», recovery of all the information on every activation, estimate in numbers (explicit decisions of the Human Manager, prevailing over decision 8.3 of CR-035). `_dialetto/` 0.4.1: task `decision` in the closed list. See each changelog.
 

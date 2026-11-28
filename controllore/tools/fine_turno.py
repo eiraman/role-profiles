@@ -18,9 +18,9 @@ Si attiva solo nella sessione del Coordinatore AI. La riconosce, in quest'ordine
      `passo.py` (non da un'altra chiamata che nomini il file: il messaggio con cui il Manager AI avvia il Coordinatore lo nomina, e
      `passo.py --sessione-manager` è del Manager AI).
      Al primo riconoscimento scrive `eiraman/.sessione-coordinatore` con il `session_id` dell'evento.
-  Al riavvio (CR-036) il file contiene ancora la sessione vecchia: il nuovo Coordinatore lo riscrive come primo comando
-  (`passo.py --sessione`); se non l'ha fatto, l'hook lo aggiorna da sé quando il primo messaggio della sessione nuova dice «sei il
-  Coordinatore AI». Senza bisogno del Manager AI.
+  Il file ha un identificativo per riga (più Coordinatori in parallelo, caso 2 del Manager AI). Al riavvio (CR-036) il nuovo
+  Coordinatore ne aggiunge il suo come primo comando (`passo.py --sessione >> eiraman/.sessione-coordinatore`); se non l'ha fatto,
+  l'hook lo aggiunge da sé quando il primo messaggio della sessione nuova dice «sei il Coordinatore AI». Senza bisogno del Manager AI.
 In ogni altra sessione (Manager AI, Manager umano) non fa nulla; la sessione del Manager AI è in `eiraman/.sessione-manager-ai`.
 
 A ogni fine turno, prima di decidere: aggiorna le spese (`consumi.py`), misura il contesto della sessione (`eiraman/.contesto`,
@@ -40,7 +40,7 @@ dei blocchi è in eiraman/.fine_turno.json."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -111,13 +111,13 @@ def e_coordinatore(ev, root=None):
     fs = os.path.join(root, "eiraman", ".sessione-coordinatore")
     try:
         with open(fs, encoding="utf-8") as f:
-            reg = f.read().strip()
+            reg = [r.strip() for r in f.read().splitlines() if r.strip()]      # un identificativo per riga: più Coordinatori in parallelo
         if reg:
-            if ev.get("session_id") == reg: return True
-            # riavvio (CR-036): una sessione nuova il cui primo messaggio la dichiara Coordinatore AI prende il posto della vecchia
+            if ev.get("session_id") in reg: return True
+            # riavvio o Coordinatore in più: una sessione nuova il cui primo messaggio la dichiara Coordinatore AI si aggiunge
             if ev.get("session_id") and _primo_messaggio_coordinatore(ev):
                 try:
-                    with open(fs, "w", encoding="utf-8") as f: f.write(ev["session_id"] + "\n")
+                    with open(fs, "a", encoding="utf-8") as f: f.write(ev["session_id"] + "\n")
                 except OSError:
                     pass
                 return True
@@ -157,8 +157,8 @@ def prossimo_wire(eir, suffisso):
     return os.path.join(eir, "wire", f"{n + 1:04d}-{suffisso}.md")
 
 
-def scrivi_wire_ambiente(eir, n, res):
-    msg = f"@manager-ai ambiente #step-{n} T:stall W0.2\nRES: {res}\nREF: eiraman/ambiente.jsonl\n"
+def scrivi_wire_ambiente(eir, n, res, task="stall"):
+    msg = f"@manager-ai ambiente #step-{n} T:{task} W0.2\nRES: {res}\nREF: eiraman/ambiente.jsonl\n"
     with open(prossimo_wire(eir, "ambiente-to-manager-ai"), "w", encoding="utf-8") as f:
         f.write(msg)
 

@@ -16,6 +16,20 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-11-28
+Bump: PATCH (0.17.0 to 0.17.1). Independent review of CR-036 (`a1a4fbe`). **Local candidate, not released.**
+
+### Fixed
+- `passo.py` 0.4.1: `decisione_manager_ai` on mandate and Design accepts only `scelta=<approva|rivedi>`; «rivedi» (with `motivo=`) writes `eiraman/evidenze/decisione-<punto>-rivedi-<n>.md`, keeps the step on `mandato.md`/`design.md` and, for Design, gives the Squad's orders again with that file in `IN`. The Discovery cap is now an open choice decided by the AI Manager (`punto=tetto_scoperta`, `tetto=`): the security gate does not depend on it, the Discovery does. After a decision the tool writes the Wire `answer` for the waiting Coordinator.
+- Spend cap at 100%: `passo.py` does not let the turn end until `--scelta punto=tetto` is registered (then ATTESA); registering it makes the environment write a Wire to the AI Manager (`fine_turno.scrivi_wire_ambiente`, task `cap`, as for a stall). `registra_agente.py` 0.4.1 refuses every start above the cap in all steps (it was only steps 2 to 4; the RS stall analysis stays allowed).
+- `fine_turno.py` 0.4.1: `.sessione-coordinatore` holds one id per line (parallel Coordinators); a new session adds its id instead of replacing the previous one; `controlla_messaggio.py` follows. The cards say `>>`.
+- `do.md`: the reminder at the first deadline and the exit of the package from the Wave at the second (Guide §5) are back: the Coordinator informs the AI Manager, who reminds the person.
+- `primo-messaggio.md`, `RIFERIMENTO.md` §2 and §5: the Discovery cap is proposed as an open choice, not «fixed» by the Coordinator. `RIFERIMENTO.md` §5: «approvazioni del Manager umano» becomes «decisioni del Manager AI».
+
+### Notes
+- The words of the Human Manager for D26 (CR-036, 28/11/2026, after pilot 6): «Togliamo approvazioni e revisioni di costo dal compito del Coordinatore in tutte le fasi. Lo traccia nelle informazioni che manda al Manager AI che decide come comportarsi.» The same request, point 2 (D27): «Aumentiamo la competenza di contesto del manager AI nel momento in cui si verifica un problema deve avere accesso a tutte le informazioni e fare le stime. Doveva capire che la seconda sessione non doveva partire con un piccolo incremento ma stimarlo meglio.»
+
+
 ## [0.17.0] - 2026-11-28
 Bump: MINOR (0.16.1 to 0.17.0): procedure, tools and cards change. Change Request CR-036: decisions D26 (approvals and cost reviews leave the Coordinator in every phase) and D27 (the AI Manager's context competence, in `governo/manager-ai` 0.2.0), and the corrections of bench pilot 6. The Guide does not change. **Local candidate, not released.**
 

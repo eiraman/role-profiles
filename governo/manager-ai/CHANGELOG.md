@@ -9,6 +9,16 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-28
+
+Bump: PATCH. Independent review of CR-036 (`a1a4fbe`). **Local candidate, not released.**
+
+### Fixed
+- Case 17: the spend cap (of the Discovery and the one reached) is context of law 1, as in case 8, and decision 8.1 of CR-035: the AI Manager does not raise it by itself; it takes the choice to the Human Manager with the estimate (`consumi.py --stima`).
+- Task T03 of the catalogue and case 1 of the qualification suite no longer say «intervento più piccolo»: «soluzione definitiva al costo complessivo minore» (D27).
+- «Quando tutto funziona»: after `decisione_manager_ai` the tool writes the Wire `answer` and the AI Manager sends it to the Coordinator, who waits. For mandate and Design the allowed choices are `approva` and `rivedi`. Each Coordinator adds its own id to `.sessione-coordinatore` (one per line).
+
+
 ## [0.2.0] - 2026-11-28
 
 Bump: MINOR (0.1.2 to 0.2.0): behaviour of the profile changes. Change Request CR-036, decisions D26 and D27, and two explicit decisions of the Human Manager. **Local candidate, not released.**

@@ -32,7 +32,7 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -143,7 +143,7 @@ def pre(ev, base, eir):
                        "Per una promozione scrivi in REF «promotion <causa I, A, R, P o C> <evidenza>»")
         fuori_catalogo = task not in [t.get("id") for t in prof.get("catalogo", [])]
     elif not modello:
-        err.append(f"manca il modello di {ruolo}: è quello che il Manager umano sceglie con il Do (diverso da quello di tutti i membri)")
+        err.append(f"manca il modello di {ruolo}: è quello che il Manager AI decide con il Do (diverso da quello di tutti i membri)")
     if ruolo in RUOLI_MODELLO_DIVERSO and modello in ("", "haiku", "inherit"):
         err.append(f"{ruolo} lavora su un modello diverso da quello del Coordinatore AI (SD3: sonnet)")
     ref = next((r[5:] for r in prompt.splitlines() if r.startswith("REF: ")), "")
@@ -152,6 +152,9 @@ def pre(ev, base, eir):
     if not err:
         import passo
         a = passo.analizza(base)
+        rs = ruolo == "revisore-ai" and task == "T12" and wp == "WP-RS"
+        if a.get("frac") is not None and a["frac"] >= 1 and not rs:      # tetto raggiunto: nessun avvio in nessun passo (CR-036)
+            err.append(f"tetto di spesa raggiunto ({a['speso']:.2f} su {a['tetto']:.2f}): nessun avvio, in nessun passo. Registra `python3 tools/passo.py --scelta … punto=tetto` per il Manager AI")
         libero = ref.startswith("retry ") or (ruolo == "revisore-ai" and task == "T12" and wp == "WP-RS")   # retry e analisi di stallo (RS): fuori sequenza ammessi
         if a["n"] in (2, 3, 4) and not libero:
             if not any(x.ruolo == ruolo and x.task == task and x.wp == wp and x.out in outs for x in a["avvii"]):
@@ -162,7 +165,7 @@ def pre(ev, base, eir):
             scelto, ammessi = passo.modelli_giudice(a["st"], passo.scoperta_wp(a["st"])[1])
             if passo.famiglia(modello) not in ammessi:
                 err.append(f"modello «{modello}» già usato da un membro del gruppo: il giudice usa «{scelto}»" if scelto else
-                           "nessun modello libero per il giudice: la scelta è un Do del Manager (scheda do.md)")
+                           "nessun modello libero per il giudice: la scelta è un Do del Manager AI (scheda do.md)")
     if err:
         respingi(err, W, ruolo, wp, task)
     t = ora()

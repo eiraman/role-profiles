@@ -15,7 +15,7 @@ Per un messaggio del Coordinatore:
     nessuna richiesta di approvazione), bad-news, delivery, answer (risposta a una domanda del Manager AI) e restart (richiesta
     di riavvio per contesto lungo). Ogni altro messaggio, per esempio un avviso di stato, è respinto:
     lo stato è in `eiraman/stato.json`.
-Sessione del Coordinatore: la riconosce `fine_turno.e_coordinatore` (file `eiraman/.sessione-coordinatore`, poi i ripieghi).
+Sessione del Coordinatore: la riconosce `fine_turno.e_coordinatore` (file `eiraman/.sessione-coordinatore`, un identificativo per riga, poi i ripieghi).
 Codici di uscita: 0 consente, 2 respinge (il motivo su stderr torna a chi scrive). Se il testo del messaggio non si trova
 nell'evento (formato di SendMessage non riconosciuto) il controllo del testo non interviene e lo dice su stderr: non blocca la
 comunicazione. Se non esiste la cartella `eiraman/` non fa nulla."""

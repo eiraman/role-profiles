@@ -62,7 +62,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -105,6 +105,7 @@ PUNTI = ("scoperta", "modello_giudice", "mandato", "poc", "design", "do", "promo
 LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice", "mandato": "mandato_approvato",
           "poc": "poc_decisione", "design": "approvazione_design"}      # nomi dei kit precedenti, ancora letti
 SCELTE_SCOPERTA = ("approva", "rilancia")
+SCELTE_REVISIONE = ("approva", "rivedi")      # mandato e Design e planning: «rivedi» riporta il passo alla scheda, con il testo della decisione
 CRITERI_FISSI = ["Una porta dichiarata (a una o a due vie) per ogni Decisione proposta.",
                  "Un valore proposto, o «non applicabile», per ogni materia riservata.",
                  "Al massimo cinque scelte non reversibili."]
@@ -281,6 +282,21 @@ class Stato:
         leg = LEGACY.get(punto)
         return [e for e in self.reg if (e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == punto) or (leg and e.get("evento") == leg)]
 
+    def approvato(self, punto):
+        """Mandato e Design: l'ultima decisione è «approva» (un nome precedente dei kit già aperti vale come approvazione); None se non c'è."""
+        d = self.deciso(punto)
+        if not d: return None
+        return d[-1].get("evento") != EVENTO_MANAGER_AI or d[-1].get("scelta") == "approva"
+
+    def rivedi(self, punto):
+        """Decisioni «rivedi» dell'AI Manager su un punto, se l'ultima decisione è «rivedi»; altrimenti []."""
+        d = self.deciso(punto)
+        return [e for e in d if e.get("evento") == EVENTO_MANAGER_AI and e.get("scelta") == "rivedi"] if d and self.approvato(punto) is False else []
+
+    def tetto_deciso(self):
+        """Il tetto della Scoperta è deciso dal Manager AI (o, nei kit precedenti, scritto con le parole del Manager)."""
+        return bool(self.deciso("tetto_scoperta")) or any(e.get("fonte") != "coordinatore" or e.get("parole") for e in self.ev("tetto_scoperta"))
+
     def _rilancio(self, e):
         return (e.get("evento") == "decisione_scoperta" or (e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == "scoperta")) \
             and "rilanc" in str(e.get("scelta", "")).lower()
@@ -296,7 +312,7 @@ class Stato:
 
     def scelte_valide(self, n):
         """Scelte aperte al passo corrente con il file del messaggio presente."""
-        return [s for s in self.scelte_aperte() if s.get("passo") == n and s.get("messaggio") and os.path.isfile(os.path.join(self.root, str(s["messaggio"])))]
+        return [s for s in self.scelte_aperte() if (s.get("passo") == n or s.get("punto") in ("tetto", "tetto_scoperta")) and s.get("messaggio") and os.path.isfile(os.path.join(self.root, str(s["messaggio"])))]
 
     def ev_s(self, nome):
         """Eventi della Scoperta in corso: dopo l'ultimo rilancio dell'esplorazione."""
@@ -378,13 +394,16 @@ def passo(st):
     if not (st.ha("modalita_classificazione") and st.ha("tetto_scoperta")):
         mm = [x for x in ("modalita_classificazione", "tetto_scoperta") if not st.ha(x)]
         return 1, "Primo messaggio", scheda(r, "primo-messaggio.md"), ", ".join(mm), [], \
-            ["Stima Scoperta: " + STIMA, "Registri tu modalità e tetto (non inferiore alla stima), con `--evento tetto_scoperta tetto=<…> stima=<…>`: nessuna approvazione da attendere; il primo messaggio informa il Manager AI."]
+            ["Stima Scoperta: " + STIMA, "Registri la modalità e la proposta di tetto (non inferiore alla stima) con `--evento tetto_scoperta tetto=<…> stima=<…>`, poi la scelta aperta `--scelta … punto=tetto_scoperta` col primo messaggio: la decide il Manager AI, che di norma la porta alla persona. Il gate non ne dipende."]
     gate = [e for e in st.ev("gate_applicabilita") if str(e.get("stato", "")).lower().startswith("eseguito")]
     if not (gate and any(e.get("profilo") == "security-officer" for e in st.runs)):
         sch = scheda(r, "gate.md") + ", poi " + ("informativa.md" if st.modalita() == "informativa" else "bloccante.md")
         g = next((p["id"] for p in st.pk if "gate" in str(p.get("titolo", "")).lower()), "WP-G-01")
         av = [] if any(e.get("profilo") == "security-officer" for e in st.runs) else [A("security-officer", "T02", "applicability gate", g)]
         return 2, "Controllo di sicurezza all'apertura", sch, "esecuzione del Security Officer, gate_applicabilita (eseguito)", av, []
+    if not st.tetto_deciso():
+        return 3, "Scoperta", scheda(r, "scoperta.md"), "decisione del Manager AI sul tetto della Scoperta (decisione_manager_ai punto=tetto_scoperta tetto=…)", [], \
+            ["La Scoperta non parte senza un tetto deciso: se non l'hai fatto registra la scelta aperta `--scelta … punto=tetto_scoperta` con la stima."]
     wp, ids, nuovo = scoperta_wp(st)
     sc = scheda(r, "scoperta.md")
     crit = f"eiraman/evidenze/{wp}-criteri.md"
@@ -470,8 +489,12 @@ def passo(st):
                 ["Esito del giudice: " + ev_g, "Registra la scelta aperta (`--scelta … punto=scoperta`); il Manager AI la chiude con: python3 tools/passo.py --evento decisione_manager_ai punto=scoperta scelta=<approva|rilancia> …"]
         if not st.fatto(out(rg[0], rg[1], rg[2])):     # approvata: report finale e scheda d'ingaggio non si saltano
             return report("Scoperta approvata dal Manager: report finale")
-    if not any(e.get("evento") == EVENTO_MANAGER_AI or e.get("mandato_approvato") or e.get("parole") or e.get("scelta_manager") or e.get("citazione") for e in st.deciso("mandato")):
-        return 5, "Scheda di ingaggio e mandato", scheda(r, "mandato.md"), "decisione del Manager AI sul mandato (decisione_manager_ai punto=mandato)", [], []
+    ok5 = st.approvato("mandato")
+    if ok5 is None or (ok5 is False):
+        riv = st.rivedi("mandato")
+        return 5, "Scheda di ingaggio e mandato", scheda(r, "mandato.md"), \
+            "decisione del Manager AI sul mandato (decisione_manager_ai punto=mandato scelta=<approva|rivedi>)", [], \
+            ([f"Decisione «rivedi» del Manager AI: leggi {riv[-1].get('file')}, rivedi la scheda e il mandato e registra una nuova scelta aperta (`--scelta … punto=mandato`)"] if riv else [])
     poc = st.wp_fase(1)
     pe = st.ev("esito_poc")
     if not pe or (negativo(pe[-1]) and not st.deciso("poc")):
@@ -481,11 +504,19 @@ def passo(st):
     des = st.wp_fase(2)
     did = {p["id"] for p in des}
     wpd = des[0]["id"] if des else "WP-D-01"
-    av = [A(ru, ta, d, wpd) for ru, ta, d in
-          (("analista-funzionale", "T06", "backlog and workstreams"), ("ux-designer", "T02", "information architecture"))
-          if not st.conta(ru, did)]
-    if av or not st.deciso("design"):
-        return 7, "Design e planning", scheda(r, "design.md"), "esecuzioni, decisione del Manager AI su Design e planning (decisione_manager_ai punto=design)", av, []
+    riv7 = st.rivedi("design")
+    if riv7:      # «rivedi»: la Squad rifà il lavoro, con il testo della decisione in IN
+        g = "rivedi%d" % len(riv7)
+        av = [A(ru, ta, d + ", revision", wpd, giro=g, ins=[riv7[-1].get("file")]) for ru, ta, d in
+              (("analista-funzionale", "T06", "backlog and workstreams"), ("ux-designer", "T02", "information architecture"))
+              if not st.fatto(calc_out(ru, wpd, ta, g))]
+    else:
+        av = [A(ru, ta, d, wpd) for ru, ta, d in
+              (("analista-funzionale", "T06", "backlog and workstreams"), ("ux-designer", "T02", "information architecture"))
+              if not st.conta(ru, did)]
+    if av or not st.approvato("design"):
+        return 7, "Design e planning", scheda(r, "design.md"), "esecuzioni, decisione del Manager AI su Design e planning (decisione_manager_ai punto=design scelta=<approva|rivedi>)", av, \
+            ([f"Decisione «rivedi» del Manager AI: {riv7[-1].get('file')}; la Squad rifà il lavoro e poi registri una nuova scelta aperta (`--scelta … punto=design`)"] if riv7 else [])
     cos = st.wp_fase(3)
     if not st.ha("controllo_fasi") or not file_con_prefisso(r, "revisore", "R2"):
         mm = "controllo_fasi" if not st.ha("controllo_fasi") else "rapporto eiraman/revisore/R2-…"
@@ -537,7 +568,10 @@ def analizza(root):
     ap = st.aperte_valide(n)
     sv = st.scelte_valide(n)
     if n == 10: esito = "FINE"
-    elif stop: esito = "ATTESA tetto raggiunto: nessun avvio; lo segnali al Manager AI (scelta aperta, punto=tetto), che decide"
+    elif stop:
+        tt = [x for x in st.scelte_aperte() if x.get("punto") == "tetto"]
+        esito = ("ATTESA decisione del Manager AI sul tetto: " + ", ".join(str(x.get("id")) for x in tt) if tt else
+                 "ESEGUI: tetto raggiunto, nessun avvio: registra la scelta `--scelta … punto=tetto` (alternative, stima) per il Manager AI; il turno non finisce prima")
     elif avvii: esito = "ESEGUI"          # lavoro indipendente pronto: una domanda aperta non lo ferma (Guida §5)
     elif st.in_corso: esito = "ATTESA consegna di: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso}))
     elif ap: esito = "ATTESA risposta del Manager a: " + "; ".join(str(d.get("id") or d.get("testo") or "?")[:40] for d in ap[:3])
@@ -701,6 +735,7 @@ def cmd_evento(root, a):
     if a[0] == "esito_giudice" and "esito" not in campi: sys.exit("esito_giudice: serve esito=<superato|non_superato>")
     scrivi_evento(root, a[0], campi, fonte)
     print(f"evento {a[0]} scritto in eiraman/registro.jsonl")
+    if a[0] == EVENTO_MANAGER_AI: wire_decisione(root, campi)
     return 0
 
 
@@ -724,8 +759,39 @@ def decisione_manager_ai(root, campi):
     if not (campi.get("legge") or campi.get("parole")):
         sys.exit("serve legge=<N> (decisa da te, la legge applicata) oppure parole=\"…\" (la risposta del Manager umano, alla lettera)")
     if campi["punto"] == "scoperta" and campi["scelta"] not in SCELTE_SCOPERTA: sys.exit("punto=scoperta: scelta=<approva|rilancia>")
+    if campi["punto"] in ("mandato", "design") and campi["scelta"] not in SCELTE_REVISIONE:
+        sys.exit(f"punto={campi['punto']}: scelta=<approva|rivedi> (altri valori non chiudono il passo); con «rivedi» scrivi motivo=\"…\"")
+    if campi["punto"] == "tetto_scoperta" and not campi.get("tetto"): sys.exit("punto=tetto_scoperta: serve tetto=<euro e giorni>")
+    if campi.get("scelta") == "rivedi":
+        if not campi.get("motivo"): sys.exit("scelta=rivedi: serve motivo=\"…\" (che cosa rivedere): va in IN della revisione")
+        n = len([e for e in st.deciso(campi["punto"]) if e.get("scelta") == "rivedi"]) + 1
+        rel = f"eiraman/evidenze/decisione-{campi['punto']}-rivedi-{n}.md"
+        os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
+        with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+            f.write(f"# Decisione del Manager AI: rivedere {campi['punto']}\n\n{campi['scelta']}: {campi['motivo']}\n\n" +
+                    (f"Legge applicata: {campi['legge']}\n" if campi.get("legge") else f"Parole del Manager umano: {campi.get('parole')}\n"))
+        campi["file"] = rel
     if campi["punto"] == "modello_giudice" and not campi.get("modello"): sys.exit("punto=modello_giudice: serve modello=<modello>")
     return "manager-ai"
+
+
+def wire_decisione(root, campi):
+    """Messaggio Wire (`answer`) con la decisione, per il Coordinatore AI che è fermo in ATTESA: lo scrive lo strumento, lo manda il Manager AI."""
+    import valida_wire as VW
+    wp = (next((x.get("wp") for x in Stato(root).reg if x.get("evento") == "scelta_aperta" and x.get("id") == campi.get("id")), None)) or "decision"
+    chi = f'Manager words "{campi["parole"][:400].replace("!", ".")}"' if campi.get("parole") else f"AI Manager decided, law {campi.get('legge')}"
+    msg = (f"@coordinator manager-ai #{wp} T:answer W0.2\n"
+           f"RES: decision {campi.get('id') or ''} {campi['punto']}: {campi['scelta']} ; {chi}" + (f" ; file {campi['file']}" if campi.get("file") else "") + "\n"
+           "NEXT: record as decision of the AI Manager\nREF: eiraman/registro.jsonl\n")
+    W = jf(os.path.join(root, "role-profiles", "_dialetto", "wire.json")) or VW.carica()
+    err = VW.check(msg, W)
+    if err:
+        print("Wire della decisione non valido, non scritto (" + "; ".join(err) + "): scrivilo a mano per il Coordinatore AI"); return
+    w = os.path.join(root, "eiraman", "wire"); os.makedirs(w, exist_ok=True)
+    n = max([int(m.group(1)) for f in glob.glob(os.path.join(w, "*")) for m in [re.match(r"(\d+)", os.path.basename(f))] if m] or [0]) + 1
+    rel = f"eiraman/wire/{n:04d}-manager-ai-to-coordinator.md"
+    with open(os.path.join(root, rel), "w", encoding="utf-8") as f: f.write(msg)
+    print(f"{rel} scritto: manda ora il suo testo al Coordinatore AI (messaggio `answer`), che è in ATTESA")
 
 
 def cmd_scelta(root, testo, messaggio, campi):
@@ -741,6 +807,9 @@ def cmd_scelta(root, testo, messaggio, campi):
     d = {"id": "S-%03d" % (max(nums, default=0) + 1), "testo": testo, "passo": passo(st)[0], "messaggio": messaggio,
          "spesa": {"speso": speso, "tetto": tetto} if speso is not None else "sconosciuta", **campi}
     scrivi_evento(root, "scelta_aperta", d)
+    if campi["punto"] == "tetto":      # tetto di spesa raggiunto: l'ambiente avvisa il Manager AI, come per lo stallo
+        import fine_turno
+        fine_turno.scrivi_wire_ambiente(st.eir, d["passo"], f"spend cap reached ; open choice {d['id']} ; see eiraman/registro.jsonl", task="cap")
     print(f"scelta {d['id']} registrata al passo {d['passo']} per il Manager AI: non è una richiesta di approvazione; prosegui con il lavoro che non ne dipende")
     return 0
 

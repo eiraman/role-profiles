@@ -5,7 +5,7 @@ Passo 7. Design e planning è un Work Package dedicato che **non esegui tu**: lo
 1. Il pacchetto non scrive nel prodotto.
 2. Alla chiusura l'AI Scrum Master consegna l'abstract (`contesto.md`); senza abstract non si chiude.
 3. **Scelta aperta per il Manager AI** (`decision`, `passo.py --scelta … punto=design`): Principi (che si congelano qui), Decisioni con impatto di business e budget che ne risultano, con stima e spesa misurata; le decisioni reversibili della scheda di ingaggio con impatto di business tornano qui. Un solo messaggio, con la riga dello stato delle fasi (`consegna.md`). Non chiedi un'approvazione.
-4. Il passo è chiuso con l'esecuzione registrata e la decisione del Manager AI (`decisione_manager_ai punto=design`, scritta da lui).
+4. Il passo è chiuso con l'esecuzione registrata e la decisione «approva» del Manager AI (`decisione_manager_ai punto=design scelta=<approva|rivedi>`, scritta da lui). Con «rivedi» `passo.py` ti dà di nuovo gli avvii della Squad, con il testo della decisione in `IN`.
 5. Mantieni `eiraman/architettura.md` (High Level Architectural View, `vista.md`).
 6. Le tappe da 3 a 7 si fanno una volta per progetto e restano valide finché la Visione non cambia. Se la Visione cambia, è un nuovo progetto (`change-request.md`).
 
