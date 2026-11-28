@@ -16,6 +16,14 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.17.5] - 2026-11-28
+Bump: PATCH (0.17.4 to 0.17.5). CR-036. **Local candidate, not released.**
+
+### Reverted
+- The withdrawal of the context threshold from the Coordinator (entry «The context threshold leaves the Coordinator (D26)» of 0.17.3) is **reverted**. Human Manager, after pilot 7: «Rimuovi dalla change la modifica sulla soglia il Manager AI la sta gestendo bene». In pilot 7, with the previous kit, the AI Manager refused the restart and raised the threshold by itself to 250.000, estimating about one cent per turn. Back as in 0.17.2: `SOGLIA_CONTESTO` 150.000 in `passo.py` 0.4.4, changeable with `limiti.soglia_contesto` in `stato.json`; the message «Contesto lungo» to the Coordinator; the task `restart` (`controlla_messaggio.py` 0.3.2, core, cards, `AVVIO.md`, `STATO.md`, `WIRE.md`, `_dialetto` 0.4.3); `fine_turno.py` 0.4.4 measures `.contesto` again; case 16 and qualification case 8 of `manager-ai` 0.2.4.
+- Kept from 0.17.3: the open choice for the group questions (`punto=domande_gruppo` with attachment), `agenti.contesto` in the state for agents (the AI Manager uses it to estimate), the View without «token».
+
+
 ## [0.17.4] - 2026-11-28
 Bump: PATCH (0.17.3 to 0.17.4). CR-036, request of the Human Manager for the Manager View: «Nella vista del manager mantieni l'albero con i task ed i team». **Local candidate, not released.**
 

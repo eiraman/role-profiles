@@ -1,6 +1,6 @@
 # Riferimento · Coordinatore AI Eiraman
 
-Versione 0.17.4 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata** (draft, not qualified; vedi `QUALIFICAZIONE.md`)
+Versione 0.17.5 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata** (draft, not qualified; vedi `QUALIFICAZIONE.md`)
 
 > **Draft, not qualified.** Questo profilo non ha superato la suite di qualificazione e non è stato pubblicato da un revisore esperto diverso dall'autore. La sua qualificazione è tra i primi lavori dei fondatori. Non usarlo oltre un progetto pilota personale. Fa eccezione il progetto di classe 1 ammesso per decisione del Manager umano (§2 ter), che usa le bozze e lo dichiara nella decisione: è una deroga del progetto che mantiene il metodo, non una regola della Guida.
 

@@ -12,7 +12,8 @@ Per un messaggio del Coordinatore:
     Coordinatore aveva scritto alla sessione del banco;
   - deve passare `valida_wire.py` e avere nell'intestazione un task dell'elenco chiuso delle voci di «Quando scrivi al Manager»
     (`TASK`): first-message, group-questions, decision (scelta aperta per il Manager AI: mandato, Design e planning, Do, tetto…;
-    nessuna richiesta di approvazione), bad-news, delivery, answer (risposta a una domanda del Manager AI) (nessun task `restart`: il contesto non è un compito del Coordinatore, CR-036). Ogni altro messaggio, per esempio un avviso di stato, è respinto:
+    nessuna richiesta di approvazione), bad-news, delivery, answer (risposta a una domanda del Manager AI) e restart (richiesta
+    di riavvio per contesto lungo). Ogni altro messaggio, per esempio un avviso di stato, è respinto:
     lo stato è in `eiraman/stato.json`.
 Sessione del Coordinatore: la riconosce `fine_turno.e_coordinatore` (file `eiraman/.sessione-coordinatore`, un identificativo per riga, poi i ripieghi).
 Codici di uscita: 0 consente, 2 respinge (il motivo su stderr torna a chi scrive). Se il testo del messaggio non si trova
@@ -20,10 +21,10 @@ nell'evento (formato di SendMessage non riconosciuto) il controllo del testo non
 comunicazione. Se non esiste la cartella `eiraman/` non fa nulla."""
 import json, os, re, sys
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # `decision`: una scelta aperta per il Manager AI, che decide (CR-036, D26); sostituisce `mandate`, `design` e `do`, che chiedevano un'approvazione
-TASK = ("first-message", "group-questions", "decision", "bad-news", "delivery", "answer")
+TASK = ("first-message", "group-questions", "decision", "bad-news", "delivery", "answer", "restart")
 
 
 def testo_del_messaggio(ev):

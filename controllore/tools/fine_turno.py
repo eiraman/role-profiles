@@ -23,8 +23,8 @@ Si attiva solo nella sessione del Coordinatore AI. La riconosce, in quest'ordine
   l'hook lo aggiunge da sé quando il primo messaggio della sessione nuova dice «sei il Coordinatore AI». Senza bisogno del Manager AI.
 In ogni altra sessione (Manager AI, Manager umano) non fa nulla; la sessione del Manager AI è in `eiraman/.sessione-manager-ai`.
 
-A ogni fine turno, prima di decidere: aggiorna le spese e il contesto di ogni sessione (`consumi.py`) e aggiorna lo stato per gli agenti
-(`eiraman/stato.json`, chiave `agenti`: `spesa`, `contesto`). Il contesto non blocca mai il turno e non è una soglia dell'ambiente (CR-036). Non genera più la Vista: la
+A ogni fine turno, prima di decidere: aggiorna le spese e il contesto di ogni sessione (`consumi.py`), misura il contesto della sessione (`eiraman/.contesto`,
+letto da `passo.py`) e aggiorna lo stato per gli agenti (`eiraman/stato.json`, chiave `agenti`: `spesa`, `contesto`). Non genera più la Vista: la
 scrive il Manager AI (CR-035, sezione 5).
 
 Se l'evento Stop dice che non ci sono task in background (`background_tasks` vuoto) gli agenti avviati hanno finito: quelli
@@ -40,7 +40,7 @@ dei blocchi è in eiraman/.fine_turno.json, uno per ogni `session_id` (più Coor
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -134,6 +134,21 @@ def e_coordinatore(ev, root=None):
     return False
 
 
+def misura_contesto(path):
+    """Token del contesto all'ultimo turno dell'assistente della trascrizione (input, lettura e scrittura della cache)."""
+    u = None
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try: m = (json.loads(line).get("message") or {})
+                except Exception: continue
+                if m.get("role") == "assistant" and isinstance(m.get("usage"), dict): u = m["usage"]
+    except Exception:
+        return None
+    if not u: return None
+    return sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+
+
 def prossimo_wire(eir, suffisso):
     n = 0
     for f in glob.glob(os.path.join(eir, "wire", "*")):
@@ -206,6 +221,12 @@ def main():
         consumi.aggiorna(root, os.path.dirname(tp) if tp else None)   # la cartella della trascrizione è quella del progetto
     except Exception as ex:
         sys.stderr.write(f"consumi non aggiornati ({ex.__class__.__name__}: {ex})\n")
+    try:
+        c = misura_contesto(ev.get("transcript_path") or "")
+        if c is not None:
+            with open(os.path.join(eir, ".contesto"), "w", encoding="utf-8") as f: f.write(str(c))
+    except Exception:
+        pass
     import passo
     bg = ev.get("background_tasks")
     if isinstance(bg, list) and not bg:      # nessun agente in background: quelli senza file di uscita non consegneranno più

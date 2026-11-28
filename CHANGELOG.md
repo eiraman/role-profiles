@@ -24,6 +24,7 @@ the version.
 ## [Unreleased]
 
 ### Fixed (CR-036, independent review)
+- **Reverted:** the withdrawal of the context threshold from the Coordinator (`controllore/` 0.17.5, `governo/manager-ai` 0.2.4, `_dialetto/` 0.4.3). Kept: group questions as an open choice, `agenti.contesto`, no «token» in the View.
 - `controllore/` 0.17.4 (`vista_manager.py` 0.4.2, `consumi.py` 0.2.2) and `governo/manager-ai` 0.2.3: the View ends with the project tree (phases, tasks, teams), generated from the files. See each changelog.
 - `controllore/` 0.17.3 and `governo/manager-ai` 0.2.2, `_dialetto/` 0.4.2 (pilot 7): the context threshold and the `restart` task leave the Coordinator (the environment records the context in `stato.json`, the AI Manager decides); the group questions become an open choice for the AI Manager; no «token» in the View.
 - `controllore/` 0.17.2 (`passo.py` 0.4.2, `fine_turno.py` 0.4.2): a decision without `id` closes only earlier choices; block counter per session. See its changelog.

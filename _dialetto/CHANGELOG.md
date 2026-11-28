@@ -7,6 +7,11 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-11-28 (candidata locale, non pubblicata)
+
+Bump: PATCH. Reverted: the task `restart` is back in the closed list of the Coordinator's tasks to the AI Manager (Human Manager: «Rimuovi dalla change la modifica sulla soglia il Manager AI la sta gestendo bene»).
+
+
 ## [0.4.2] - 2026-11-28 (candidata locale, non pubblicata)
 
 Bump: PATCH. CR-036 after pilot 7: the task `restart` leaves the closed list of the Coordinator's tasks (the context is not the Coordinator's concern); `controlla_messaggio.py` 0.3.1.

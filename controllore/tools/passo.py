@@ -62,7 +62,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -70,6 +70,8 @@ STIMA = "22 avvii, 3-8 USD (stima non misurata); fino a 10 avvii in più per ogn
 GIRI_CORREZIONE = 2          # giri di correzione dopo un esito negativo del giudice K1 (decisione del Manager, 27/11/2026)
 SCALA_MODELLI = ("haiku", "sonnet", "opus")
 SCADENZA_AGENTE = 900         # secondi: oltre, un agente senza file di uscita è dato per fallito (si propone il retry)
+SOGLIA_CONTESTO = 150000     # token oltre i quali il Coordinatore chiede il riavvio: valore indicativo (CR-036, D26: il contesto di base dell'ambiente è ~74.000 e il
+                             # costo oltre i 100.000 di Haiku è di centesimi); il Manager AI lo cambia nel progetto con `limiti.soglia_contesto` in stato.json
 LIMITE_DOMANDE = 5           # domande per messaggio al Manager umano, se `stato.json` non dice altro (`limiti.domande_per_messaggio`)
 FAC, SIC, PRI, JUD = "facilitatore-design-thinking", "revisore-sicurezza", "revisore-privacy", "giudice-k1"
 # (gruppo, [(ruolo, task, giro, descrizione in inglese)]): i gruppi si fanno in ordine; dentro un gruppo gli avvii sono
@@ -367,6 +369,16 @@ class Stato:
         except Exception:
             return None, None, None
 
+    def soglia_contesto(self):
+        try: return int((self.s.get("limiti") or {}).get("soglia_contesto") or SOGLIA_CONTESTO)
+        except (TypeError, ValueError): return SOGLIA_CONTESTO
+
+    def contesto(self):
+        try:
+            return int(open(os.path.join(self.eir, ".contesto"), encoding="utf-8").read().strip())
+        except Exception:
+            return 0
+
     def wp_fase(self, n):
         return [p for p in self.pk if fase(p) == n]
 
@@ -589,6 +601,8 @@ def comando_ordine(a):
 
 def stampa(root):
     a = analizza(root); st = a["st"]; o = []
+    if st.contesto() > st.soglia_contesto():
+        o.append(f"Contesto lungo ({st.contesto()} token, soglia {st.soglia_contesto()}): chiedi al Manager AI di riavviarti (messaggio Wire, task restart); la soglia la decide lui")
     if a["frac"] is not None and a["frac"] >= 0.8:
         o.append(f"Budget: speso {a['speso']:.2f} su {a['tetto']:.2f} ({a['frac'] * 100:.0f}%)" +
                  (": tetto raggiunto, nessun avvio: segnalalo al Manager AI con `--scelta … punto=tetto`" if a["frac"] >= 1 else ": oltre l'80%, scrivilo nel prossimo messaggio (RES), senza chiedere nulla"))
@@ -930,7 +944,8 @@ def agenti_per_stato(root):
             "domande_aperte": [{"id": d.get("id"), "testo": d.get("testo"), "messaggio": d.get("messaggio")} for d in st.aperte()],
             "domande_rinviate": [{"id": d.get("id"), "testo": d.get("testo")} for d in st.rinviate()],
             "avvii_respinti": respinti, "in_corso": sorted({str(e.get("profilo")) for e in st.in_corso}),
-            "spesa": {"tetto": tetto, "speso": speso, "frazione": frac, "per_agente": cons[0].get("per_agente") if cons else None},
+            "spesa": {"tetto": tetto, "speso": speso, "frazione": frac, "per_agente": cons[0].get("per_agente") if cons else None,
+                      "contesto": st.contesto() or None, "soglia_contesto": st.soglia_contesto()},
             "contesto": [{k: x.get(k) for k in ("agente", "file", "modello", "turni", "contesto")} for x in (cons[0].get("per_sessione") or [])] if cons else None,
             "stime": stime,
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data")} for x in st.scelte_aperte()],
