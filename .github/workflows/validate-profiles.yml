@@ -23,7 +23,7 @@ permissions:
 env:
   TOOLS_REPO: eiraman/tools
   # Full commit SHA of the tools release used to validate profiles.
-  TOOLS_REF: "420f0b038ee63d8196eff0ae12811de90c93d0b6" # tools 0.4.0
+  TOOLS_REF: "62c2f082c1cfaa624d22de1aedef6333faaa05a2" # tools 0.6.2
 
 jobs:
   validate:

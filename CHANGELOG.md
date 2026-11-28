@@ -25,7 +25,7 @@ the version.
 
 ## [0.12.0] - 2026-11-28
 
-Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Depends on: tools 0.6.2 (local candidate, commit `f272e49`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Depends on: tools 0.6.2 (commit `62c2f08`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
 
 ### Why MINOR and why breaking
 The registry takes the largest bump among the changes it releases (VERSIONING.md, section 2.2). Here the largest is a MAJOR: below 1.0.0 it bumps MINOR and is marked **breaking** (section 2.6). Reasons (the second is the MAJOR event of section 2.2; the others are context):
@@ -33,9 +33,12 @@ The registry takes the largest bump among the changes it releases (VERSIONING.md
 - **A rule is removed and an obligation is reversed.** The fallback levels SD3/SD4 and the rule that an agent joins the team at the highest level of its tasks are removed; the AI Coordinator no longer asks the Human Manager for approvals and cost reviews: every approval, open choice and spend cap goes to the AI Manager, which replaces the Interpreter as the only channel with the person and may decide in its place (D26, D27).
 The break comes from CR-033 to CR-036 (removed rules, approvals to the AI Manager), not from CR-041: the last changes (D-041-C model of the AI Manager, D-041-H and D-041-I, which leave the text of the AI Manager and of the Coordinator as it worked in the pilots) remove no rule and reverse no obligation, so the qualification as breaking stays and MINOR stays the right number. No profile is renamed or deleted. Every profile stays **draft, not qualified**.
 
-### Release steps (not done in this candidate)
-- Set `TOOLS_REF` in `.github/workflows/validate-profiles.yml` to the commit of the published tools release (tools 0.6.2 or later). It stays at tools 0.4.0 (`420f0b0`) in this candidate, and with that pin the CI fails on every profile with `MappaNonValida`; the candidate was validated with the validator of the tools candidate `f272e49`. Publish tools before the registry.
-- Re-run the validator of the published tools on all profiles, the release diff `release_diff.py v0.11.1..<candidate>`, and publish with the Human Manager's Do.
+### Release steps
+Done in the integration of rc.7 (WP-41E):
+- `TOOLS_REF` in `.github/workflows/validate-profiles.yml` is set to the commit of tools 0.6.2 (`62c2f08`, full SHA in the file). The validator of tools 0.6.2 passes on all 53 folders.
+
+To do (Human Manager's Do):
+- Publish tools before the registry, re-run the release diff `release_diff.py v0.11.1..<candidate>`, and publish with the Human Manager's Do.
 
 ### Known gaps (from the bench pilots)
 - Restarts of the AI Coordinator still need a gesture of the person.
@@ -49,7 +52,7 @@ The break comes from CR-033 to CR-036 (removed rules, approvals to the AI Manage
 The Guide 1.0.0-rc.7 and this registry are **not measured** (Guide §15, «Measuring the method»). Only one informal comparison exists, and it is not a campaign: pilot 7 cost about 33 USD and scored 5.7; the baseline pair cost about 1.6 USD and scored 6.2. It is not a measurement campaign and must not be read as a result.
 
 ### CI (CR-041)
-- `.github/workflows/validate-profiles.yml`: the forbidden-content check of `controllore/` narrows the generic credential pattern («possibile credenziale») to a quoted value (`token = "..."`, `api_key: "..."`). The unquoted pattern of the validator flagged the price list `controllore/tools/consumi.py:183` («per milione di token: ingresso»), a false positive; the file is unchanged. Verified locally by simulating the step with tools 0.6.2: `controllore/` passes, and a fake credential in the true form is still reported. `TOOLS_REF` is unchanged (see the release steps).
+- `.github/workflows/validate-profiles.yml`: the forbidden-content check of `controllore/` narrows the generic credential pattern («possibile credenziale») to a quoted value (`token = "..."`, `api_key: "..."`). The unquoted pattern of the validator flagged the price list `controllore/tools/consumi.py:183` («per milione di token: ingresso»), a false positive; the file is unchanged. Verified locally by simulating the step with tools 0.6.2: `controllore/` passes, and a fake credential in the true form is still reported. `TOOLS_REF` is set to tools 0.6.2 (see the release steps).
 
 ### Model of the AI Manager and final text of the Guide (CR-041)
 - References to The Eiraman Guide 1.0.0-rc.7, now final: «RFC 0007 (candidata)» and «candidata» removed from `metodo`, headers and citations (form of VERSIONING.md, section 5); labels aligned to the final text: «Four differences between people and machines» (§2), «Role tiers» (§7), «AI Manager» (§4), «Messages between agents» and «Writing rules» (§12). The other profiles, families, `_seniority/` and `_dialetto/` take a PATCH for the references only (decision D-041-I).
@@ -225,7 +228,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 | `_dialetto/wire.json` | — | 0.5.2 |
 | `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.21.6 |
 
-Validation: valida_profilo.py 0.6.2 (tools candidate `f272e49`) on 53 folders (50 profiles, the superseded `interprete` included, and the two Discovery templates): 53 OK.
+Validation: valida_profilo.py 0.6.2 (tools 0.6.2, `62c2f08`) on 53 folders (50 profiles, the superseded `interprete` included, and the two Discovery templates): 53 OK.
 
 
 ## [0.11.1] - 2026-11-27
