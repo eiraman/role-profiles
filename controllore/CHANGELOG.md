@@ -16,6 +16,17 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-11-28
+Bump: MINOR (0.19.1 to 0.20.0). Change Request CR-039, decisions D35, D36, D37. Human Manager: «Rivediamo il ruolo del giudice. non ha approvato una sola revisione fino ad ora», then «Sì, apri la CR». Facts: the K1 judge issued 6 judgements in 3 pilots (4, 7, 8), all negative, about 0.6 dollars each; after CR-036 to CR-038 the decisions are taken by the Human Manager and the AI Manager and the group produces questions and hypotheses, but the criteria still asked for group Decisions with door, undo cost and Delphi consensus, and the judge saw neither the Manager's answers nor the AI Manager's decisions. The Guide does not change. **Local candidate, not released.**
+
+### Changed
+- **D35, content criteria.** The judge answers one question: «Sappiamo abbastanza per costruire ciò che la persona ha chiesto?». The fixed criteria that `passo.py --criteri` adds (`CRITERI_FISSI`) become: every need of the request and of the Manager's answers has a source of decision (Manager's words, AI Manager's decision, Decision proposed by the group and confirmed, or a declared open point); no contradictions among the sources; every reserved matter has a value or an open point; the risks for people and data are indicated. Door, undo cost, Delphi consensus and the members' positions are notes, not reasons for a negative outcome.
+- **D36, complete inputs.** `passo.py --ordine giudice-k1` puts in `IN` (through the index file when needed): the synthesis, the reviewers' outcomes, the Manager's answers (`manager/risposta-*.md`), the AI Manager's decisions and waivers (a new file `evidenze/<wp>-decisioni-manager-ai.md` written from the register) and the criteria file. Hard blinding stays: no raw contributions of the members. Replayed on a copy of pilot 8: the package has exactly these files.
+- **D37, three outcomes.** `convergente`, `convergente_con_riserve` (with the open points listed) and `non_convergente`, read from the first line `ESITO:` of the judge's file or from `--evento esito_giudice esito=…` (which accepts only the three). `convergente` goes on by itself; the other two lead to the AI Manager's end-of-iteration choice (`integra` | `chiudi`) with the reserves attached, which `passo.py` registers by itself; as a rule it closes and the reserves pass into the mandate as open points (`mandato.md`). `scoperta.md`, `RIFERIMENTO.md`, `QUALIFICAZIONE.md` aligned.
+- **Reading of the Guide, to carry into an RFC.** Guide §8 «Convergence» asks the Facilitator to restate the answers as Principles, Decisions and open points and iterate to consensus. The kit reads the Decisions of the group as **Decisions proposed by the group and confirmed by the Human Manager or by the AI Manager**. The Guide is unchanged; if the pilots hold, the reading should be made explicit with an RFC.
+- Note (Guide §15, «Measuring the method»): in the comparison of pilot 7 against the pair, the baseline reaches a similar result at about one twentieth of the cost; it is a single run, not a campaign, so it does not trigger the Guide's obligation.
+
+
 ## [0.19.1] - 2026-11-28
 Bump: PATCH (0.19.0 to 0.19.1). Independent review of CR-038 (`16e3dac`); where a point touched a MUST of the Guide, the compliant behaviour is restored. **Local candidate, not released.**
 

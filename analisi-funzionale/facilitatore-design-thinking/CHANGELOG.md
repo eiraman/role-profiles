@@ -9,6 +9,11 @@ All notable changes to the Role Profile `facilitatore-design-thinking`, «Facili
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-28
+
+Bump: MINOR. CR-039 (D35, D36): the criteria the Facilitator proposes (C1 to C6) are of content and coincide with the four of the kit; door, undo cost, Delphi consensus and the members' positions are notes; the Facilitator restates in Principles, **proposed** Decisions and open points (Guide §8), which the Human Manager or the AI Manager confirms; the K1 judge answers «Sappiamo abbastanza per costruire ciò che la persona ha chiesto?» with three outcomes and receives the Manager's answers and the AI Manager's decisions. **Local candidate, not released.**
+
+
 ## [0.9.2] - 2026-11-28
 
 Bump: PATCH. The date in `profilo.json` and in `PROFILO.md` is 28 November 2026 (it was left at 27 November in 0.9.1).

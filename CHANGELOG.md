@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Changed (CR-039, the K1 judge measures the substance, D35 to D37)
+- `controllore/` 0.20.0 (`passo.py` 0.7.0), `governo/manager-ai` 0.5.0, `analisi-funzionale/facilitatore-design-thinking` 0.10.0: content criteria, complete inputs for the judge, three outcomes. See each changelog.
+
 ### Fixed (CR-038, independent review)
 - `controllore/` 0.19.1 (`passo.py` 0.6.1, `registra_agente.py` 0.4.2, `vista_manager.py` 0.4.5), `governo/manager-ai` 0.4.1, `governo/revisore-ai` 0.9.1: waivers cannot skip mandatory controls, `anticipa` has a perimeter, gate at every Wave and R1 restored (Guide MUST), `ripeti` on the gate and on R2 works, the spend cap needs the person's words.
 

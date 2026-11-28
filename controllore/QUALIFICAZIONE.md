@@ -2,6 +2,8 @@
 
 Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata**
 
+**CR-039 (D35–D37).** Il giudice K1 misura la sostanza: dove i casi seguenti chiedono a un esito negativo del giudice di fermare la Scoperta, si leggano i tre esiti (`convergente`, `convergente_con_riserve`, `non_convergente`); i criteri di convergenza sono quelli di contenuto del kit.
+
 **CR-038 (D31–D33).** Il Manager AI non modifica il kit: gestisce le eccezioni a consuntivo con deroghe (`anticipa`, `posticipa`, `ripeti`, `salta`) che il Coordinatore AI esegue e registra senza discuterle; dove i casi seguenti parlano di R1, di conferme formali o di punti di controllo che fermano il lavoro, si leggano le semplificazioni di D33.
 
 **CR-037 (D29, D30).** La Scoperta e il Design sono iterativi: dove i casi seguenti parlano di otto ruoli, giri fissi, giri di correzione dopo un esito negativo del giudice o di domande del gruppo portate al Manager umano, si legge: iterazioni piccole (Facilitatore e pochi membri), giudice e revisori una volta per iterazione sul contenuto, nessun giro di correzione automatico, domande del gruppo al Manager AI, che decide `integra` o `chiudi`.

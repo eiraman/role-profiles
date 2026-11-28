@@ -68,7 +68,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -101,9 +101,13 @@ PROTETTI = ("security-officer", "revisore-sicurezza", "revisore-privacy", "giudi
 COSTRUZIONE_RE = re.compile(r"(developer|engineer|dba|operations|incident|release|admin|steward|specialist|tester|writer|web-designer)")      # ruoli che scrivono nel prodotto o lo mettono in esercizio
 SCELTE_ITERAZIONE = ("integra", "chiudi")      # fine di ogni iterazione: la decide il Manager AI
 SCELTE_REVISIONE = ("approva", "rivedi")      # mandato e Design e planning: «rivedi» riporta il passo alla scheda, con il testo della decisione
-CRITERI_FISSI = ["Una porta dichiarata (a una o a due vie) per ogni Decisione proposta.",
-                 "Un valore proposto, o «non applicabile», per ogni materia riservata.",
-                 "Al massimo cinque scelte non reversibili."]
+# Il giudice risponde a una domanda: «Sappiamo abbastanza per costruire ciò che la persona ha chiesto?» (CR-039, D35). Porta, costo di annullamento, consenso e
+# posizioni dei membri sono note, non motivi di esito negativo. Le Decisioni del gruppo sono Decisioni **proposte** e confermate dal Manager umano o dal Manager AI.
+CRITERI_FISSI = ["Ogni bisogno della richiesta e delle risposte del Manager ha una fonte di decisione: parole del Manager, decisione del Manager AI, Decisione proposta dal gruppo e confermata, oppure punto aperto dichiarato.",
+                 "Non ci sono contraddizioni fra le fonti.",
+                 "Ogni materia riservata ha un valore proposto o un punto aperto.",
+                 "I rischi per le persone e per i dati sono indicati."]
+ESITI_GIUDICE = ("convergente", "convergente_con_riserve", "non_convergente")
 CHIUSI = ("risposta", "risposta_ricevuta", "chiusa", "chiuso", "answered", "closed", "rinviata", "riproposta")   # rinviata: non è aperta, `passo.py` la ripropone
 FASE = {"scoperta": 0, "discovery": 0, "poc": 1, "proof of concept": 1, "prova di fattibilità": 1,
         "design e planning": 2, "design and planning": 2, "design & planning": 2, "design e pianificazione": 2,
@@ -562,9 +566,22 @@ def passo(st):
                 ["Tutti i modelli della scala (haiku, sonnet, opus) sono già usati dai membri: la scelta del modello del giudice è del Manager AI (do.md)."
                  " Registra la scelta aperta (`--scelta … punto=modello_giudice`); il Manager AI la chiude con "
                  "`--evento decisione_manager_ai punto=modello_giudice modello=<modello> …`"] + nuovo_extra
-        ins_j = [sint, crit, motori, out(SIC, "T02", "revisione%d" % k), out(PRI, "T02", "revisione%d" % k)] + dfiles + ris      # il giudice dopo i revisori, con i loro esiti (Guida §8)
+        ins_j = [sint, crit, motori, f"eiraman/evidenze/{wp}-decisioni-manager-ai.md", out(SIC, "T02", "revisione%d" % k), out(PRI, "T02", "revisione%d" % k)] + dfiles + ris      # il giudice dopo i revisori (Guida §8), con le risposte e le decisioni (D36)
         return 3, "Scoperta", sc, f"{nome_it}: giudizio sul contenuto", \
             [A(JUD, "T01", f"iteration {k}: judge the content of the synthesis on the criteria, with the reviewers outcomes", wp, giro="giudizio%d" % k, ins=ins_j, modello=m_giud)], nuovo_extra
+    # esito del giudice (D37): «convergente» prosegue da solo; «con riserve» e «non convergente» portano alla scelta di fine iterazione del Manager AI,
+    # con le riserve allegate (di norma chiude, e le riserve passano nel mandato come punti aperti)
+    out_j = out(JUD, "T01", "giudizio%d" % k)
+    ej = esito_giudizio(st, out_j, k)
+    if ej is None:
+        return 3, "Scoperta", sc, "esito del giudice", [], [f"Nel file {out_j} manca la riga «ESITO: convergente|convergente_con_riserve|non_convergente»: registra l'esito con `--evento esito_giudice esito=<…> riferimento={out_j}`."] + nuovo_extra
+    chiusa_s = st.iterazione("scoperta")[1]
+    if ej != "convergente" and not chiusa_s:
+        if sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_scoperta") < k:
+            st.auto.append(dict(punto="iterazione_scoperta", testo=f"Fine iterazione {k} della Scoperta: il giudice dice «{ej}»", allegato=sint,
+                                esiti=";".join([out_j, out(SIC, "T02", "revisione%d" % k), out(PRI, "T02", "revisione%d" % k)]),
+                                alternative="integra: un'altra iterazione sui punti aperti | chiudi: le riserve passano nel mandato come punti aperti", stima="una iterazione, circa 9 avvii"))
+        return 3, "Scoperta", sc, f"decisione del Manager AI a fine iterazione {k} della Scoperta (giudice: {ej}; integra | chiudi)", [], nuovo_extra
     # iterazione completa: il report finale con la scheda d'ingaggio, poi R1. Giudice ed esiti sono informazione per il Manager AI (stato per gli agenti).
     rg = REPORT_FINALE
     g_rep = "%s%d" % (rg[2], k)
@@ -746,6 +763,32 @@ def stampa(root):
     return 0
 
 
+def scrivi_decisioni(root, st, wp):
+    """Un file per il giudice (CR-039, D36): le decisioni del Manager AI e le deroghe, dal registro. Il giudice non le vede altrimenti."""
+    rel = f"eiraman/evidenze/{wp}-decisioni-manager-ai.md"
+    righe = ["# Decisioni e deroghe del Manager AI", "", "Dal registro del progetto (`eiraman/registro.jsonl`). Sono fonti di decisione per i criteri.", ""]
+    n = 0
+    for e in st.reg:
+        if e.get("evento") == EVENTO_MANAGER_AI:
+            n += 1; righe.append(f"- {e.get('data')} · {e.get('punto')}: {e.get('scelta')}" + (f" · motivo: {e.get('motivo')}" if e.get("motivo") else "") +
+                                 (f" · risposte: {e.get('risposte')}" if e.get("risposte") else "") + (f" · parole del Manager: «{e.get('parole')}»" if e.get("parole") else f" · legge {e.get('legge')}"))
+        elif e.get("evento") == "deroga":
+            n += 1; righe.append(f"- {e.get('data')} · deroga {e.get('tipo')} ({e.get('id')}), legge {e.get('legge')}: {e.get('motivo')}")
+    if not n: righe.append("Nessuna decisione del Manager AI finora.")
+    os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
+    with open(os.path.join(root, rel), "w", encoding="utf-8") as f: f.write("\n".join(righe) + "\n")
+    return rel
+
+
+def esito_giudizio(st, out_j, k):
+    """Esito del giudice nell'iterazione k (D37): dalla riga «ESITO:» del suo file, o dall'evento `esito_giudice`; None se manca. Ritorna (esito, file)."""
+    try: m = re.search(r"^\W*ESITO:\s*(convergente_con_riserve|convergente|non_convergente)", open(os.path.join(st.root, out_j), encoding="utf-8").read(4000), re.M | re.I)
+    except OSError: m = None
+    if m: return m.group(1).lower()
+    ev = st.ev_s("esito_giudice")
+    return ev[k - 1].get("esito") if len(ev) >= k and ev[k - 1].get("esito") in ESITI_GIUDICE else None
+
+
 def scrivi_motori(root, st, wp, ids):
     """Un file per il giudice: modello e numero di esecuzioni di ogni ruolo sul pacchetto della Scoperta, dal registro dell'ambiente."""
     per = {}
@@ -787,6 +830,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
         if ruolo == JUD:
             scoperta_wp_ = scoperta_wp(st)
             motori = scrivi_motori(root, st, wp, scoperta_wp_[1])
+            scrivi_decisioni(root, st, wp)
             mancano = [p for p in pronto.ins if not st.fatto(p) and not os.path.exists(os.path.join(root, p))]
             if mancano: sys.exit("mancano i file per il giudice: " + ", ".join(mancano))
         ins += [p for p in pronto.ins if os.path.exists(os.path.join(root, p))]      # un ingresso saltato con una deroga non c'è: non si elenca
@@ -804,7 +848,8 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
         obj = f"execute catalog task {task}" + (f", round {giro}" if giro else "")
         must = "read PROFILO.md first ; report only what changed ; answer in Wire with RES EV VRD"
         never = "do not read allegati/ or real data ; do not start agents ; do not write outside OUT"
-    if ruolo == JUD: must = "judge the result on the convergence criteria only ; answer in Wire with VRD ISS"
+    if ruolo == JUD: must = ("answer the question: do we know enough to build what the person asked for ; judge the content on the criteria only ; first line of the output: ESITO: convergente or "
+                             "convergente_con_riserve or non_convergente ; with riserve list the open points ; traceability among members, door and undo cost are notes ; answer in Wire with VRD ISS")
     md = {"informativa": "informative", "bloccante": "blocking"}.get(str(st.modalita() or "").lower())
     if md: must += f" ; classification mode: {md}"
     outs = [out] + [p for p in (prof or {}).get("scritture_consentite", []) if isinstance(p, str)]
@@ -862,7 +907,7 @@ def cmd_evento(root, a):
         fonte = decisione_manager_ai(root, campi)
     if a[0] == "tetto_scoperta" and not (campi.get("tetto") and campi.get("stima")):
         sys.exit("tetto_scoperta: serve tetto=<euro e giorni, non inferiore alla stima> stima=<la stima di passo.py>; lo scrivi tu, non è un'approvazione (CR-036)")
-    if a[0] == "esito_giudice" and "esito" not in campi: sys.exit("esito_giudice: serve esito=<superato|non_superato>")
+    if a[0] == "esito_giudice" and campi.get("esito") not in ESITI_GIUDICE: sys.exit("esito_giudice: serve esito=<" + "|".join(ESITI_GIUDICE) + ">")
     scrivi_evento(root, a[0], campi, fonte)
     print(f"evento {a[0]} scritto in eiraman/registro.jsonl")
     if a[0] == EVENTO_MANAGER_AI: wire_decisione(root, campi)
