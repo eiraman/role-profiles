@@ -16,6 +16,10 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-11-28
+### Fixed
+- `schede/apertura.md`: the opening no longer lists `ambiente.jsonl` among the files to create, and says not to create or touch it; one command per file, and a denied command does not stop the others. In bench pilot 5 the AI Coordinator joined the creation of `eiraman/` with a `touch` of `ambiente.jsonl`, the environment denied the whole command and the Coordinator stopped at step 0.
+
 ## [0.15.2] - 2026-11-27
 ### Fixed
 - `tools/consegna.py` 0.1.2: the cues that attribute a quotation to the Human Manager match whole words only, so a proposed answer («Può rispondere con «1»») is no longer taken for a Manager quotation (independent review of `ae01e13`, finding 2).
