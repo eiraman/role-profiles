@@ -13,6 +13,10 @@ Lo esegue `fine_turno.py` a ogni fine turno del Coordinatore AI; `passo.py` mett
 in prima riga e a 100% non propone avvii.
 
 Uso: python3 tools/consumi.py [--root DIR] [--trascrizioni DIR] [--listino FILE]
+     python3 tools/consumi.py --stima [--turni N] [--root DIR] [--trascrizioni DIR] [--listino FILE]
+Con `--stima` (CR-036, D27) non scrive nulla: per ogni sessione e per ogni agente stampa il contesto attuale (token dell'ultimo
+turno), il costo dell'ultimo turno e quello medio, il listino con la fascia oltre i 100.000 token (Haiku) e il costo atteso di N
+turni in più (default 10, al costo dell'ultimo turno: il contesto cresce, la stima è prudente). Lo usa il Manager AI sulle anomalie.
 Listino: prezzi per milione di token (input, output, lettura cache, scrittura cache) per famiglia di modello, nella valuta del
 listino. Predefinito: quello di questo file (USD). Un file `eiraman/listino.json` o `--listino` lo sostituisce:
   {"valuta": "USD", "cambio": {"EUR": 0.92}, "modelli": {"haiku": [..4 prezzi..], "sonnet": [...], "opus": [...]}}
@@ -22,9 +26,12 @@ Un numero non misurato è «sconosciuto», mai zero: senza cartella delle trascr
 import collections, glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
+# `fasce`: oltre `oltre` token di richiesta (input + cache) un turno si paga ai prezzi della fascia (Haiku 5.5: cinque volte tanto; scritture e
+# letture della cache in proporzione, perché il listino non le dà). Fable 5.2: 8 in ingresso, 40 in uscita, 0,20 lettura, 10 scrittura.
 LISTINO = {"valuta": "USD", "cambio": {},
-           "modelli": {"opus": [4, 20, 0.2, 5], "sonnet": [2, 10, 0.1, 2.5], "haiku": [0.1, 0.5, 0.01, 0.125]}}
+           "modelli": {"fable": [8, 40, 0.2, 10], "opus": [4, 20, 0.2, 5], "sonnet": [2, 10, 0.1, 2.5], "haiku": [0.1, 0.5, 0.01, 0.125]},
+           "fasce": {"haiku": {"oltre": 100000, "prezzi": [0.5, 2.5, 0.05, 0.625]}}}
 CAMPI = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 INTESTAZIONE = re.compile(r"^@([a-z0-9-]+) [a-z0-9-]+ #\S+ T:\S+ W0\.2", re.M)
 
@@ -39,8 +46,8 @@ def _testo(c):
 
 
 def leggi(path):
-    """(modello, turni, token per campo, ruolo dall'ordine Wire o None). Un messaggio dell'assistente conta una volta."""
-    u, visti, modello, ruolo, coord = collections.Counter(), set(), None, None, False
+    """(modello, turni, token per campo, ruolo dall'ordine Wire o None, elenco dei token per turno). Un messaggio dell'assistente conta una volta."""
+    u, visti, modello, ruolo, coord, per_turno = collections.Counter(), set(), None, None, False, []
     for line in open(path, encoding="utf-8", errors="replace"):
         try: d = json.loads(line)
         except Exception: continue
@@ -52,8 +59,25 @@ def leggi(path):
             if "sei il coordinatore ai" in tx.lower(): coord = True
         if m.get("role") == "assistant" and isinstance(m.get("usage"), dict) and m.get("id") not in visti:
             visti.add(m.get("id")); modello = m.get("model") or modello
-            for k in CAMPI: u[k] += int(m["usage"].get(k) or 0)
-    return modello, len(visti), u, ("coordinator" if coord else ruolo)
+            t = tuple(int(m["usage"].get(k) or 0) for k in CAMPI)
+            per_turno.append(t)
+            for k, v in zip(CAMPI, t): u[k] += v
+    return modello, len(visti), u, ("coordinator" if coord else ruolo), per_turno
+
+
+def prezzi_turno(listino, modello, turno):
+    """Prezzi (input, output, lettura, scrittura cache) per milione di quel turno: la fascia se la richiesta supera la soglia del modello."""
+    p = prezzo(listino, modello)
+    if p is None: return None
+    m = str(modello or "").lower()
+    for fam, f in (listino.get("fasce") or {}).items():
+        if fam in m and turno[0] + turno[2] + turno[3] > int(f.get("oltre", 0)): return f.get("prezzi") or p
+    return p
+
+
+def costo_turno(listino, modello, turno):
+    p = prezzi_turno(listino, modello, turno)
+    return sum(v * c for v, c in zip(turno, p or (0, 0, 0, 0))) / 1e6
 
 
 def prezzo(listino, modello):
@@ -69,14 +93,16 @@ def calcola(root, trascrizioni=None, listino=None):
     L = listino or LISTINO
     righe, senza_prezzo = [], set()
     for f in sorted(glob.glob(os.path.join(base, "*.jsonl")) + glob.glob(os.path.join(base, "*", "subagents", "*.jsonl"))):
-        modello, turni, u, ruolo = leggi(f)
-        p = prezzo(L, modello)
-        if p is None and turni: senza_prezzo.add(str(modello))
-        costo = sum(u[k] * c for k, c in zip(CAMPI, p or (0, 0, 0, 0))) / 1e6
+        modello, turni, u, ruolo, per_turno = leggi(f)
+        if prezzo(L, modello) is None and turni: senza_prezzo.add(str(modello))
+        costo = sum(costo_turno(L, modello, t) for t in per_turno)
         sub = os.sep + "subagents" + os.sep in f
         agente = ruolo or "agente" if sub else ("Coordinatore AI" if ruolo == "coordinator" else "Manager AI")   # le sessioni principali: Manager AI o Coordinatore AI
+        ult = per_turno[-1] if per_turno else None
         righe.append({"file": os.path.basename(f)[:-6], "agente": agente, "modello": modello,
-                      "turni": turni, "token": dict(u), "costo": round(costo, 4)})
+                      "turni": turni, "token": dict(u), "costo": round(costo, 4),
+                      "contesto": (ult[0] + ult[2] + ult[3]) if ult else None,
+                      "costo_ultimo_turno": costo_turno(L, modello, ult) if ult else None})
     if not righe: return None          # nessuna trascrizione: la spesa non è misurata (mai zero)
     return righe, sorted(senza_prezzo)
 
@@ -140,16 +166,50 @@ def aggiorna(root, trascrizioni=None, listino_path=None):
     return tot
 
 
+def stima(root, trascrizioni=None, listino_path=None, n=10):
+    """Testo della stima per sessione e per agente (non scrive nulla). None se le trascrizioni mancano."""
+    L = carica_listino(root, listino_path)
+    r = calcola(root, trascrizioni, L)
+    if r is None: return None
+    righe, senza_prezzo = r
+    o = [f"Listino ({L['valuta']} per milione di token: ingresso, uscita, lettura cache, scrittura cache)"]
+    for fam, p in L["modelli"].items():
+        f = (L.get("fasce") or {}).get(fam)
+        o.append(f"  {fam}: {', '.join(str(x) for x in p)}" + (f"; oltre {f['oltre']} token di richiesta: {', '.join(str(x) for x in f['prezzi'])}" if f else ""))
+    o += ["", f"Stima per sessione e agente: contesto attuale, costo dell'ultimo turno e medio, costo atteso di {n} turni in più (all'ultimo turno)",
+          "  agente | modello | turni | contesto | ultimo turno | medio | +%d turni | speso" % n]
+    tot_n = 0.0
+    for x in righe:
+        if not x["turni"]: continue
+        ult = x["costo_ultimo_turno"] or 0.0
+        att = ult * n; tot_n += att
+        fascia = ""
+        f = next((v for fam, v in (L.get("fasce") or {}).items() if fam in str(x["modello"]).lower()), None)
+        if f and x["contesto"] is not None:
+            fascia = f" [oltre {f['oltre']}: fascia alta]" if x["contesto"] > f["oltre"] else f" [sotto {f['oltre']}: mancano {f['oltre'] - x['contesto']} token alla fascia alta]"
+        o.append(f"  {x['agente']} ({x['file'][:8]}) | {x['modello']} | {x['turni']} | {x['contesto']}{fascia} | {ult:.4f} | {x['costo'] / x['turni']:.4f} | {att:.2f} | {x['costo']:.2f}")
+    o.append(f"Somma di +{n} turni su tutte le sessioni: {tot_n:.2f} {L['valuta']}; per un solo agente vale la sua colonna «+{n} turni».")
+    if senza_prezzo: o.append("Modelli senza prezzo nel listino (contati 0): " + ", ".join(senza_prezzo))
+    return "\n".join(o)
+
+
 def main(a):
     if a == ["--version"]:
         print(f"consumi.py {__version__}"); return 0
-    root, tr, lp = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), None, None
+    root, tr, lp, st, n = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), None, None, False, 10
     while a:
-        if a[0] == "--root" and len(a) > 1: root, a = a[1], a[2:]
+        if a[0] == "--stima": st, a = True, a[1:]
+        elif a[0] == "--turni" and len(a) > 1: n, a = int(a[1]), a[2:]
+        elif a[0] == "--root" and len(a) > 1: root, a = a[1], a[2:]
         elif a[0] == "--trascrizioni" and len(a) > 1: tr, a = a[1], a[2:]
         elif a[0] == "--listino" and len(a) > 1: lp, a = a[1], a[2:]
-        else: sys.exit("uso: consumi.py [--root DIR] [--trascrizioni DIR] [--listino FILE]")
+        else: sys.exit("uso: consumi.py [--stima [--turni N]] [--root DIR] [--trascrizioni DIR] [--listino FILE]")
     root = os.path.abspath(root)
+    if st:
+        t = stima(root, tr, lp, n)
+        if t is None:
+            print("stima non possibile: cartella delle trascrizioni mancante (la spesa resta «sconosciuta»)"); return 1
+        print(t); return 0
     tot = aggiorna(root, tr, lp)
     if tot is None:
         print("spesa non misurabile: cartella delle trascrizioni o eiraman/stato.json mancante (la spesa resta «sconosciuta»)")

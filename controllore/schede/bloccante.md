@@ -14,4 +14,4 @@ Vale se la modalità registrata è `bloccante`. Il Security Officer può fermare
 
 **Domande di sicurezza** (utenti, dati, esposizione): un solo giro in tutto, in più messaggi consecutivi se serve, ciascuno entro il limite e senza altri contenuti.
 
-**Il silenzio non approva**: senza decisione il progetto non parte. Testo completo: `RIFERIMENTO.md` §2 punto 3, §2 ter, Ordine obbligato tappa 2.
+**Chi decide (CR-036, D26).** Il Do del §2 ter, il cambio di classe e ogni altra decisione di questa scheda sono scelte aperte per il Manager AI (`do.md`): non chiedi un'approvazione e non rivedi i costi. **Il silenzio non decide**: senza decisione il progetto non parte. Testo completo: `RIFERIMENTO.md` §2 punto 3, §2 ter, Ordine obbligato tappa 2.

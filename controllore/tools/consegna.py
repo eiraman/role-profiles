@@ -24,15 +24,18 @@ Uso:
       Messaggio del Manager AI al Coordinatore AI per uno stallo: Wire valido, il solo campo `Q` (che comincia con «state»),
       nessuna risposta del Manager. Scrive la copia in `eiraman/wire/` e la riga del registro.
 La Vista non si rigenera qui: la scrive il Manager AI e la impagina `vista_manager.py` (CR-035, sezione 5)."""
-import glob, json, os, re, sys
+import glob, hashlib, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 TETTO_PAROLE = 400
 
 
 def norm(t): return " ".join(t.split())
+
+
+def impronta(t): return hashlib.sha256(norm(t).encode("utf-8")).hexdigest()
 
 
 def citazioni(t):
@@ -82,6 +85,10 @@ def domande(t):
 def manager(root, bozza):
     import conta_messaggio as CM
     t = open(bozza, encoding="utf-8").read()
+    ult = sorted(glob.glob(os.path.join(root, "manager", "messaggio-*.md")))
+    if ult and impronta(open(ult[-1], encoding="utf-8").read()) == impronta(t):     # stessa bozza richiamata: nessun doppione (pilota 6)
+        print(f"{os.path.relpath(ult[-1], root)}: identico alla bozza, già consegnato; nessun nuovo messaggio creato")
+        return 0
     parole = len(re.findall(r"\S+", t))
     usati = [x for x in CM.TERMINI if re.search(r"(?<!\w)" + re.escape(x) + r"(?!\w)", t)]
     cit, err = citazioni(t), []

@@ -9,6 +9,22 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
+Bump: MINOR (0.1.2 to 0.2.0): behaviour of the profile changes. Change Request CR-036, decisions D26 and D27, and two explicit decisions of the Human Manager. **Local candidate, not released.**
+
+### Added
+- **Rule «Prima di ogni azione»** (right after «Le tue leggi»): before every action, not only on anomalies, the AI Manager asks «Come devo comportarmi per rispettare le leggi?», weighs the four laws in order, and only then acts; it is the first step of «Quando tutto funziona» and of «Quando rilevi un'anomalia». Explicit decision of the Human Manager (28/11/2026, words: «Aggiungi al suo profilo una domanda esplicita per ogni azione "Come devo comportarmi per rispettare le leggi?"»), which prevails over decision 8.3 of CR-035 («no limits beyond the four laws»).
+- **Behaviour rule in «Quando rilevi un'anomalia» (D27):** every time it is activated the AI Manager retrieves all the information it needs to solve the problem for good (it is omniscient for that purpose), estimates each alternative in numbers (dollars, tokens of context, time of the person: a gesture, a question) and chooses the definitive solution at the lowest total cost. Motivation: it follows from law 3, because solving a problem in a suboptimal way violates the law on cost. Explicit decision of the Human Manager (28/11/2026, words: «ogni volta che si attiva deve recuperare le tutte le informazioni che gli servono (è omniscente) per risolvere definitivamente il problema. E' il linea con la legge sul costo, risolvere un problema in modo subottimale la viola»), which prevails over decision 8.3 of CR-035.
+- Cases 16 (the Coordinator's context over the threshold, pilot 6: raise the threshold instead of asking the person for a restart; it applies the rule above) and 17 (an open choice of the Coordinator: the AI Manager decides it and closes it with `passo.py --evento decisione_manager_ai`, D26). Qualification cases 8 to 10.
+- «Parole delle leggi»: a gesture or a question asked of the person weighs more than a small extra spend (law 2 read over law 3, not a rule); `consumi.py --stima` gives the numbers.
+
+### Changed
+- «Come le leggi lavorano insieme» and step 2 of «Quando rilevi un'anomalia»: the action is the one that solves definitively at the lowest total cost; «small» refers to how much the framework is derogated, not to the depth of the solution (it replaces «l'azione più piccola»).
+- Case 5 («Quanto leggere»): on an anomaly, the complete reading and the estimate are the way to respect laws 1 and 2, and their cost is small compared with an error.
+- The restart threshold quoted for the Coordinator is 150.000 tokens, an indicative value the AI Manager can change in the project.
+
+
 ## [0.1.2] - 2026-11-28
 
 Bump: PATCH. Independent review of CR-035 (last check). **Local candidate, not released.**

@@ -7,6 +7,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-28 (candidata locale, non pubblicata)
+
+Bump: PATCH. Change Request CR-036 (D26): in the closed list of the Coordinator's tasks to the AI Manager, `decision` (an open choice for the AI Manager) replaces `mandate`, `design` and `do`; `controlla_messaggio.py` 0.3.0 applies it.
+
 ## [0.4.0] - 2026-11-28 (candidata locale, non pubblicata)
 
 Bump: MINOR (0.3.1 to 0.4.0): a sender is added (VERSIONING.md, section 2.2). Change Request CR-035, proposal of the AI Manager, section 7.

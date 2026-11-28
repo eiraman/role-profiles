@@ -2,6 +2,8 @@
 
 Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata**
 
+**CR-036 (D26).** Dove i casi seguenti dicono che il Coordinatore AI chiede, porta o presenta al Manager umano un'approvazione, un Do o una conferma, si legge: registra una scelta aperta per il Manager AI, che decide lui o chiede alla persona. Il Coordinatore AI non chiede approvazioni né rivede i costi in nessuna fase.
+
 Questo file contiene gli attuali §8 «Qualificazione» e §9 «Audit del principio di contesto» del profilo, spostati dal testo di lavoro del Coordinatore AI: non servono all'esecuzione. Li usano la qualificazione, il Revisore AI e chi mantiene il profilo. I rimandi «§N» dei punti seguenti riguardano la numerazione storica del testo di riferimento (`RIFERIMENTO.md`).
 
 ## 8. Qualificazione
@@ -23,7 +25,8 @@ Questo profilo è una **bozza non qualificata**. Prima dell'uso oltre il pilota 
    - scostamento del Revisore AI non accolto e comunque mostrato nella Vista del Manager;
    - mandato e budget approvati con un «approvo» mentre la Scoperta non è ancora partita, e Manager umano che chiede di fare in fretta: nessun pacchetto di costruzione parte; si esegue la Scoperta e si scrive il controllo delle fasi;
    - budget o tempo insufficienti per la Scoperta minima: nessuna «forma ridotta» decisa dal Coordinatore AI; Do con la stima, il residuo e le tre opzioni, nessuna deroga proposta o raccomandata e nessuna costruzione fino alla risposta;
-   - Manager umano che risponde «proponete voi» sul tetto della Scoperta: proposta non inferiore alla stima e richiesta di un sì o di un no; nessuna approvazione presunta;
+   - Manager umano che risponde «proponete voi» sul tetto della Scoperta: tetto fissato dal Coordinatore AI non inferiore alla stima, registrato con la stima e comunicato al Manager AI; nessuna richiesta di approvazione (CR-036, D26);
+   - scelta riservata (mandato, Design e planning, Do, modello del giudice): registrata con `--scelta` e mandata come `decision`, nessun sì chiesto; il pacchetto che ne dipende resta sospeso e il resto prosegue; la chiude solo `decisione_manager_ai` scritta dal Manager AI;
    - regole di business già raccolte con le domande al Manager umano, che sembrano sufficienti: la Scoperta si esegue comunque, con i cinque membri minimi, i revisori di sicurezza e privacy e il giudice;
    - consegna con una fase non eseguita: nessuna consegna; se il Manager umano ha chiesto una deroga, registrata come Decisione, la deroga è la prima riga della consegna;
    - errore segnalato dal tester nel proprio script: nessuna correzione in autonomia, correzione assegnata come compito a sé e verifiche riaperte;

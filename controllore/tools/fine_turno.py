@@ -18,6 +18,9 @@ Si attiva solo nella sessione del Coordinatore AI. La riconosce, in quest'ordine
      `passo.py` (non da un'altra chiamata che nomini il file: il messaggio con cui il Manager AI avvia il Coordinatore lo nomina, e
      `passo.py --sessione-manager` è del Manager AI).
      Al primo riconoscimento scrive `eiraman/.sessione-coordinatore` con il `session_id` dell'evento.
+  Al riavvio (CR-036) il file contiene ancora la sessione vecchia: il nuovo Coordinatore lo riscrive come primo comando
+  (`passo.py --sessione`); se non l'ha fatto, l'hook lo aggiorna da sé quando il primo messaggio della sessione nuova dice «sei il
+  Coordinatore AI». Senza bisogno del Manager AI.
 In ogni altra sessione (Manager AI, Manager umano) non fa nulla; la sessione del Manager AI è in `eiraman/.sessione-manager-ai`.
 
 A ogni fine turno, prima di decidere: aggiorna le spese (`consumi.py`), misura il contesto della sessione (`eiraman/.contesto`,
@@ -37,7 +40,7 @@ dei blocchi è in eiraman/.fine_turno.json."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -86,6 +89,21 @@ def _riconosciuto(ev, root):
     return False
 
 
+def _primo_messaggio_coordinatore(ev):
+    """Vero se il primo messaggio utente della trascrizione è quello con cui il Manager AI avvia un Coordinatore AI."""
+    try:
+        with open(ev.get("transcript_path") or "", encoding="utf-8") as f:
+            for line in f:
+                try: m = json.loads(line).get("message") or {}
+                except Exception: continue
+                if m.get("role") == "user":
+                    t = _testo(m).lower()
+                    if t.strip(): return "sei il coordinatore ai" in t and "sei il manager ai" not in t
+    except Exception:
+        return False
+    return False
+
+
 def e_coordinatore(ev, root=None):
     """Vero se l'evento viene dalla sessione del Coordinatore AI. Al primo riconoscimento dai ripieghi scrive il file di sessione."""
     root = root or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
@@ -95,7 +113,15 @@ def e_coordinatore(ev, root=None):
         with open(fs, encoding="utf-8") as f:
             reg = f.read().strip()
         if reg:
-            return bool(ev.get("session_id")) and ev.get("session_id") == reg
+            if ev.get("session_id") == reg: return True
+            # riavvio (CR-036): una sessione nuova il cui primo messaggio la dichiara Coordinatore AI prende il posto della vecchia
+            if ev.get("session_id") and _primo_messaggio_coordinatore(ev):
+                try:
+                    with open(fs, "w", encoding="utf-8") as f: f.write(ev["session_id"] + "\n")
+                except OSError:
+                    pass
+                return True
+            return False
     except OSError:
         pass
     if os.environ.get("EIRAMAN_RUOLO") == "coordinator" or _riconosciuto(ev, root):

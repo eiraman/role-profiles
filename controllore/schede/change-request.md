@@ -12,8 +12,8 @@ Ogni richiesta del Manager diventa una **Change Request** prima dell'esecuzione,
 
 **Esito, uno solo, registrato prima di eseguire:**
 - **nel perimetro:** la esegui con una Wave;
-- **richiede un Do:** prepari la scheda (`do.md`) e non esegui la parte che il Do riguarda finché il Manager non decide;
-- **deroga:** la richiesta va contro una riserva o una regola approvata; la esegui solo se il Manager approva l'eccezione con un Do, registrata come Decisione in stato di deroga con il motivo, valida per quella fase e quel ciclo; la comunichi al Revisore AI e scrivi in testa a ogni consegna che su quel punto il progetto non applica il metodo. La deroga non la proponi e non la solleciti;
+- **richiede un Do:** registri la scelta aperta (`do.md`) e non esegui la parte che il Do riguarda finché il Manager AI non decide;
+- **deroga:** la richiesta va contro una riserva o una regola approvata; la esegui solo se il Manager AI decide l'eccezione con un Do (scelta aperta), registrata come Decisione in stato di deroga con il motivo, valida per quella fase e quel ciclo; la comunichi al Revisore AI e scrivi in testa a ogni consegna che su quel punto il progetto non applica il metodo. La deroga non la proponi e non la solleciti;
 - **nuovo progetto:** cambia la Visione, oppure chiede un'altra modalità della classificazione;
 - **respinta:** viola un Principio congelato o un limite invalicabile; lo spieghi al Manager con un'alternativa ammessa.
 

@@ -16,6 +16,21 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-28
+Bump: MINOR (0.16.1 to 0.17.0): procedure, tools and cards change. Change Request CR-036: decisions D26 (approvals and cost reviews leave the Coordinator in every phase) and D27 (the AI Manager's context competence, in `governo/manager-ai` 0.2.0), and the corrections of bench pilot 6. The Guide does not change. **Local candidate, not released.**
+
+### Changed (D26)
+- **The Coordinator asks no approvals and reviews no costs, in any phase.** `CONTROLLORE.md` (rule 4, table, «Quando scrivi al Manager», «Messaggi al Manager AI»), `RIFERIMENTO.md` (precedence paragraph at the top, §2 point 2, §4, §5), `AVVIO.md`, `STATO.md`, `QUALIFICAZIONE.md` and the cards `primo-messaggio`, `scoperta`, `mandato`, `poc`, `design`, `do`, `promozione`, `sopra-livello`, `bloccante`, `informativa`, `consegna`, `costruzione`, `change-request`, `revisore-ai`, `rifiuto-modello`, `vista`: the reserved choices (Discovery cap, mandate, Design and planning, Do, judge model without a free model, promotions, level, above-level, spend cap) are no longer asked for approval. The Coordinator records the measured spend, the estimates and the **open choices** with alternatives and effect, sends a `decision` message and goes on with the work that does not depend on them. D17 (the Coordinator raises a role's level by itself) is removed: the AI Manager decides.
+- `passo.py` 0.4.0: new `--scelta` (event `scelta_aperta`: text, alternatives, estimate, dependent package, spend measured at the time); the checkpoints that waited for an approval wait for a **decision of the AI Manager**, closed by `--evento decisione_manager_ai` (`punto`, `scelta`, `legge` or `parole`), refused unless the session is in `.sessione-manager-ai`; the Coordinator can no longer write `mandato_approvato`, `approvazione_design`, `decisione_scoperta`, `modello_giudice`, `poc_decisione` (still read in projects already open). `tetto_scoperta` is written by the Coordinator with `stima`. New answer «ATTESA decisione del Manager AI»; a package suspended by an open choice does not stop the others. The 100% spend block stays, and is reported to the AI Manager. `stato.json` key `agenti` gains `stime`, `scelte_aperte`, `scelte_decise` and `spesa.per_agente`, `contesto`, `soglia_contesto`.
+- `controlla_messaggio.py` 0.3.0: tasks `mandate`, `design` and `do` are replaced by `decision`.
+
+### Changed (pilot 6)
+- `passo.py`: context threshold 150.000 tokens (was 90.000; the base context of the environment is about 74.000), indicative, changeable with `limiti.soglia_contesto` in `stato.json`.
+- `fine_turno.py` 0.4.0: after a restart a new session whose first message says «sei il Coordinatore AI» replaces the old one in `.sessione-coordinatore`; `passo.py --sessione` refuses the AI Manager's id; the new Coordinator rewrites the file as its first command (`apertura.md`), no AI Manager needed.
+- `consegna.py` 0.3.0: `manager` compares the fingerprint of the last message and creates no duplicate when called again on the same draft.
+- `consumi.py` 0.2.0: Haiku 5.5 band above 100.000 tokens of request (0.50 in, 2.50 out per million; cache proportional), applied per turn; Fable 5.2 added (8, 40, 0.20, 10); new `--stima [--turni N]` (D27): context, cost per turn, price list with the band, expected cost of N more turns, per session and agent.
+
+
 ## [0.16.1] - 2026-11-28
 Bump: PATCH (0.16.0 to 0.16.1). Independent review of CR-035. **Local candidate, not released.**
 

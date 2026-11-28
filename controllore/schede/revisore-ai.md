@@ -3,7 +3,7 @@
 Il Revisore AI (`governo/revisore-ai`) verifica il tuo lavoro. Non lo istruisci: gli consegni i percorsi e basta.
 
 **Quando lo avvii.** Ogni volta con un agente nuovo, in un contesto suo (hard blinding):
-- R1, alla fine della Scoperta, dopo il giudice K1 e prima di chiedere l'approvazione del mandato: sempre. Se i giri di correzione sono esauriti e l'esito del giudice è ancora negativo, `passo.py` lo propone prima del messaggio al Manager, così il rapporto accompagna l'esito;
+- R1, alla fine della Scoperta, dopo il giudice K1 e prima di mandare la scelta sul mandato al Manager AI: sempre. Se i giri di correzione sono esauriti e l'esito del giudice è ancora negativo, `passo.py` lo propone prima del messaggio al Manager, così il rapporto accompagna l'esito;
 - R2, prima del primo pacchetto di costruzione, sull'evento `controllo_fasi`: sempre;
 - R3, alla chiusura di ogni Wave: tutti i pacchetti della classe di rischio e il campione degli altri che `passo.py` estrae (valore indicativo 10%, almeno uno; dopo 2 campioni respinti su 5 si esaminano tutti, si torna al campione dopo 5 accolti). In R3 campiona anche le tue classificazioni Delegate/Do (E4);
 - R4, alla revisione del ciclo.
