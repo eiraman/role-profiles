@@ -9,6 +9,15 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-28
+
+Bump: PATCH. CR-036 after pilot 7. **Local candidate, not released.**
+
+### Changed
+- Case 16 and qualification case 8: the Coordinator no longer controls a context threshold nor asks for a restart; the context of each session is in `stato.json` (`agenti.contesto`) and the AI Manager decides if and when to restart, with `consumi.py --stima`, planning the restart in a turn opened by a message of the Human Manager. The threshold becomes a datum of the AI Manager, not a rule of the environment. «Le sessioni dei Coordinatori» updated.
+- The View: no «token» or other technical measures, only euros and gestures (Human Manager: «Perchè parla ancora di Tokens?»).
+
+
 ## [0.2.1] - 2026-11-28
 
 Bump: PATCH. Independent review of CR-036 (`a1a4fbe`). **Local candidate, not released.**

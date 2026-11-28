@@ -7,6 +7,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-28 (candidata locale, non pubblicata)
+
+Bump: PATCH. CR-036 after pilot 7: the task `restart` leaves the closed list of the Coordinator's tasks (the context is not the Coordinator's concern); `controlla_messaggio.py` 0.3.1.
+
 ## [0.4.1] - 2026-11-28 (candidata locale, non pubblicata)
 
 Bump: PATCH. Change Request CR-036 (D26): in the closed list of the Coordinator's tasks to the AI Manager, `decision` (an open choice for the AI Manager) replaces `mandate`, `design` and `do`; `controlla_messaggio.py` 0.3.0 applies it.

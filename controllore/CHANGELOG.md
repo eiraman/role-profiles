@@ -16,6 +16,15 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.17.3] - 2026-11-28
+Bump: PATCH (0.17.2 to 0.17.3). Change Request CR-036 after bench pilot 7 (`sportello-cr036a`). **Local candidate, not released.**
+
+### Fixed
+- **The context threshold leaves the Coordinator (D26).** At 157.000 tokens `passo.py` told the Coordinator to ask for a restart; it sent a `restart` Wire and waited, and `fine_turno` blocked it because `passo.py` still answered ESEGUI. The threshold is a cost decision, so it belongs to the AI Manager. `passo.py` 0.4.3 no longer prints «Contesto lungo» and drops `SOGLIA_CONTESTO`/`limiti.soglia_contesto`; `controlla_messaggio.py` 0.3.1 drops the task `restart` (`_dialetto` 0.4.2); `CONTROLLORE.md`, `AVVIO.md` and the cards no longer mention it. `fine_turno.py` 0.4.3 no longer measures `.contesto` and never blocks for the context; `consumi.py` 0.2.1 records the context of each session in the event `consumi`, and `passo.py` copies it in `stato.json` → `agenti.contesto` (like the spend). The AI Manager reads it and decides if and when to restart, with `consumi.py --stima`.
+- **Group questions (D26).** The Coordinator wrote that choosing 5 of the 28 reconciled items «non spetta a me» and stopped without writing to anyone. `gate_domande` now points to an open choice: `passo.py --scelta … punto=domande_gruppo allegato=<file of the reconciled items>` and a `decision` Wire; the AI Manager chooses and takes the questions to the person, then closes with `decisione_manager_ai punto=domande_gruppo`; the Coordinator then writes `gate_domande`. `scoperta.md` aligned.
+- Human Manager, after pilot 7: «Perchè parla ancora di Tokens?». The View of the AI Manager (`manager-ai` 0.2.2) no longer uses «token» or other technical measures.
+
+
 ## [0.17.2] - 2026-11-28
 Bump: PATCH (0.17.1 to 0.17.2). Last check of CR-036 (`2aa518a`). **Local candidate, not released.**
 

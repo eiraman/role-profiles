@@ -26,7 +26,7 @@ Un numero non misurato è «sconosciuto», mai zero: senza cartella delle trascr
 import collections, glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 # `fasce`: oltre `oltre` token di richiesta (input + cache) un turno si paga ai prezzi della fascia (Haiku 5.5: cinque volte tanto; scritture e
 # letture della cache in proporzione, perché il listino non le dà). Fable 5.2: 8 in ingresso, 40 in uscita, 0,20 lettura, 10 scrittura.
 LISTINO = {"valuta": "USD", "cambio": {},
@@ -148,7 +148,7 @@ def aggiorna(root, trascrizioni=None, listino_path=None):
             fo.write(json.dumps({"evento": "consumi", "fonte": "ambiente", "data": t, "speso": tot, "valuta": cur, "nota": nota,
                                  "turni": sum(x["turni"] for x in righe),
                                  "per_agente": {k: round(v, 2) for k, v in sorted(per_agente.items())},
-                                 "per_sessione": [{k: x[k] for k in ("file", "agente", "modello", "turni", "costo")} for x in righe]},
+                                 "per_sessione": [{k: x[k] for k in ("file", "agente", "modello", "turni", "costo", "contesto")} for x in righe]},
                                 ensure_ascii=False) + "\n")
     lock = open(sp + ".lock", "w")
     try:

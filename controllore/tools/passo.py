@@ -62,7 +62,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.2"
+__version__ = "0.4.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -70,8 +70,6 @@ STIMA = "22 avvii, 3-8 USD (stima non misurata); fino a 10 avvii in più per ogn
 GIRI_CORREZIONE = 2          # giri di correzione dopo un esito negativo del giudice K1 (decisione del Manager, 27/11/2026)
 SCALA_MODELLI = ("haiku", "sonnet", "opus")
 SCADENZA_AGENTE = 900         # secondi: oltre, un agente senza file di uscita è dato per fallito (si propone il retry)
-SOGLIA_CONTESTO = 150000     # token oltre i quali il Coordinatore chiede il riavvio: valore indicativo (CR-036, D26: il contesto di base dell'ambiente è ~74.000 e il
-                             # costo oltre i 100.000 di Haiku è di centesimi); il Manager AI lo cambia nel progetto con `limiti.soglia_contesto` in stato.json
 LIMITE_DOMANDE = 5           # domande per messaggio al Manager umano, se `stato.json` non dice altro (`limiti.domande_per_messaggio`)
 FAC, SIC, PRI, JUD = "facilitatore-design-thinking", "revisore-sicurezza", "revisore-privacy", "giudice-k1"
 # (gruppo, [(ruolo, task, giro, descrizione in inglese)]): i gruppi si fanno in ordine; dentro un gruppo gli avvii sono
@@ -101,7 +99,7 @@ EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the 
 EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_domande", "esito_giudice",
           "esito_poc", "controllo_fasi", "consegna")
 EVENTO_MANAGER_AI = "decisione_manager_ai"
-PUNTI = ("scoperta", "modello_giudice", "mandato", "poc", "design", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
+PUNTI = ("domande_gruppo", "scoperta", "modello_giudice", "mandato", "poc", "design", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
 LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice", "mandato": "mandato_approvato",
           "poc": "poc_decisione", "design": "approvazione_design"}      # nomi dei kit precedenti, ancora letti
 SCELTE_SCOPERTA = ("approva", "rilancia")
@@ -369,16 +367,6 @@ class Stato:
         except Exception:
             return None, None, None
 
-    def soglia_contesto(self):
-        try: return int((self.s.get("limiti") or {}).get("soglia_contesto") or SOGLIA_CONTESTO)
-        except (TypeError, ValueError): return SOGLIA_CONTESTO
-
-    def contesto(self):
-        try:
-            return int(open(os.path.join(self.eir, ".contesto"), encoding="utf-8").read().strip())
-        except Exception:
-            return 0
-
     def wp_fase(self, n):
         return [p for p in self.pk if fase(p) == n]
 
@@ -444,7 +432,16 @@ def passo(st):
             return 3, "Scoperta", sc, "criteri_convergenza: fissali prima del giro di domande", [], \
                 [f"Comando: python3 tools/passo.py --criteri {out(FAC, 'T01', 'piano')}"] + nuovo_extra
         if nome == "domande del gruppo" and not st.ev_s("gate_domande"):
-            return 3, "Scoperta", sc, "gate_domande: porta le domande del gruppo al Manager (una volta), poi registrale con `passo.py --domanda` e scrivi l'evento gate_domande", [], []
+            voci = out(FAC, "T08", "domande-gruppo")
+            lim = limite_domande(r)
+            if not st.deciso("domande_gruppo"):
+                return 3, "Scoperta", sc, "gate_domande: scelta aperta sulle domande del gruppo (decisione del Manager AI)", [], \
+                    [f"Non scegli tu le domande (al massimo {lim}) fra le voci riconciliate: registra la scelta aperta e manda il Wire `decision` al Manager AI, "
+                     f"che sceglie e le porta alla persona.",
+                     f"Comando: python3 tools/passo.py --scelta \"Quali domande al Manager\" <file del messaggio> punto=domande_gruppo allegato={voci} alternative=\"A: le {lim} voci a confidenza più bassa | B: altre\" stima=\"<costo>\"",
+                     "Poi il Manager AI chiude con `decisione_manager_ai punto=domande_gruppo scelta=<domande scelte> (parole=<risposte> | legge=<N>)`."] + nuovo_extra
+            return 3, "Scoperta", sc, "gate_domande: copia in scope.md le risposte decise dal Manager AI, passale al Facilitatore e scrivi l'evento gate_domande", [], \
+                ["Comando: python3 tools/passo.py --evento gate_domande"] + nuovo_extra
     # giudizi e giri di correzione: un esito_giudice per ogni giudizio
     eg, k, esaurito, ev_g = st.ev_s("esito_giudice"), 0, False, None
     while True:
@@ -592,8 +589,6 @@ def comando_ordine(a):
 
 def stampa(root):
     a = analizza(root); st = a["st"]; o = []
-    if st.contesto() > st.soglia_contesto():
-        o.append(f"Contesto lungo ({st.contesto()} token, soglia {st.soglia_contesto()}): chiedi al Manager AI di riavviarti (messaggio Wire, task restart); la soglia la decide lui")
     if a["frac"] is not None and a["frac"] >= 0.8:
         o.append(f"Budget: speso {a['speso']:.2f} su {a['tetto']:.2f} ({a['frac'] * 100:.0f}%)" +
                  (": tetto raggiunto, nessun avvio: segnalalo al Manager AI con `--scelta … punto=tetto`" if a["frac"] >= 1 else ": oltre l'80%, scrivilo nel prossimo messaggio (RES), senza chiedere nulla"))
@@ -808,6 +803,8 @@ def cmd_scelta(root, testo, messaggio, campi):
     st = Stato(root)
     if not os.path.isfile(os.path.join(root, messaggio)): sys.exit(f"il file del messaggio non esiste: {messaggio}")
     if campi.get("punto") not in PUNTI: sys.exit("serve punto=<" + "|".join(PUNTI) + ">")
+    if campi["punto"] == "domande_gruppo" and not os.path.isfile(os.path.join(root, campi.get("allegato") or "")):
+        sys.exit("punto=domande_gruppo: serve allegato=<file delle voci riconciliate del Facilitatore> (esistente)")
     for k in ("alternative", "stima"):
         if not campi.get(k): sys.exit(f"serve {k}=…: le alternative con il loro effetto e la stima (se non misurata: «sconosciuta»)")
     nums = [int(m.group(1)) for e in st.reg for m in [re.match(r"S-(\d+)", str(e.get("id", "")))] if m]
@@ -933,8 +930,8 @@ def agenti_per_stato(root):
             "domande_aperte": [{"id": d.get("id"), "testo": d.get("testo"), "messaggio": d.get("messaggio")} for d in st.aperte()],
             "domande_rinviate": [{"id": d.get("id"), "testo": d.get("testo")} for d in st.rinviate()],
             "avvii_respinti": respinti, "in_corso": sorted({str(e.get("profilo")) for e in st.in_corso}),
-            "spesa": {"tetto": tetto, "speso": speso, "frazione": frac, "per_agente": cons[0].get("per_agente") if cons else None,
-                      "contesto": st.contesto() or None, "soglia_contesto": st.soglia_contesto()},
+            "spesa": {"tetto": tetto, "speso": speso, "frazione": frac, "per_agente": cons[0].get("per_agente") if cons else None},
+            "contesto": [{k: x.get(k) for k in ("agente", "file", "modello", "turni", "contesto")} for x in (cons[0].get("per_sessione") or [])] if cons else None,
             "stime": stime,
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data")} for x in st.scelte_aperte()],
             "scelte_decise": [{k: d.get(k) for k in ("id", "punto", "scelta", "legge", "parole", "data")} for d in dec]}
