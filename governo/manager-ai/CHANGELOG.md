@@ -9,13 +9,13 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
-## [0.6.0] - 2026-11-28
+## [0.5.2] - 2026-11-28
 
-Bump: MINOR (0.5.1 to 0.6.0). Change Request CR-041, decisions D-041-A and D-041-C of the Human Manager (28/11/2026). **Local candidate, not released.**
+Bump: PATCH (0.5.1 to 0.5.2). Change Request CR-041, decision D-041-C of the Human Manager (28/11/2026): only the model configuration changes. By D-041-H and D-041-I the rules and the text that worked in the pilots are not touched. **Local candidate, not released.**
 
 ### Changed
-- **D-041-C.** The AI Manager runs on `opus` at effort `high`, the configuration of pilots 7, 8 and A2 (map `_seniority/` 0.5.0); Fable 5.2 at `medium` is an alternative to measure. `profilo.json` (`ragionamento`, `seniority.nota`, Unit Cost of Opus at `high`), section 1, section 8 (limits «Modello», «Conservazione zero dei dati» and «Rifiuti» rewritten) and section 10 regenerated with attiva_profilo.py.
-- **D-041-A.** New paragraph in «Le deroghe»: the AI Manager may close against the negative outcome of an independent review only with a motivated derogation, recorded with the law that prevails and the reason (which finding it does not accept and why) and reported in the View; the negative outcome stays in the report and is not rewritten; without a recorded reason it does not close (it repeats with `ripeti` or asks the person). The derogation does not override the security gate, the spend cap or the choices reserved to the person.
+- The AI Manager runs on `opus` at effort `high`, the configuration of pilots 7, 8 and A2 (map `_seniority/` 0.5.0); Fable 5.2 at `medium` is an alternative to measure. `profilo.json` (`ragionamento`, `seniority.nota`, Unit Cost of Opus at `high`), section 1, the limits «Modello», «Conservazione zero dei dati» and «Rifiuti» of section 8, and section 10 regenerated with attiva_profilo.py. No rule, law or case changes.
+- The Guide reference stays The Eiraman Guide 1.0.0-rc.7 (candidate), unchanged.
 
 ## [0.5.1] - 2026-11-28
 

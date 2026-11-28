@@ -16,13 +16,11 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
-## [0.22.0] - 2026-11-28
-Bump: MINOR (0.21.4 to 0.22.0): an obligation is added (VERSIONING.md, section 2.2). Change Request CR-041, decision D-041-A of the Human Manager (28/11/2026). **Local candidate, not released.**
+## [0.21.5] - 2026-11-28
+Bump: PATCH (0.21.4 to 0.21.5). Change Request CR-041 (D-041-C, D-041-H, D-041-I). **Local candidate, not released.**
 
 ### Changed
-- Closure on evidence or a motivated derogation of the AI Manager: a step or a package closes on evidence; the AI Manager may close against a negative independent review only with a derogation that carries the law and the reason (which finding it does not accept and why). The Coordinator executes it only if it carries both, records it next to the negative outcome (which stays in the report and is not rewritten) and reports it in the delivery; a request without law and reason is not executed and becomes an open choice for the AI Manager. It does not override the security gate, the spend cap or the choices reserved to the person. Text in `CONTROLLORE.md` (rule 13), `RIFERIMENTO.md` (new paragraph «Chiusura su prova o deroga motivata») and `schede/deroga.md`. The tools do not change: the check on the reason belongs to the AI Manager and to the Coordinator reading the derogation; support in `passo.py` is a point for the tools.
-- `AVVIO.md`: the main session (AI Manager) runs on `opus`, effort `high` (D-041-C; was Fable 5.2 at `medium`).
-- References to the Guide: header and citations point to The Eiraman Guide 1.0.0-rc.7 (candidate), were 1.0.0-rc.6; section labels unchanged.
+- `AVVIO.md`: the main session (AI Manager) runs on `opus`, effort `high` (was Fable 5.2 at `medium`), as in pilots 7, 8 and A2. No rule, card or tool changes: by D-041-H and D-041-I the behaviour that worked in the pilots is not modified.
 
 ## [0.21.4] - 2026-11-28
 Bump: PATCH (0.21.3 to 0.21.4). Last check of `fe3feaa`. **Local candidate, not released.**

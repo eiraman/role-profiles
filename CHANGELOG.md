@@ -25,14 +25,13 @@ the version.
 
 ## [0.12.0] - 2026-11-28
 
-Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria; closure on evidence or a motivated derogation of the AI Manager), with decisions D11-D23, D26-D42, D-041-A and D-041-C of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (candidate, not measured). Depends on: tools 0.6.2 (local candidate, commit `f272e49`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (candidate, not measured). Depends on: tools 0.6.2 (local candidate, commit `f272e49`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
 
 ### Why MINOR and why breaking
 The registry takes the largest bump among the changes it releases (VERSIONING.md, section 2.2). Here the largest is a MAJOR: below 1.0.0 it bumps MINOR and is marked **breaking** (section 2.6). Reasons (the second is the MAJOR event of section 2.2; the others are context):
 - **Dependency on new tools (not by itself a MAJOR).** `seniority.json` changes schema (level by role, `rivisto_da`, `scala`, `diagnosi`, no `fallback`) and every task and profile gain fields (`tipo`, `oracolo`, `classe_rischio`, `seniority.ruolo`). `valida_profilo.py` 0.4.0 rejects the new map (`MappaNonValida`, verified), so the candidate needs tools 0.6.2; the profiles of 0.11.1 still pass the validator 0.6.2 (verified), so this alone would not be a break.
 - **A rule is removed and an obligation is reversed.** The fallback levels SD3/SD4 and the rule that an agent joins the team at the highest level of its tasks are removed; the AI Coordinator no longer asks the Human Manager for approvals and cost reviews: every approval, open choice and spend cap goes to the AI Manager, which replaces the Interpreter as the only channel with the person and may decide in its place (D26, D27).
-- **New role (a MINOR addition).** The AI Manager may close against a negative independent review, but only with a motivated derogation recorded with its reason (D-041-A). It is a role added to the registry, with the Interpreter kept as a superseded profile (nothing is deleted).
-No profile is renamed or deleted. Every profile stays **draft, not qualified**.
+The break comes from CR-033 to CR-036 (removed rules, approvals to the AI Manager), not from CR-041: the last changes (D-041-C model of the AI Manager, D-041-H and D-041-I, which leave the text of the AI Manager and of the Coordinator as it worked in the pilots) remove no rule and reverse no obligation, so the qualification as breaking stays and MINOR stays the right number. No profile is renamed or deleted. Every profile stays **draft, not qualified**.
 
 ### Release steps (not done in this candidate)
 - Set `TOOLS_REF` in `.github/workflows/validate-profiles.yml` to the commit of the published tools release (tools 0.6.2 or later). It stays at tools 0.4.0 (`420f0b0`) in this candidate, and with that pin the CI fails on every profile with `MappaNonValida`; the candidate was validated with the validator of the tools candidate `f272e49`. Publish tools before the registry.
@@ -43,14 +42,12 @@ No profile is renamed or deleted. Every profile stays **draft, not qualified**.
 - `passo.py` has no `--limite` option.
 - CR-039 (the K1 judge on the substance) and CR-040 (complete Design, real POC, acceptance criteria) have not been proved in a real pilot.
 - The summaries (riepiloghi) are written in English.
-- The text of D-041-A (closure on evidence or a motivated derogation) is in the profiles; `passo.py --deroga` still refuses `salta` and `posticipa` on the mandatory controls, so a derogation against a negative review is recorded with its reason by the AI Manager and read by the Coordinator, not enforced by the tool.
 
 ### What is not measured
 The Guide 1.0.0-rc.7 and this registry are **not measured** (Guide §15, «Measuring the method»). Only one informal comparison exists, and it is not a campaign: pilot 7 cost about 33 USD and scored 5.7; the baseline pair cost about 1.6 USD and scored 6.2. It is not a measurement campaign and must not be read as a result.
 
-### Closure and model (CR-041)
-- `controllore/` 0.22.0 and `governo/manager-ai` 0.6.0: closure on evidence or a motivated derogation of the AI Manager (D-041-A); the derogation carries the law and the reason, the negative outcome stays in the report. See each changelog.
-- `_seniority/` 0.5.0 and `governo/manager-ai` 0.6.0 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
+### Model of the AI Manager (CR-041)
+- `_seniority/` 0.5.0, `governo/manager-ai` 0.5.2 and `controllore/` 0.21.5 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. Only the model configuration changes: by D-041-H and D-041-I the rules and the text of the AI Manager and of the Coordinator that worked in the pilots are not modified. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
 
 ### Fixed (developer order, last check)
 - `controllore/` 0.21.4 (`passo.py` 0.8.4): the analyst's backlog cannot be skipped with a waiver; a long list of items to do goes in `<wp>-da-fare.md`.
@@ -177,7 +174,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 | `finops/finops-practitioner` | 0.2.1 | 0.3.0 | SD1 |
 | `finops/finops-rate-optimization` | 0.2.1 | 0.3.0 | SD1 |
 | `governo/interprete` (superseded) | — | 0.5.1 | SD4 |
-| `governo/manager-ai` | — | 0.6.0 | SD4 |
+| `governo/manager-ai` | — | 0.5.2 | SD4 |
 | `governo/revisore-ai` | 0.5.0 | 0.9.1 | SD3 |
 | `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.0 | SD3 |
 | `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.0 | SD3 |
@@ -220,7 +217,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 | `_seniority/motori-locali.json` | 0.1.1 | 0.2.0 |
 | `_modello/profilo.json` (template) | 0.2.1 | 0.2.2 |
 | `_dialetto/wire.json` | — | 0.5.1 |
-| `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.22.0 |
+| `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.21.5 |
 
 Validation: valida_profilo.py 0.6.2 (tools candidate `f272e49`) on 53 folders (50 profiles, the superseded `interprete` included, and the two Discovery templates): 53 OK.
 
