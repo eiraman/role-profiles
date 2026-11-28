@@ -16,6 +16,15 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-11-28
+Bump: PATCH (0.21.0 to 0.21.1). Pilots 7 and 8: construction stopped because `passo.py` recognised as construction packages only those with the phase written «Scale»; packages added by hand had another name, and in pilot 7 the Design packages were marked «Scoperta» (the hook copied the project phase). **Local candidate, not released.**
+
+### Fixed
+- `passo.py` 0.8.1: the phase of a package is written by the tool: `--pacchetto <id> fase=<apertura|scoperta|poc|design|costruzione|consegna> [titolo=…]`, closed list; a name outside the list is refused with the allowed ones; common synonyms (`scale`, `costruzione`, `build`, `sviluppo`, `design`, `consegna`…) are recognised and normalised to the kit's names. A package without a recognised phase shows in the state for agents (`avvisi_pacchetti`) instead of blocking silently.
+- `registra_agente.py` 0.4.3: a package opened by the hook takes its phase from its id (`WP-POC` is «POC», `WP-D` and `WP-R2` «Design e planning», `WP-S`, `WP-G`, `WP-R1` «Scoperta»), no longer from the project phase.
+- `ordine.md`, `costruzione.md`, `poc.md`, `STATO.md` aligned: the Coordinator opens construction packages with `--pacchetto`, never writing the phase by hand.
+
+
 ## [0.21.0] - 2026-11-28
 Bump: MINOR (0.20.1 to 0.21.0). Change Request CR-040, decisions D38 to D42. Human Manager: «Facciamo anche un'analisi della fase di design dopo 7 ed 8», then «Sì, apri la CR». Facts (`ANALISI-DESIGN-P7-P8.md`, `QA-PILOTA7.md`): the four blockers of the pilot 7 acceptance test are functions missing from the backlog (replacing the demo data with the real ones, deleting somebody else's booking, managing colleagues, unlocking); no role of the Design handles security and data; the POC is on paper only; the backlog has no acceptance criteria verifiable by a user; the base documents stay those of the opening. The Guide does not change. **Local candidate, not released.**
 

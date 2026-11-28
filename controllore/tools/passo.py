@@ -44,6 +44,9 @@ Uso:
       evento_revisore]); `posticipa` la rinvia fino a una condizione (`fino_a=<data>` | `finche_manca=<file>` | `finche_non=<evento>`); `ripeti` rifà un task, un ruolo o
       una fase (3, 6, 7 aprono un'altra iterazione; 8 rifà le revisioni) con gli ingressi indicati; `salta` toglie un'azione superflua (ruolo o task, mai un passo).
       `passo.py` la applica a ogni calcolo e scrive il Wire `deroga` per il Coordinatore.
+  python3 tools/passo.py --pacchetto <id> fase=<apertura|scoperta|poc|design|costruzione|consegna> [titolo=…] [avanzamento=…] [wave=…]
+      Apre o aggiorna un pacchetto in stato.json con la fase normalizzata (CR-040): la fase non si scrive a mano. I sinonimi comuni (scale, build…) si
+      accettano; un nome fuori elenco è rifiutato. Un pacchetto senza fase riconosciuta compare in `agenti.avvisi_pacchetti`.
   python3 tools/passo.py --sessione
       Stampa l'identificativo della sessione in corso (da scrivere in eiraman/.sessione-coordinatore: anche dopo un riavvio, come
       primo comando del nuovo Coordinatore; rifiuta l'identificativo del Manager AI).
@@ -68,7 +71,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.8.0"
+__version__ = "0.8.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -109,9 +112,12 @@ CRITERI_FISSI = ["Ogni bisogno della richiesta e delle risposte del Manager ha u
                  "I rischi per le persone e per i dati sono indicati."]
 ESITI_GIUDICE = ("convergente", "convergente_con_riserve", "non_convergente")
 CHIUSI = ("risposta", "risposta_ricevuta", "chiusa", "chiuso", "answered", "closed", "rinviata", "riproposta")   # rinviata: non è aperta, `passo.py` la ripropone
-FASE = {"scoperta": 0, "discovery": 0, "poc": 1, "proof of concept": 1, "prova di fattibilità": 1,
-        "design e planning": 2, "design and planning": 2, "design & planning": 2, "design e pianificazione": 2,
-        "scale": 3, "accettazione ed esercizio": 4, "acceptance and operation": 4, "acceptance and operations": 4}
+FASE = {"scoperta": 0, "discovery": 0, "apertura": 0, "opening": 0, "poc": 1, "proof of concept": 1, "prova di fattibilità": 1, "fattibilità": 1,
+        "design": 2, "design e planning": 2, "design and planning": 2, "design & planning": 2, "design e pianificazione": 2, "progettazione": 2,
+        "scale": 3, "costruzione": 3, "build": 3, "building": 3, "construction": 3, "sviluppo": 3, "implementazione": 3, "implementation": 3, "realizzazione": 3,
+        "consegna": 4, "delivery": 4, "accettazione": 4, "esercizio": 4, "accettazione ed esercizio": 4, "acceptance and operation": 4, "acceptance and operations": 4}
+FASI_CANONICHE = ("Scoperta", "POC", "Design e planning", "Scale", "Accettazione ed esercizio")      # i nomi che scrive lo strumento
+FASI_AMMESSE = ("apertura", "scoperta", "poc", "design", "costruzione", "consegna")                    # elenco chiuso del comando `--pacchetto`; i sinonimi di FASE si normalizzano
 
 Avvio = collections.namedtuple("Avvio", "ruolo task desc wp evento giro out ins modello")
 
@@ -160,6 +166,37 @@ def jf(p):
 
 def fase(p):
     return FASE.get(" ".join(str(p.get("fase") or "").lower().split()))
+
+
+def fase_per_id(wp):
+    """Fase di un pacchetto dal suo id, quando l'id la dice (CR-040): la scrive lo strumento, non il Coordinatore a mano. None se l'id non la dice."""
+    w = str(wp or "")
+    if w.startswith(("WP-S", "WP-G", "WP-R1")): return FASI_CANONICHE[0]
+    if w.startswith("WP-POC"): return FASI_CANONICHE[1]
+    if w.startswith(("WP-D", "WP-R2")): return FASI_CANONICHE[2]
+    return None
+
+
+def cmd_pacchetto(root, pid, campi):
+    """Apre o aggiorna un pacchetto in `eiraman/stato.json` con una fase di un elenco chiuso (CR-040). I sinonimi più comuni si normalizzano."""
+    richiedi_eiraman(root)
+    f = " ".join(str(campi.get("fase") or "").lower().split())
+    if FASE.get(f) is None:
+        sys.exit(f"fase «{campi.get('fase')}» non ammessa. Ammesse: {', '.join(FASI_AMMESSE)} (e i sinonimi più comuni: scale, build, discovery, design e planning, accettazione ed esercizio…)")
+    sp = os.path.join(root, "eiraman", "stato.json")
+    s = jf(sp)
+    if not s: sys.exit("manca eiraman/stato.json")
+    pk = s.setdefault("pacchetti", [])
+    p = next((x for x in pk if isinstance(x, dict) and x.get("id") == pid), None)
+    if p is None:
+        p = {"id": pid, "avanzamento": "da fare"}; pk.append(p)
+    p["fase"] = FASI_CANONICHE[FASE[f]]
+    for k in ("titolo", "avanzamento", "wave", "descrizione", "tecnico"):
+        if campi.get(k): p[k] = campi[k]
+    with open(sp + ".tmp", "w", encoding="utf-8") as fo: json.dump(s, fo, ensure_ascii=False, indent=2)
+    os.replace(sp + ".tmp", sp)
+    print(f"pacchetto {pid}: fase «{p['fase']}»")
+    return 0
 
 
 def chiuso(p):
@@ -1290,6 +1327,7 @@ def agenti_per_stato(root):
                              ripresa=("da fare: la data è passata, riprendi l'azione (Wire al Coordinatore)" if d.get("tipo") == "posticipa" and d.get("fino_a") and d not in st.posticipate() else None))
                         for d in st.der],
             "stime": stime, "avvisi_backlog": controlla_backlog(st),
+            "avvisi_pacchetti": [f"{p['id']}: fase «{p.get('fase')}» non riconosciuta: aggiornala con `passo.py --pacchetto {p['id']} fase=<{'|'.join(FASI_AMMESSE)}>`" for p in st.pk if fase(p) is None],
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data")} for x in st.scelte_aperte()],
             "scelte_decise": [{k: d.get(k) for k in ("id", "punto", "scelta", "legge", "parole", "data")} for d in dec]}
 
@@ -1331,6 +1369,12 @@ def main(a):
         import fine_turno
         if s in fine_turno.sessione_manager_ai(root): sys.exit("questa è la sessione del Manager AI, non quella del Coordinatore AI: non scrivo il suo identificativo")
         print(s); return 0
+    if a and a[0] == "--pacchetto" and len(a) >= 2:
+        campi = {}
+        for x in a[2:]:
+            if "=" not in x: sys.exit(f"«{x}»: scrivi chiave=valore")
+            k, v = x.split("=", 1); campi[k] = v
+        return cmd_pacchetto(root, a[1], campi)
     if a and a[0] == "--deroga" and len(a) >= 2:
         campi = {}
         for x in a[2:]:

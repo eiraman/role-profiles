@@ -32,7 +32,7 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.2"
+__version__ = "0.4.3"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -194,6 +194,8 @@ def pre(ev, base, eir):
                 elif wp.startswith("WP-R"):                                                    # verifiche del Revisore AI: fase di ciascun evento
                     titolo = "Verifica del Revisore AI (%s)" % wp[3:]
                     fs = {"WP-R1": "Scoperta", "WP-R2": "Design e planning"}.get(wp, "Scale")
+                import passo
+                fs = passo.fase_per_id(wp) or fs                                               # CR-040: la fase la dice l'id (WP-POC, WP-D…), non la fase del progetto scritta a mano
                 p = {"id": wp, "titolo": titolo, "fase": fs, "avanzamento": "in corso",
                      "tecnico": "aperto", "squad": [], "creato_da": "ambiente"}
                 pk.append(p)

@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (pilots 7 and 8, package phases)
+- `controllore/` 0.21.1 (`passo.py` 0.8.1, `registra_agente.py` 0.4.3): the phase of a package is written by the tool (`--pacchetto`, closed list, synonyms normalised, warning in the state for agents). See its changelog.
+
 ### Changed (CR-040, complete Design, real POC, acceptance criteria, D38 to D42)
 - `controllore/` 0.21.0 (`passo.py` 0.8.0), `analisi-funzionale/analista-funzionale` 0.6.0, `governo/revisore-sicurezza` 0.6.0, `governo/revisore-privacy` 0.6.0, `analisi-funzionale/tester-funzionale` 0.4.0: backlog with administration and data functions and user-verifiable criteria, backlog review by the security and privacy reviewers, real POC (or skipped with a waiver), tests from the criteria, base documents updated from the Design. See each changelog.
 
