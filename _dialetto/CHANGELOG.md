@@ -7,6 +7,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28 (candidata locale, non pubblicata)
+
+Bump: MINOR (a limit changes, VERSIONING.md 2.2). CR-037 (D30, complete inputs): `limiti.campo_caratteri_IN` 2400, so an order lists every file the role needs; the other fields keep 800. `valida_wire.py` 0.6.2 reads per-field limits.
+
 ## [0.4.3] - 2026-11-28 (candidata locale, non pubblicata)
 
 Bump: PATCH. Reverted: the task `restart` is back in the closed list of the Coordinator's tasks to the AI Manager (Human Manager: «Rimuovi dalla change la modifica sulla soglia il Manager AI la sta gestendo bene»).

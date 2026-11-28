@@ -16,6 +16,17 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-11-28
+Bump: MINOR (0.17.5 to 0.18.0): procedure, tools and cards change. Change Request CR-037, decisions D29 and D30, after the analysis of the Discovery of bench pilot 7 (33 runs, 16.7 euros; 12% to exploration, 63% governance, 25% controls; three formal K1 rejections; two correction rounds that did not change the product, one of which lost a decision of the Manager; three times an agent lacked inputs). Human Manager: «Facciamo la modifica che suggerisci ma le domande vanno al manager AI. Trasformiamolo in un processo iterativo sia questo che tutti gli altri step di design. E' il manager AI nel caso a giudicare che servono integrazioni.» The Guide does not change. **Local candidate, not released.**
+
+### Changed
+- **Discovery and Design as iterations (D29).** `passo.py` 0.5.0 replaces the fixed sequence of the Discovery (plan, question round, divergence, collection, reformulation, packages, reviewers, judge) with iterations: one round of a few members, one synthesis of the Facilitator, one check (K1 judge and security and privacy reviewers, once, in parallel) and the decision of the AI Manager, `integra` or `chiudi` (`decisione_manager_ai punto=iterazione_scoperta`). `integra` opens another iteration with the previous synthesis and the decision in `IN`; `chiudi` leads to the final report and R1. The same for Design and planning (`iterazione_design`, one round of the Squad) and for a negative POC (`iterazione_poc`). The decision writes `eiraman/evidenze/decisione-<punto>-<n>.md` (reason, answers, law or words). The members of an iteration are proportioned by the tool to the size of the project (class 1 small: Business Analyst and UX designer), or by `limiti.ruoli_iterazione` in `stato.json`, which the AI Manager can change.
+- **Group questions go to the AI Manager (D29).** They are in the synthesis; the AI Manager answers where it can and takes to the person only what it cannot assume. `gate_domande` and `punto=domande_gruppo` are dropped (the choice is the end of the iteration). Mandate: `approva` or `rivedi`.
+- **Proportion of the checks (D30).** The K1 judge stays, once per iteration, on the **content** (every need covered, every decision tied to the Manager's words); traceability among members and the written agreement are notes. Security and privacy reviewers once per iteration on the synthesis. No automatic correction rounds: `GIRI_CORREZIONE` and the correction branch are removed; the judge's outcome is an input of the AI Manager's decision. The fixed criteria of the Discovery are the two content ones.
+- **Complete inputs (D30).** `passo.py --ordine` compiles `IN` with every file the role needs in the iteration (request, criteria, plan, previous synthesis, contributions, the Manager's answers `manager/risposta-NN.md`, the AI Manager's decisions). `_dialetto` 0.5.0: `IN` up to 2400 characters (`valida_wire.py` 0.6.2); the other fields keep 800.
+- `vista_manager.py` 0.4.3: the tree shows iterations. `scoperta.md` rewritten; `design.md`, `poc.md`, core, `RIFERIMENTO.md` (paragraph of precedence in §3 bis), `STATO.md`, `QUALIFICAZIONE.md` aligned; `revisore-ai.md` (R1).
+
+
 ## [0.17.5] - 2026-11-28
 Bump: PATCH (0.17.4 to 0.17.5). CR-036. **Local candidate, not released.**
 

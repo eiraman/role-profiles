@@ -1,5 +1,5 @@
 {
-  "versione": "0.4.3",
+  "versione": "0.5.0",
   "data": "2026-11-28",
   "nome": "Eiraman Wire",
   "alias": {"interprete": "manager-ai"},
@@ -11,7 +11,7 @@
   "simboli": {"=": "is, equals", "&": "and", "|": "or", "→": "then, leads to, action", "?": "unknown", "≠": "differs", "<": "less than", ">": "more than", "#": "id"},
   "simboli_vietati": ["!", "!!", "✓", "✗", "∅", "~", "^"],
   "abbreviazioni": ["cfg", "req", "resp", "impl", "sec", "dep", "env", "auth", "perm", "dir", "fn", "arg", "doc", "spec", "ver", "prod", "dev", "max", "min", "n"],
-  "limiti": {"campo_caratteri": 800, "messaggio_caratteri": 4000},
+  "limiti": {"campo_caratteri": 800, "campo_caratteri_IN": 2400, "messaggio_caratteri": 4000},
   "mittenti": ["coordinator", "manager-ai", "interprete", "ambiente"],
   "lingua": {"istruzioni": "en", "citazioni": "lingua originale, fra virgolette"},
   "separatore_elementi": " ; ",

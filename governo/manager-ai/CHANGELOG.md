@@ -9,6 +9,14 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+Bump: MINOR (0.2.4 to 0.3.0): new cases (CR-037, D29 and D30). Human Manager: «Facciamo la modifica che suggerisci ma le domande vanno al manager AI. Trasformiamolo in un processo iterativo sia questo che tutti gli altri step di design. E' il manager AI nel caso a giudicare che servono integrazioni.» **Local candidate, not released.**
+
+### Added
+- Case 18: at the end of an iteration of the Discovery, Design or POC the AI Manager answers the group's questions itself where it can, takes to the person only what it cannot assume, and decides `integra` or `chiudi` with the laws: a need not covered or a decision without the Manager's words weighs for another iteration, a merely formal remark of the judge does not; an iteration more costs (law 3) and weighs against if it does not change the result. Qualification case 11. As a case, not a rule (decision 8.3 of CR-035).
+
+
 ## [0.2.4] - 2026-11-28
 
 Bump: PATCH. **Reverted** (Human Manager: «Rimuovi dalla change la modifica sulla soglia il Manager AI la sta gestendo bene»): «Le sessioni dei Coordinatori», case 16 and qualification case 8 are back as in 0.2.1 (the Coordinator asks for the restart over 150.000 tokens, a value the AI Manager can change), with one addition: the context of every session is also in `stato.json`, `agenti.contesto`. The View without «token» and the project tree stay. **Local candidate, not released.**

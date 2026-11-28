@@ -2,6 +2,8 @@
 
 Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata**
 
+**CR-037 (D29, D30).** La Scoperta e il Design sono iterativi: dove i casi seguenti parlano di otto ruoli, giri fissi, giri di correzione dopo un esito negativo del giudice o di domande del gruppo portate al Manager umano, si legge: iterazioni piccole (Facilitatore e pochi membri), giudice e revisori una volta per iterazione sul contenuto, nessun giro di correzione automatico, domande del gruppo al Manager AI, che decide `integra` o `chiudi`.
+
 **CR-036 (D26).** Dove i casi seguenti dicono che il Coordinatore AI chiede, porta o presenta al Manager umano un'approvazione, un Do o una conferma, si legge: registra una scelta aperta per il Manager AI, che decide lui o chiede alla persona. Il Coordinatore AI non chiede approvazioni né rivede i costi in nessuna fase.
 
 Questo file contiene gli attuali §8 «Qualificazione» e §9 «Audit del principio di contesto» del profilo, spostati dal testo di lavoro del Coordinatore AI: non servono all'esecuzione. Li usano la qualificazione, il Revisore AI e chi mantiene il profilo. I rimandi «§N» dei punti seguenti riguardano la numerazione storica del testo di riferimento (`RIFERIMENTO.md`).

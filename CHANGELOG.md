@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Changed (CR-037, Discovery and Design as iterations, D29 and D30)
+- `controllore/` 0.18.0 (`passo.py` 0.5.0, `vista_manager.py` 0.4.3), `governo/manager-ai` 0.3.0 (case 18), `_dialetto/` 0.5.0 (`IN` 2400 characters), `analisi-funzionale/facilitatore-design-thinking` 0.9.1, `governo/revisore-ai` 0.8.2: Discovery and Design in small iterations decided by the AI Manager (`integra` or `chiudi`); group questions to the AI Manager; K1 once per iteration on the content; no automatic correction rounds; complete inputs. See each changelog.
+
 ### Fixed (CR-036, independent review)
 - **Reverted:** the withdrawal of the context threshold from the Coordinator (`controllore/` 0.17.5, `governo/manager-ai` 0.2.4, `_dialetto/` 0.4.3). Kept: group questions as an open choice, `agenti.contesto`, no «token» in the View.
 - `controllore/` 0.17.4 (`vista_manager.py` 0.4.2, `consumi.py` 0.2.2) and `governo/manager-ai` 0.2.3: the View ends with the project tree (phases, tasks, teams), generated from the files. See each changelog.
