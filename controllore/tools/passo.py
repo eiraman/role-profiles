@@ -71,7 +71,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.8.2"
+__version__ = "0.8.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -715,6 +715,32 @@ def passo(st):
     return 10, "Fine", "", "", [], []
 
 
+def voci_non_coperte(root, backlog, precedente):
+    """Voci del backlog (righe puntate) senza una prova o un file corrispondente (CR-040, D41 esteso): per ogni voce si cercano le sue parole (più di tre lettere)
+    nell'uscita precedente dello stesso ordine e nei file di `consegna/`; coperta se ne compare almeno la metà. Ritorna (voci non coperte, voci totali) o None
+    se non riesce a ricavarle (nessuna voce puntata)."""
+    try: t = open(os.path.join(root, backlog), encoding="utf-8").read()
+    except OSError: return None
+    voci = [re.sub(r"[*_`]", "", m.group(1)).strip() for m in re.finditer(r"^\s*(?:[-*]|\d+[.)])\s+(.+)$", t, re.M)]
+    voci = [v for v in voci if len(v) > 3][:40]
+    if not voci: return None
+    pool = ""
+    for f in ([precedente] if precedente else []):
+        try: pool += open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
+        except OSError: pass
+    for f in glob.glob(os.path.join(root, "consegna", "**", "*"), recursive=True)[:200]:
+        if os.path.isfile(f):
+            pool += " " + os.path.relpath(f, root)
+            try: pool += " " + open(f, encoding="utf-8", errors="replace").read(20000)
+            except OSError: pass
+    pool = pool.lower()
+    nc = []
+    for v in voci:
+        parole = [w for w in re.findall(r"[a-zàèéìòù0-9]{4,}", v.lower())]
+        if not parole or sum(1 for w in parole if w in pool) * 2 < len(parole): nc.append(v)
+    return nc, len(voci)
+
+
 def controlla_backlog(st):
     """Avvisi sul backlog del Design (CR-040, D38): la sezione «Amministrazione e dati» e i criteri di accettazione «da utente». Non ferma nulla: va nello stato per gli agenti."""
     des = st.wp_fase(2)
@@ -968,6 +994,19 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     md = {"informativa": "informative", "bloccante": "blocking"}.get(str(st.modalita() or "").lower())
     if md: must += f" ; classification mode: {md}"
     outs = [out] + [p for p in (prof or {}).get("scritture_consentite", []) if isinstance(p, str)]
+    if re.search(r"developer", ruolo):      # lo sviluppatore riceve il backlog e ciò che manca (D41 esteso): il secondo giro non rifà ciò che c'è
+        des = st.wp_fase(2); wpd = des[0]["id"] if des else "WP-D-01"
+        bl = calc_out("analista-funzionale", wpd, "T06", "giro%d" % st.iterazione("design")[0])
+        prec = out if os.path.isfile(os.path.join(root, out)) else None
+        if os.path.isfile(os.path.join(root, bl)): ins.append(bl)
+        if prec: ins.append(prec)
+        r_ = voci_non_coperte(root, bl, prec)
+        if r_ and r_[0]:
+            lista = " , ".join(re.sub(r"[;!~^✓✗∅]", ",", v)[:90] for v in r_[0])
+            if len(lista) > 480: lista = lista[:480].rsplit(" , ", 1)[0] + f" , (+{len(r_[0])} items in total, see the backlog)"
+            must += f" ; build only the backlog items not yet covered ({len(r_[0])} of {r_[1]}): {lista} ; do not redo what exists"
+        elif r_: must += " ; every backlog item looks covered: verify against the acceptance criteria and report"
+        else: must += " ; build the whole backlog: complete the items not yet built"
     if ruolo == "tester-funzionale":      # i criteri di accettazione del backlog sono i test del tester (CR-040, D41)
         des = st.wp_fase(2); wpd = des[0]["id"] if des else "WP-D-01"
         bl = calc_out("analista-funzionale", wpd, "T06", "giro%d" % st.iterazione("design")[0])

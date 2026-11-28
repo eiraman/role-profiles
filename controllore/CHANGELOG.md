@@ -16,6 +16,13 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.21.3] - 2026-11-28
+Bump: PATCH (0.21.2 to 0.21.3). Pilot 8: the developer made a second empty round, re-checking what was done and writing no pages, access, list upload or start command, because the order did not say what was missing (with CR-040 the backlog reached the tester, not the developer). **Local candidate, not released.**
+
+### Fixed
+- `passo.py` 0.8.3 (D41 extended): `--ordine <developer>` puts in `IN` the Design backlog and, if it exists, the previous output of the same order; in `MUST` it lists the backlog items not yet covered, derived by the tool by comparing each bulleted item with the previous output and the files in `consegna/` (an item is covered when at least half of its words appear there). When it cannot derive them it says «build the whole backlog: complete the items not yet built». `costruzione.md` and `python-developer` 0.4.0 aligned.
+
+
 ## [0.21.2] - 2026-11-28
 Bump: PATCH (0.21.1 to 0.21.2). Independent review of `08d01b6`, `83ef3a7`, `1e08290`; the Guide does not change. **Local candidate, not released.**
 

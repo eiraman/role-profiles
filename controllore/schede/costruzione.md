@@ -4,7 +4,7 @@
 
 **Wave.** Ogni unità di lavoro è una Wave con obiettivo, Work Package, budget, durata massima e criterio di uscita. Prima di eseguire registri per ogni pacchetto la scheda (Guida §9): criteri eseguibili, verificatore, livello minimo di indipendenza, tentativi consentiti. L'ordine di costruzione parte da un percorso minimo che attraversa Backbone, Brain e interfacce essenziali, poi il Backbone completo.
 
-**Test dai criteri (CR-040, D41).** I criteri di accettazione del backlog sono i test del tester funzionale, eseguiti sulle schermate o con richieste HTTP come le farebbe l'utente; `passo.py --ordine tester-funzionale` porta il backlog in `IN`. Un criterio senza test è una prova mancante.
+**Test dai criteri (CR-040, D41).** I criteri di accettazione del backlog sono i test del tester funzionale, eseguiti sulle schermate o con richieste HTTP come le farebbe l'utente; `passo.py --ordine tester-funzionale` porta il backlog in `IN`. Anche l'ordine allo sviluppatore porta il backlog e l'uscita precedente dello stesso pacchetto, e in `MUST` le voci non ancora coperte, che lo strumento ricava confrontando il backlog con i file di consegna: un secondo giro non rifà ciò che esiste. Un criterio senza test è una prova mancante.
 
 **Delega.** Per ogni pacchetto: apri il Work Package con `python3 tools/passo.py --pacchetto <id> fase=costruzione titolo="…"` (non a mano in `stato.json`); avvia l'esecutore con `ordine.md` (subagente, sessioni parallele o motori esterni ammessi dal mandato); il tester o revisore (`revisione.md`) riceve requisiti, contratti, dati e risultati attesi, non la discussione dell'esecutore; i pacchetti indipendenti possono andare in parallelo e **due agenti non scrivono mai sugli stessi file**. Context RACI e abstract: `contesto.md`.
 

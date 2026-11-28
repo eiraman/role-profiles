@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (pilot 8, empty second round of the developer)
+- `controllore/` 0.21.3 (`passo.py` 0.8.3) and `sviluppo/python-developer` 0.4.0: the order to the developer carries the backlog, the previous output and the items not yet covered.
+
 ### Fixed (CR-040, independent review)
 - `controllore/` 0.21.2 (`passo.py` 0.8.2, `registra_agente.py` 0.4.4): the POC is not skipped (Guide §8), the exact command at step 8 without packages, the Wave gate before construction in the hook. See its changelog.
 
