@@ -25,9 +25,20 @@ Uso:
   python3 tools/passo.py --domanda "<testo>" <file del messaggio al Manager>
       Registra in domande.jsonl una domanda mandata al Manager (passo corrente e file del messaggio). Una domanda ferma il
       turno solo se è registrata così.
+  python3 tools/passo.py --domanda "<testo>" <file del messaggio> [--riproposta <id>]
+      (vedi sopra) Con `--riproposta D-006` la domanda rinviata D-006 passa a «riproposta»: è nel messaggio.
   python3 tools/passo.py --risposta <id domanda> <file della risposta>
+  python3 tools/passo.py --risposta <id domanda> esito=rinviata [<file della risposta>]
+      Il Manager umano ha respinto o rinviato la domanda («rifatemele dopo»): non dà ATTESA; `passo.py` la ripropone
+      come cosa da mettere nel messaggio successivo (CR-035, pilota 5, punto 1).
   python3 tools/passo.py --sessione
       Stampa l'identificativo della sessione in corso (da scrivere in eiraman/.sessione-coordinatore).
+  python3 tools/passo.py --sessione-manager [<identificativo>...]
+      Scrive in eiraman/.sessione-manager-ai gli identificativi della sessione del Manager AI, uno per riga (quelli dati, per
+      esempio anche il `local_…` dell'app; senza argomenti, quello della sessione in corso): con quel file `tools/permessi.py`
+      lo lascia scrivere nel kit e `controlla_messaggio.py` sa a chi vanno i messaggi del Coordinatore.
+
+Non genera più la Vista del Manager: la scrive il Manager AI (CR-035, sezione 5).
 
 Legge: eiraman/registro.jsonl (punti di controllo), eiraman/ambiente.jsonl (esecuzioni, stalli, consumi: li scrive solo
 l'ambiente), eiraman/stato.json, eiraman/domande.jsonl, la mappa role-profiles/_seniority/seniority.json e i profili.
@@ -40,7 +51,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -48,7 +59,8 @@ STIMA = "22 avvii, 3-8 USD (stima non misurata); fino a 10 avvii in più per ogn
 GIRI_CORREZIONE = 2          # giri di correzione dopo un esito negativo del giudice K1 (decisione del Manager, 27/11/2026)
 SCALA_MODELLI = ("haiku", "sonnet", "opus")
 SCADENZA_AGENTE = 900         # secondi: oltre, un agente senza file di uscita è dato per fallito (si propone il retry)
-SOGLIA_CONTESTO = 150000     # token oltre i quali il Coordinatore chiede il riavvio (C4)
+SOGLIA_CONTESTO = 90000      # token oltre i quali il Coordinatore chiede il riavvio (C4): Haiku 5.5 costa cinque volte tanto oltre i 100.000 (CR-035, B3)
+LIMITE_DOMANDE = 5           # domande per messaggio al Manager umano, se `stato.json` non dice altro (`limiti.domande_per_messaggio`)
 FAC, SIC, PRI, JUD = "facilitatore-design-thinking", "revisore-sicurezza", "revisore-privacy", "giudice-k1"
 # (gruppo, [(ruolo, task, giro, descrizione in inglese)]): i gruppi si fanno in ordine; dentro un gruppo gli avvii sono
 # indipendenti. Ogni voce ha un file di uscita proprio: eiraman/evidenze/<wp>-<ruolo>-<task>-<giro>.md
@@ -80,7 +92,7 @@ SCELTE_SCOPERTA = ("approva", "rilancia")
 CRITERI_FISSI = ["Una porta dichiarata (a una o a due vie) per ogni Decisione proposta.",
                  "Un valore proposto, o «non applicabile», per ogni materia riservata.",
                  "Al massimo cinque scelte non reversibili."]
-CHIUSI = ("risposta", "risposta_ricevuta", "chiusa", "chiuso", "answered", "closed")
+CHIUSI = ("risposta", "risposta_ricevuta", "chiusa", "chiuso", "answered", "closed", "rinviata", "riproposta")   # rinviata: non è aperta, `passo.py` la ripropone
 FASE = {"scoperta": 0, "discovery": 0, "poc": 1, "proof of concept": 1, "prova di fattibilità": 1,
         "design e planning": 2, "design and planning": 2, "design & planning": 2, "design e pianificazione": 2,
         "scale": 3, "accettazione ed esercizio": 4, "acceptance and operation": 4, "acceptance and operations": 4}
@@ -165,7 +177,7 @@ def prossimo_wire(root):
     for f in glob.glob(os.path.join(root, "eiraman", "wire", "*")):
         m = re.match(r"(\d+)", os.path.basename(f))
         if m: n = max(n, int(m.group(1)))
-    return f"eiraman/wire/{n + 1:04d}-coordinator-to-interprete.md"
+    return f"eiraman/wire/{n + 1:04d}-coordinator-to-manager-ai.md"
 
 
 def file_con_prefisso(root, cartella, prefisso):
@@ -279,6 +291,10 @@ class Stato:
 
     def aperte(self):
         return [d for d in self.dom if not d.get("risposta") and str(d.get("stato") or "").lower() not in CHIUSI]
+
+    def rinviate(self):
+        """Domande che il Manager umano ha respinto o rinviato e che il Coordinatore non ha ancora rimesso in un messaggio."""
+        return [d for d in self.dom if str(d.get("stato") or "").lower() == "rinviata"]
 
     def aperte_valide(self, n):
         """Domande che fermano il turno: registrate con `--domanda` al passo corrente, con il file del messaggio presente."""
@@ -461,9 +477,7 @@ def analizza(root):
     st = Stato(root)
     n, nome, sch, manca, avvii, extra = passo(st)
     extra = list(extra)
-    rs = bool(st.stalli(n)) and n < 10 and not file_con_prefisso(root, "revisore", "RS-%d" % n)
-    if rs:      # analisi dello stallo del Revisore AI (RS): una per passo; l'ambiente ha già scritto il rapporto STALLO-…
-        avvii = list(avvii) + [A("revisore-ai", "T12", "RS: stall analysis at step %d" % n, "WP-RS", evento="RS:%d" % n)]
+    rs = False   # l'analisi di uno stallo (RS) non è più un passo obbligato del Coordinatore: la fa il Manager AI, che può chiederla al Revisore AI (CR-035, sezione 7)
     in_corso_out = {o for e in st.in_corso for o in st._outs(e)}
     avvii = [a for a in avvii if a.out not in in_corso_out]            # già partiti: non si avviano due volte
     tetto, speso, frac = st.budget()
@@ -482,7 +496,7 @@ def analizza(root):
     elif st.in_corso: esito = "ATTESA consegna di: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso}))
     elif ap: esito = "ATTESA risposta del Manager a: " + "; ".join(str(d.get("id") or d.get("testo") or "?")[:40] for d in ap[:3])
     else: esito = "ESEGUI"
-    return dict(n=n, nome=nome, scheda=sch, manca=manca, avvii=avvii, extra=extra, esito=esito, st=st, rs=rs and bool(avvii),
+    return dict(n=n, nome=nome, scheda=sch, manca=manca, avvii=avvii, extra=extra, esito=esito, st=st, rs=rs and bool(avvii), rinviate=st.rinviate(),
                 tetto=tetto, speso=speso, frac=frac)
 
 
@@ -492,9 +506,8 @@ def comando_ordine(a):
 
 def stampa(root):
     a = analizza(root); st = a["st"]; o = []
-    if a["rs"]: o.append("STALLO: avvia il Revisore AI (ordine qui sotto, una sola volta per passo; il rapporto di stallo lo ha scritto l'ambiente)")
     if st.contesto() > SOGLIA_CONTESTO:
-        o.append("Contesto lungo: chiedi all'Interprete di riavviarti (messaggio Wire, task restart)")
+        o.append("Contesto lungo: chiedi al Manager AI di riavviarti (messaggio Wire, task restart)")
     if a["frac"] is not None and a["frac"] >= 0.8:
         o.append(f"Budget: speso {a['speso']:.2f} su {a['tetto']:.2f} ({a['frac'] * 100:.0f}%)" + (": tetto raggiunto, nessun avvio" if a["frac"] >= 1 else ": oltre l'80%"))
     o.append(f"PASSO {a['n']} · {a['nome']}" + (f" · scheda: {a['scheda']}" if a["scheda"] else ""))
@@ -513,6 +526,9 @@ def stampa(root):
     o += a["extra"][:8]
     ap = st.aperte_valide(a["n"])
     o.append("Domande aperte al Manager: " + (str(len(ap)) if ap else "nessuna"))
+    for d in a["rinviate"][:5]:
+        o.append(f"Da riproporre nel messaggio successivo al Manager (rinviata, non dà ATTESA): {d.get('id')} «{str(d.get('testo'))[:70]}» " +
+                 f"(poi: passo.py --domanda \"<testo>\" <file> --riproposta {d.get('id')})")
     nr = len(st.aperte()) - len(ap)
     if nr: o.append(f"Domande aperte non registrate con --domanda al passo corrente: {nr} (non fermano il turno)")
     fl = [e for e in st.fallite if any(x.out in st._outs(e) for x in a["avvii"])]
@@ -571,7 +587,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     out = calc_out(ruolo, wp, task, giro, evento)
     if ev and ev[0] in EVENTO_REVISORE:
         ins += ["eiraman/registro.jsonl", "eiraman/ambiente.jsonl", "eiraman/stato.json", "eiraman/domande.jsonl", "eiraman/wire/", "eiraman/security-report.md",
-                "eiraman/interprete/registro.jsonl", "manager/"] + [f"eiraman/evidenze/{c}" for c in camp]
+                "eiraman/interprete/registro.jsonl", "eiraman/vista/manager.md", "manager/"] + [f"eiraman/evidenze/{c}" for c in camp]
         if ev[0] == "RS":
             ins += sorted(os.path.relpath(f, root) for f in glob.glob(os.path.join(root, "eiraman", "revisore", "STALLO-%s-*" % (ev[1] if len(ev) > 1 else "")))) + \
                    ["CONTROLLORE.md", "schede/", "RIFERIMENTO.md", "tools/", "guide/"]
@@ -605,21 +621,11 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     return 0
 
 
-def rigenera_vista(root):
-    vm = os.path.join(HERE, "vista_manager.py")
-    if os.path.exists(vm) and os.path.isdir(os.path.join(root, "eiraman")) and os.path.exists(os.path.join(root, "eiraman", "stato.json")):
-        try:
-            subprocess.run([sys.executable, "-I", vm, root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-        except Exception:
-            pass
-
-
 def scrivi_evento(root, nome, campi, fonte="coordinatore"):
     d = {"evento": nome, "fonte": fonte, "data": ora()}
     d.update(campi)
     with open(os.path.join(root, "eiraman", "registro.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(d, ensure_ascii=False) + "\n")
-    rigenera_vista(root)
     return d
 
 
@@ -680,36 +686,98 @@ def cmd_criteri(root, piano):
     return 0
 
 
-def cmd_domanda(root, testo, messaggio):
+def riscrivi_domande(path, cambia):
+    """Riscrive domande.jsonl applicando `cambia(d)` a ogni domanda; ritorna le domande cambiate."""
+    righe, cambiate = [], []
+    for r in open(path, encoding="utf-8"):
+        if not r.strip(): continue
+        try: d = json.loads(r)
+        except Exception: righe.append(r.rstrip("\n")); continue
+        if isinstance(d, dict) and cambia(d): cambiate.append(d)
+        righe.append(json.dumps(d, ensure_ascii=False))
+    with open(path, "w", encoding="utf-8") as f: f.write("\n".join(righe) + "\n")
+    return cambiate
+
+
+def cmd_domanda(root, testo, messaggio, riproposta=None):
     richiedi_eiraman(root)
     st = Stato(root)
     if not os.path.isfile(os.path.join(root, messaggio)): sys.exit(f"il file del messaggio non esiste: {messaggio}")
     n = passo(st)[0]
     nums = [int(m.group(1)) for d in st.dom for m in [re.match(r"D-(\d+)", str(d.get("id", "")))] if m]
     d = {"id": "D-%03d" % (max(nums, default=0) + 1), "data": ora()[:10], "testo": testo, "stato": "aperta", "passo": n,
-         "messaggio": messaggio, "addressee": "Manager (via Interprete)"}
+         "messaggio": messaggio, "addressee": "Manager (via Manager AI)"}
+    if riproposta and not any(x.get("id") == riproposta and str(x.get("stato") or "").lower() == "rinviata" for x in st.dom):
+        sys.exit(f"{riproposta} non è una domanda rinviata")
+    norm = lambda t: " ".join(str(t).lower().split())
     with open(os.path.join(st.eir, "domande.jsonl"), "a", encoding="utf-8") as f: f.write(json.dumps(d, ensure_ascii=False) + "\n")
-    rigenera_vista(root)
-    print(f"domanda {d['id']} registrata al passo {n}")
+    # una domanda rinviata rimessa nel messaggio (id dato, o stesso testo) non resta da riproporre
+    chiuse = riscrivi_domande(os.path.join(st.eir, "domande.jsonl"), lambda x: (
+        str(x.get("stato") or "").lower() == "rinviata" and (x.get("id") == riproposta or norm(x.get("testo")) == norm(testo))
+        and x.update(stato="riproposta", riproposta_da=d["id"], data_riproposta=ora()) is None))
+    print(f"domanda {d['id']} registrata al passo {n}" + (f"; riproposta: {', '.join(x['id'] for x in chiuse)}" if chiuse else ""))
     return 0
 
 
-def cmd_risposta(root, did, rif):
+def cmd_risposta(root, did, resto):
     richiedi_eiraman(root)
+    esito = next((x.split("=", 1)[1] for x in resto if x.startswith("esito=")), None)
+    files = [x for x in resto if not x.startswith("esito=")]
+    if esito not in (None, "rinviata"): sys.exit("esito ammesso: `esito=rinviata` (domanda respinta o rinviata dal Manager)")
+    if esito is None and len(files) != 1: sys.exit("uso: passo.py --risposta <id domanda> <file della risposta> | esito=rinviata [<file>]")
+    if len(files) > 1: sys.exit("un solo file della risposta")
+    rif = files[0] if files else None
     p = os.path.join(root, "eiraman", "domande.jsonl")
-    righe, trovata = [], False
-    for r in open(p, encoding="utf-8"):
-        if not r.strip(): continue
-        try: d = json.loads(r)
-        except Exception: righe.append(r.rstrip("\n")); continue
-        if isinstance(d, dict) and d.get("id") == did:
-            d["stato"], d["risposta"], d["data_risposta"], trovata = "risposta", rif, ora(), True
-        righe.append(json.dumps(d, ensure_ascii=False))
-    if not trovata: sys.exit(f"domanda {did} non trovata")
-    with open(p, "w", encoding="utf-8") as f: f.write("\n".join(righe) + "\n")
-    rigenera_vista(root)
-    print(f"domanda {did} chiusa")
+    def cambia(d):
+        if d.get("id") != did: return False
+        if esito == "rinviata":
+            d["stato"], d["data_rinvio"] = "rinviata", ora()
+            if rif: d["rinviata_con"] = rif
+        else:
+            d["stato"], d["risposta"], d["data_risposta"] = "risposta", rif, ora()
+        return True
+    if not riscrivi_domande(p, cambia): sys.exit(f"domanda {did} non trovata")
+    print(f"domanda {did} " + ("rinviata: passo.py la ripropone nel messaggio successivo" if esito else "chiusa"))
     return 0
+
+
+def agenti_per_stato(root):
+    """Stato per gli agenti (CR-035, proposta sezione 5.1): ciò che serve a un agente e non a una persona, ricavato dai registri."""
+    a = analizza(root); st = a["st"]
+    pacchetti = []
+    for p in st.pk:
+        outs = []
+        for e in st.runs:
+            if e.get("wp") == p["id"]:
+                o = st._outs(e)
+                if o: outs.append({"profilo": e.get("profilo"), "out": o[0], "esiste": st.fatto(o[0])})
+        pacchetti.append({"id": p["id"], "uscite": outs})
+    storia = jl(os.path.join(st.eir, ".passo_storia.jsonl"))[-1:]
+    respinti = [{"data": e.get("data"), "motivo": e.get("motivo")} for e in st.amb if e.get("evento") == "avvio_respinto"][-5:]
+    tetto, speso, frac = st.budget()
+    return {"aggiornato": ora(), "passo": {"n": a["n"], "nome": a["nome"], "esito": a["esito"], "manca": a["manca"]},
+            "ultimo_passo": storia[0] if storia else None, "stalli": st.stalli(a["n"]),
+            "pacchetti": pacchetti,
+            "domande_aperte": [{"id": d.get("id"), "testo": d.get("testo"), "messaggio": d.get("messaggio")} for d in st.aperte()],
+            "domande_rinviate": [{"id": d.get("id"), "testo": d.get("testo")} for d in st.rinviate()],
+            "avvii_respinti": respinti, "in_corso": sorted({str(e.get("profilo")) for e in st.in_corso}),
+            "spesa": {"tetto": tetto, "speso": speso, "frazione": frac}}
+
+
+def aggiorna_stato_agenti(root):
+    """Scrive in `eiraman/stato.json`, chiave `agenti`, i dati misurati dagli strumenti; il resto del file è del Coordinatore."""
+    sp = os.path.join(root, "eiraman", "stato.json")
+    s = jf(sp)
+    if not s: return False
+    s["agenti"] = agenti_per_stato(root)
+    with open(sp + ".tmp", "w", encoding="utf-8") as f: json.dump(s, f, ensure_ascii=False, indent=2)
+    os.replace(sp + ".tmp", sp)
+    return True
+
+
+def limite_domande(root):
+    try: return int(((jf(os.path.join(root, "eiraman", "stato.json")).get("limiti") or {}).get("domande_per_messaggio")) or LIMITE_DOMANDE)
+    except (TypeError, ValueError): return LIMITE_DOMANDE
 
 
 def id_sessione(root):
@@ -733,8 +801,15 @@ def main(a):
         print(s); return 0
     if a and a[0] == "--evento": return cmd_evento(root, a[1:])
     if a and a[0] == "--criteri" and len(a) == 2: return cmd_criteri(root, a[1])
-    if a and a[0] == "--domanda" and len(a) == 3: return cmd_domanda(root, a[1], a[2])
-    if a and a[0] == "--risposta" and len(a) == 3: return cmd_risposta(root, a[1], a[2])
+    if a and a[0] == "--sessione-manager":
+        ids = a[1:] or ([id_sessione(root)] if id_sessione(root) else [])
+        if not ids: sys.exit("identificativo di sessione non trovato: passalo come argomento (anche quello `local_…` dell'app)")
+        os.makedirs(os.path.join(root, "eiraman"), exist_ok=True)      # il Manager AI la scrive per primo, prima che il Coordinatore apra il progetto
+        with open(os.path.join(root, "eiraman", ".sessione-manager-ai"), "w", encoding="utf-8") as f: f.write("\n".join(ids) + "\n")
+        print("eiraman/.sessione-manager-ai scritto: " + ", ".join(ids)); return 0
+    if a and a[0] == "--domanda" and len(a) in (3, 5) and (len(a) == 3 or a[3] == "--riproposta"):
+        return cmd_domanda(root, a[1], a[2], a[4] if len(a) == 5 else None)
+    if a and a[0] == "--risposta" and len(a) in (3, 4): return cmd_risposta(root, a[1], a[2:])
     if a and a[0] == "--ordine":
         rest, extra, evento, giro, pos, i = a[1:], [], None, None, [], 0
         while i < len(rest):

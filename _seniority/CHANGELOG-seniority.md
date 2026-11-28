@@ -9,6 +9,15 @@ All notable changes to the Digital Seniority map are documented in this file: `s
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+**Local candidate, not published.** Change Request CR-035, proposal of the AI Manager, sections 7 and 11.4. Bump: MINOR (0.3.0 to 0.4.0), because a level changes configuration.
+
+### Changed
+- SD4 is the AI Manager (it replaces the Interpreter) and its configuration is `claude-fable-5-2` at effort `medium` (was `opus`, `low`). With zero data retention Fable 5.2 is not available: the AI Manager falls back to `opus`, effort `medium` (`nota` of the SD4 block). Codex and Copilot entries of SD4 do not change.
+- The reservation «Fable only with a Do» (D11, `fuori_scala` in the map and the notes in `SENIORITY.md`) no longer applies to the AI Manager alone; xhigh, max and Fable stay Do-only for every other role. It is a change to an approved decision (D11), taken by the Human Manager on 28/11/2026.
+- Texts: `quando` of SD4 and `SENIORITY.md` (table, SD4 row, notes). `valida_profilo.py` 0.6.0 no longer compares the map version number in section 10 of the profiles, so the level change does not invalidate the other profiles; the next full release regenerates section 10 everywhere.
+
 ## [0.3.0] - 2026-11-27
 
 **Local candidate, not published.** Level assigned by role, pyramid staffing (Change Request CR-033, The Eiraman Guide 1.0.0-rc.7 candidate, RFC 0007; decisions D11 to D23 approved by the Human Manager). Bump: MINOR (0.2.1 to 0.3.0), because levels and configurations change.

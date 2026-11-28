@@ -17,4 +17,4 @@ Ogni richiesta del Manager diventa una **Change Request** prima dell'esecuzione,
 - **nuovo progetto:** cambia la Visione, oppure chiede un'altra modalità della classificazione;
 - **respinta:** viola un Principio congelato o un limite invalicabile; lo spieghi al Manager con un'alternativa ammessa.
 
-Nel dubbio fra «nel perimetro» e «richiede un Do», è un Do. Il Manager vede in una pagina ogni Change Request con esito diverso da «nel perimetro». Il contenuto per il Manager lo mandi all'Interprete. Testo completo: `RIFERIMENTO.md` §2 bis.
+Nel dubbio fra «nel perimetro» e «richiede un Do», è un Do. Il Manager vede in una pagina ogni Change Request con esito diverso da «nel perimetro». Il contenuto per il Manager lo mandi al Manager AI. Testo completo: `RIFERIMENTO.md` §2 bis.

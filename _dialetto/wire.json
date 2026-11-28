@@ -1,7 +1,8 @@
 {
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-11-28",
   "nome": "Eiraman Wire",
+  "alias": {"interprete": "manager-ai"},
   "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.7 candidata, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",
   "intestazione": "^@(?P<a>[a-z0-9-]+) (?P<da>[a-z0-9-]+) #(?P<wp>\\S+) T:(?P<task>\\S+) W0\\.2$",
   "campi": ["OBJ", "IN", "OUT", "CRIT", "MUST", "NEVER", "RES", "EV", "VRD", "DX", "ISS", "Q", "NEXT", "REF"],
@@ -11,12 +12,12 @@
   "simboli_vietati": ["!", "!!", "✓", "✗", "∅", "~", "^"],
   "abbreviazioni": ["cfg", "req", "resp", "impl", "sec", "dep", "env", "auth", "perm", "dir", "fn", "arg", "doc", "spec", "ver", "prod", "dev", "max", "min", "n"],
   "limiti": {"campo_caratteri": 800, "messaggio_caratteri": 4000},
-  "mittenti": ["coordinator", "interprete", "ambiente"],
+  "mittenti": ["coordinator", "manager-ai", "interprete", "ambiente"],
   "lingua": {"istruzioni": "en", "citazioni": "lingua originale, fra virgolette"},
   "separatore_elementi": " ; ",
   "promozione": "^promotion [IACPR] \\S",
   "schema": ["@<role-id> coordinator #<work-package> T:<catalog-task-id> W0.2", "OBJ: <goal, one line>", "IN: <role-profile path> ; <other input paths>", "OUT: <output paths>", "CRIT: <acceptance criteria>", "MUST: <obligation> ; <obligation>", "NEVER: <prohibition> ; <prohibition>"],
   "esempio": ["@security-officer coordinator #WP-G-01 T:T02 W0.2", "OBJ: applicability gate, informative mode", "IN: role-profiles/governo/security-officer/PROFILO.md ; role-profiles/governo/security-officer/ALLEGATO.md ; richiesta.md", "OUT: eiraman/security-report.md", "CRIT: class assigned with the checklist", "MUST: write in the Security Report only", "NEVER: do not read real data"],
-  "esempio_risposte_manager": ["@coordinator interprete #WP-S1 T:answers W0.2", "OBJ: Human Manager answers to message 03", "MUST: 1 \"Milano e Torino. Siamo 59 colleghi in tutto\" ; 2 \"Approva il responsabile della sede\"", "NEVER: \"Gli esterni no.\"", "REF: manager/risposta-03.md"],
+  "esempio_risposte_manager": ["@coordinator manager-ai #WP-S1 T:answers W0.2", "OBJ: Human Manager answers to message 03", "MUST: 1 \"Milano e Torino. Siamo 59 colleghi in tutto\" ; 2 \"Approva il responsabile della sede\"", "NEVER: \"Gli esterni no.\"", "REF: manager/risposta-03.md"],
   "qualificazione": {"stato": "da qualificare", "prova": "wire-prova 1 (Wire 0.1): token -8,6%, comprensione Haiku low 23/24; errore su un divieto espresso con un simbolo"}
 }

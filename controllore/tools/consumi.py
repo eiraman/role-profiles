@@ -74,7 +74,7 @@ def calcola(root, trascrizioni=None, listino=None):
         if p is None and turni: senza_prezzo.add(str(modello))
         costo = sum(u[k] * c for k, c in zip(CAMPI, p or (0, 0, 0, 0))) / 1e6
         sub = os.sep + "subagents" + os.sep in f
-        agente = ruolo or "agente" if sub else ("Coordinatore AI" if ruolo == "coordinator" else "Interprete")   # le sessioni principali: Interprete o Coordinatore AI
+        agente = ruolo or "agente" if sub else ("Coordinatore AI" if ruolo == "coordinator" else "Manager AI")   # le sessioni principali: Manager AI o Coordinatore AI
         righe.append({"file": os.path.basename(f)[:-6], "agente": agente, "modello": modello,
                       "turni": turni, "token": dict(u), "costo": round(costo, 4)})
     if not righe: return None          # nessuna trascrizione: la spesa non è misurata (mai zero)

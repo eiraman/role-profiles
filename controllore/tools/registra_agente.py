@@ -18,7 +18,8 @@ Prima che un agente parta (PreToolUse):
      giudice K1 non può usare un modello già usato da un membro del gruppo;
   5. se è tutto in regola registra l'esecuzione in `eiraman/ambiente.jsonl` (file che scrive solo l'ambiente, con il campo
      `out`: finché il file di uscita manca l'agente è «in corso»), aggiorna `eiraman/stato.json` (pacchetto con `fase` e
-     `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo e rigenera la Vista.
+     `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo. Non genera più la Vista (CR-035).
+Un avvio respinto si registra in `eiraman/ambiente.jsonl` (evento `avvio_respinto`, con il motivo): è nello stato per gli agenti.
 La chiusura non si registra: lo strumento Agent ritorna subito («Async agent launched»), l'evento di fine arriverebbe all'avvio.
 Costi e durata li misura `tools/consumi.py` dalle trascrizioni (B3, review del pilota 4).
 
@@ -31,7 +32,7 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -45,7 +46,20 @@ def ora():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def registra_respinto(motivi, ruolo, wp, task):
+    """L'avvio respinto, con il motivo, in ambiente.jsonl: lo legge lo stato per gli agenti. Se non si può scrivere, non cambia l'esito."""
+    try:
+        eir = os.path.join(root(), "eiraman")
+        if os.path.isdir(eir):
+            with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps({"evento": "avvio_respinto", "fonte": "ambiente", "data": ora(), "profilo": ruolo, "wp": wp, "task": task,
+                                    "motivo": "; ".join(str(m) for m in motivi)[:600]}, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def respingi(motivi, W=None, ruolo="<role-id>", wp="<work-package>", task="<task>"):
+    registra_respinto(motivi, ruolo, wp, task)
     schema = (W or {}).get("schema") or ["@<role-id> coordinator #<work-package> T:<catalog-task-id> W0.2", "OBJ: <goal>", "IN: <role-profile path> ; <other paths>", "OUT: <output paths>", "CRIT: <criteria>", "MUST: <obligation> ; <obligation>", "NEVER: <prohibition> ; <prohibition>"]
     schema = [x.replace("<role-id>", ruolo).replace("<work-package>", wp).replace("<catalog-task-id>", task) for x in schema]
     sys.stderr.write(
@@ -193,12 +207,6 @@ def pre(ev, base, eir):
             os.replace(sp + ".tmp", sp)
     finally:
         lock.close()
-    vm = os.path.join(base, "tools", "vista_manager.py")
-    if os.path.exists(vm):
-        try:
-            subprocess.run([sys.executable, "-I", vm, base], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-        except Exception:
-            pass
     return 0
 
 

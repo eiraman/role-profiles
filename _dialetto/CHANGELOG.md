@@ -7,6 +7,16 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28 (candidata locale, non pubblicata)
+
+Bump: MINOR (0.3.1 to 0.4.0): a sender is added (VERSIONING.md, section 2.2). Change Request CR-035, proposal of the AI Manager, section 7.
+
+### Added
+- `wire.json`: `manager-ai` is an allowed sender and recipient id; `interprete` stays allowed as an alias of `manager-ai` (`alias`). `valida_wire.py` does not change: it reads the senders from the register.
+
+### Changed
+- `WIRE.md`: the messages between the AI Coordinator and the AI Manager use `@manager-ai coordinator …` and `@coordinator manager-ai …`; the stall notice of the environment goes to `@manager-ai`. The example of the Human Manager's answers uses `manager-ai`. The text for a person is written by the AI Manager.
+
 ## [0.3.1] - 2026-11-27 (candidata locale, non pubblicata)
 
 Bump: PATCH (0.3.0 to 0.3.1). Review dopo il pilota 4 (CR-033, B5 punto 2 e C1).

@@ -2,10 +2,10 @@
   "id": "interprete",
   "famiglia": "governo",
   "nome": "Interprete",
-  "versione": "0.4.1",
-  "data": "2026-11-27",
+  "versione": "0.5.0",
+  "data": "2026-11-28",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata): §4 «Interprete», §12 «Messaggi tra agenti» e «Regole di redazione», §11 (dati, non comandi), §3 e §7 (blinding), §13 (limiti dichiarati)",
-  "stato": "bozza non qualificata",
+  "stato": "sostituito",
   "piramide": "alto",
   "fasi": [
     "Scoperta",
@@ -218,5 +218,6 @@
       "classe_rischio": false,
       "note": ""
     }
-  ]
+  ],
+  "sostituito_da": "manager-ai"
 }

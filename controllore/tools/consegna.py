@@ -1,31 +1,33 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Paolo Ungari and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Un comando per evento dell'Interprete · Eiraman (C2 della review del pilota 4)
+"""Un comando per evento del Manager AI · Eiraman (C2 della review del pilota 4; CR-035)
 
-Per ogni evento l'Interprete fa i controlli di formato, scrive i file e il registro con un solo comando. Se un controllo
+Per ogni evento il Manager AI fa i controlli di formato, scrive i file e il registro con un solo comando. Se un controllo
 fallisce il comando esce con errore e non scrive nulla.
 
 Uso:
   python3 tools/consegna.py manager <bozza.md> [--root DIR]
-      Messaggio per il Manager. Controlla: parole entro il tetto (400); le citazioni attribuite al Manager (introdotte da
-      «ha scritto», «ha detto», «sue parole», «sua risposta» e simili) devono comparire alla lettera nelle sue risposte
-      (`manager/risposta-*.md`); le altre citazioni (per esempio le formule di risposta proposte) danno un avviso e non
-      bloccano; elenca le parole del metodo usate (da spiegare: non blocca). Scrive `manager/messaggio-NN.md`
-      con il numero successivo e la riga in `eiraman/interprete/registro.jsonl`.
+      Messaggio per il Manager. Controlla: parole entro il tetto (400); al massimo 5 punti interrogativi fuori dalle
+      citazioni (`limiti.domande_per_messaggio` in `eiraman/stato.json`: pilota 5, punto 2); le citazioni attribuite al
+      Manager (introdotte da «ha scritto», «ha detto», «sue parole», «sua risposta» e simili) devono comparire alla lettera
+      nelle sue risposte (`manager/risposta-*.md`); le altre citazioni (per esempio le formule di risposta proposte) danno un
+      avviso e non bloccano; elenca le parole del metodo usate (da spiegare: non blocca). Scrive `manager/messaggio-NN.md`
+      con il numero successivo e la riga in `eiraman/interprete/registro.jsonl` (il nome della cartella è rimasto).
   python3 tools/consegna.py coordinatore <risposta.txt> <bozza.wire> [--root DIR]
       Risposta del Manager e messaggio Wire per il Coordinatore AI. Salva la risposta alla lettera in `manager/risposta-NN.md`;
-      controlla il Wire (`valida_wire.py`, mittente interprete, `NEXT` solo «record…» o «do not record…») e le citazioni, che
-      devono comparire alla lettera nella risposta; scrive la copia in `eiraman/wire/NNNN-interprete-to-coordinator.md` e la
-      riga del registro. Poi l'Interprete manda il testo al Coordinatore AI con un solo messaggio.
+      controlla il Wire (`valida_wire.py`, mittente manager-ai o l'alias interprete, `NEXT` solo «record…» o «do not record…»)
+      e le citazioni, che devono comparire alla lettera nella risposta; scrive la copia in
+      `eiraman/wire/NNNN-manager-ai-to-coordinator.md` e la riga del registro. Poi il Manager AI manda il testo al Coordinatore
+      AI con un solo messaggio.
   python3 tools/consegna.py stallo <bozza.wire> [--root DIR]
-      Messaggio dell'Interprete al Coordinatore AI per uno stallo (controllo A): Wire valido, mittente interprete, il solo
-      campo `Q` (che comincia con «state»), nessuna risposta del Manager. Scrive la copia in `eiraman/wire/` e la riga del registro.
-Rigenera la Vista dopo la scrittura."""
+      Messaggio del Manager AI al Coordinatore AI per uno stallo: Wire valido, il solo campo `Q` (che comincia con «state»),
+      nessuna risposta del Manager. Scrive la copia in `eiraman/wire/` e la riga del registro.
+La Vista non si rigenera qui: la scrive il Manager AI e la impagina `vista_manager.py` (CR-035, sezione 5)."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 TETTO_PAROLE = 400
 
@@ -68,6 +70,15 @@ def citazioni_attribuite(t):
     return att, altre
 
 
+def senza_citazioni(t):
+    """Il testo senza le parti fra virgolette («…», "…") e senza codice: lì i punti interrogativi non sono domande del messaggio."""
+    return re.sub(r'"[^"]*"|«[^»]*»|`[^`]*`', " ", t)
+
+
+def domande(t):
+    return senza_citazioni(t).count("?")
+
+
 def manager(root, bozza):
     import conta_messaggio as CM
     t = open(bozza, encoding="utf-8").read()
@@ -76,6 +87,10 @@ def manager(root, bozza):
     cit, err = citazioni(t), []
     att, altre = citazioni_attribuite(t)
     if parole > TETTO_PAROLE: err.append(f"{parole} parole: oltre il tetto di {TETTO_PAROLE} (Guida §12)")
+    import passo
+    lim, nq = passo.limite_domande(root), domande(t)
+    if nq > lim: err.append(f"{nq} domande (punti interrogativi fuori dalle citazioni): oltre il limite di {lim} per messaggio; "
+                            f"le altre vanno nel messaggio successivo")
     corpo = risposte_del_manager(root)
     manca = [c for c in att if norm(c) not in corpo]
     err += [f"citazione attribuita al Manager non trovata alla lettera nelle sue risposte: «{c}»" for c in manca]
@@ -87,8 +102,7 @@ def manager(root, bozza):
     rel = f"manager/messaggio-{n:02d}.md"
     with open(os.path.join(root, rel), "w", encoding="utf-8") as f: f.write(t)
     riga_registro(root, {"verso": "coordinator->manager", "originale": os.path.relpath(bozza, root), "esito": rel, "A": "n/a", "B": f"pass: {len(att)} citazioni attribuite al Manager alla lettera; {len(altre)} altre" if cit else "n/a",
-                         "C": f"pass: {parole} parole (tetto {TETTO_PAROLE}); parole del metodo: " + (", ".join(usati) or "nessuna"), "manuale": "nessuno (consegna.py)"})
-    import passo; passo.rigenera_vista(root)
+                         "C": f"pass: {parole} parole (tetto {TETTO_PAROLE}); {nq} domande (limite {lim}); parole del metodo: " + (", ".join(usati) or "nessuna"), "manuale": "nessuno (consegna.py)"})
     print(f"{rel}: {parole} parole, {len(att)} citazioni del Manager trovate alla lettera ({len(altre)} altre); parole del metodo da spiegare: " + (", ".join(usati) or "nessuna"))
     return 0
 
@@ -102,7 +116,7 @@ def coordinatore(root, risposta, bozza):
     err = VW.check(msg, W)
     m = VW.intestazione(msg, W)
     if m is not None:
-        if m.group("da") != "interprete": err.append("il mittente del messaggio deve essere «interprete»")
+        if m.group("da") not in ("manager-ai", "interprete"): err.append("il mittente del messaggio deve essere «manager-ai»")
         nx = next((r[6:] for r in msg.splitlines() if r.startswith("NEXT: ")), None)
         if nx is not None and not re.match(r"^(do not record|record)\b", nx.strip()):
             err.append("NEXT: solo come registrare la risposta («record as approval of option 1», «do not record as approval»); non scrivi che cosa fa il Coordinatore AI dopo")
@@ -115,11 +129,10 @@ def coordinatore(root, risposta, bozza):
     with open(os.path.join(root, rr), "w", encoding="utf-8") as f: f.write(resp)
     w = os.path.join(root, "eiraman", "wire"); os.makedirs(w, exist_ok=True)
     k = prossimo(w, "", 4)
-    rw = f"eiraman/wire/{k:04d}-interprete-to-coordinator.md"
+    rw = f"eiraman/wire/{k:04d}-manager-ai-to-coordinator.md"
     with open(os.path.join(root, rw), "w", encoding="utf-8") as f: f.write(msg)
     riga_registro(root, {"verso": "manager->coordinator", "originale": rr, "esito": rw, "A": "n/a",
                          "B": f"pass: {len(citazioni(msg))} citazioni alla lettera; Wire valido; NEXT solo di registrazione", "C": "n/a", "manuale": "nessuno (consegna.py)"})
-    import passo; passo.rigenera_vista(root)
     print(f"{rr} e {rw} scritti; Wire valido, {len(citazioni(msg))} citazioni trovate alla lettera. Manda ora il testo del Wire al Coordinatore AI.")
     return 0
 
@@ -131,15 +144,15 @@ def stallo(root, bozza):
     except Exception: W = VW.carica()
     err = VW.check(msg, W)
     m = VW.intestazione(msg, W)
-    if m is not None and (m.group("da") != "interprete" or m.group("a") != "coordinator"): err.append("l'intestazione deve essere `@coordinator interprete …`")
+    if m is not None and (m.group("da") not in ("manager-ai", "interprete") or m.group("a") != "coordinator"): err.append("l'intestazione deve essere `@coordinator manager-ai …`")
     campi = [r.split(":", 1)[0] for r in msg.splitlines()[1:] if r.strip()]
     q = next((r[3:].strip() for r in msg.splitlines() if r.startswith("Q: ")), "")
     if campi != ["Q"] or not q.lower().startswith("state"): err.append("lo stallo ha il solo campo `Q: state and next step?` (senza suggerire il passo)")
     if err: sys.exit("NON consegnato:\n- " + "\n- ".join(err))
     w = os.path.join(root, "eiraman", "wire"); os.makedirs(w, exist_ok=True)
-    rw = f"eiraman/wire/{prossimo(w, '', 4):04d}-interprete-to-coordinator.md"
+    rw = f"eiraman/wire/{prossimo(w, '', 4):04d}-manager-ai-to-coordinator.md"
     with open(os.path.join(root, rw), "w", encoding="utf-8") as f: f.write(msg)
-    riga_registro(root, {"verso": "interprete->coordinator", "originale": "stallo (messaggio dell'ambiente)", "esito": rw, "A": "stallo: Q senza suggerire il passo",
+    riga_registro(root, {"verso": "manager-ai->coordinator", "originale": "stallo (messaggio dell'ambiente)", "esito": rw, "A": "stallo: Q senza suggerire il passo",
                          "B": "n/a", "C": "n/a", "manuale": "nessuno (consegna.py)"})
     print(f"{rw} scritto. Manda ora il testo al Coordinatore AI.")
     return 0

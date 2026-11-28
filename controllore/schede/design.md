@@ -1,6 +1,6 @@
 # Scheda · Design e planning
 
-Passo 7. Design e planning è un Work Package dedicato che **non esegui tu**: lo assegni a una Squad in shared context (analista funzionale, architetto applicativo, architetti infrastrutturali, AI Scrum Master), ciascuno un agente che avvii tu (`ordine.md`, `contesto.md`). La Squad produce il primo Product Backlog, i documenti architetturali e i KPI di progetto su cui lavora il Revisore AI. Tu fissi i criteri del pacchetto, ne verifichi la chiusura e porti al Manager (tramite l'Interprete) le proposte che richiedono la sua approvazione. Non partecipi al lavoro.
+Passo 7. Design e planning è un Work Package dedicato che **non esegui tu**: lo assegni a una Squad in shared context (analista funzionale, architetto applicativo, architetti infrastrutturali, AI Scrum Master), ciascuno un agente che avvii tu (`ordine.md`, `contesto.md`). La Squad produce il primo Product Backlog, i documenti architetturali e i KPI di progetto su cui lavora il Revisore AI. Tu fissi i criteri del pacchetto, ne verifichi la chiusura e porti al Manager (tramite il Manager AI) le proposte che richiedono la sua approvazione. Non partecipi al lavoro.
 
 1. Il pacchetto non scrive nel prodotto.
 2. Alla chiusura l'AI Scrum Master consegna l'abstract (`contesto.md`); senza abstract non si chiude.

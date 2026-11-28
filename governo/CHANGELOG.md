@@ -9,6 +9,13 @@ All notable changes to the common rules of the family «Governo (governance)» (
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-28
+
+The Role Profile «Manager AI» replaces the «Interprete» in the family (Change Request CR-035, proposal of the AI Manager, sections 6 and 7). Bump: MINOR (0.7.0 to 0.8.0), because a role is added and one is superseded (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Changed
+- The row «Interprete» becomes «Manager AI» (`manager-ai/`, omniscient, bound only by four laws); the Interpreter is marked superseded (`interprete/`, 0.5.0, not deleted). The paragraph «Differenze dichiarate dell'Interprete» becomes «Differenze dichiarate del Manager AI»: no hard blinding, no «does not decide», the text for the person is the Manager View that it writes.
+
 ## [0.7.0] - 2026-11-27
 
 Clarification of the paragraph «Differenze dell'Interprete» (CR-033, review of the profiles, decision 4). Bump: MINOR (0.6.0 to 0.7.0), because a limit is stated (VERSIONING.md, section 2.2). No rule is removed. **Local candidate, not released.**

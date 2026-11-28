@@ -9,6 +9,14 @@ All notable changes to the Role Profile `interprete`, «Interprete» are documen
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+Bump: MINOR (0.4.1 to 0.5.0): the role is superseded (VERSIONING.md, section 2.2). Change Request CR-035, proposal of the AI Manager, sections 6 and 7. **Local candidate, not released.**
+
+### Changed
+- Status: «sostituito» by the Role Profile `manager-ai` 0.1.0 (`../manager-ai/`). Nothing is deleted: the profile stays as the record of bench pilots 1 to 5 and is no longer activated. `interprete` stays valid in Eiraman Wire as an alias of `manager-ai` (`_dialetto/wire.json` 0.4.0).
+- Dropped with the replacement, by the decision of the Human Manager of 28/11/2026: hard blinding, «does not decide», «does not read the registers», «does not tell the Coordinator what to do», §1 ter. Kept in the AI Manager: the quotation check and the classification of answers (`consegna.py`, `controlla_citazioni.py`).
+
 ## [0.4.1] - 2026-11-27
 
 Bump: PATCH (0.4.0 to 0.4.1). Independent review of 4cb1c4a. **Local candidate, not released.**

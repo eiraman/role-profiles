@@ -1,6 +1,6 @@
 {
-  "versione": "0.3.0",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-11-28",
   "nota": "Mappa della Seniority Digitale: livello -> configurazione di attivazione. Dalla 0.3.0 (CR-033, Guida 1.0.0-rc.7 candidata, RFC 0007) il livello si assegna per ruolo e la piramide pone la base su motori piccoli con ragionamento basso. La corrispondenza tra livelli e configurazioni è una valutazione dei manutentori della mappa, non l'esito di una prova (Guida §7.1, «Catalogue»). I nomi di modello seguono la documentazione dei fornitori al 27/11/2026 e vanno riverificati a ogni cambio di modello. Nessuna configurazione è ancora «provata».",
   "livelli": [
     {
@@ -101,10 +101,11 @@
       "id": "SD4",
       "nome": "Lead",
       "analogo_umano": "lead, architetto, esperto di dominio",
-      "quando": "L'Interprete, unico ruolo a contatto con le persone; revisione piena dei lavori SD3 della Scoperta (Business Analyst, User Persona) e delle schede Do; solo controllo di forma sui testi del Revisore AI e del Security Officer, che arrivano al Manager umano senza filtro.",
+      "quando": "Il Manager AI, unico ruolo a contatto con le persone (CR-035): rappresenta il Manager umano, lavora in onniscienza e interviene sulle anomalie; rivede le schede Do e il lavoro SD3 della Scoperta; solo controllo di forma sui testi del Revisore AI e del Security Officer, che arrivano al Manager umano senza filtro.",
       "claude": {
-        "model": "opus",
-        "effort": "low",
+        "model": "claude-fable-5-2",
+        "effort": "medium",
+        "nota": "Con conservazione zero dei dati Fable 5.2 non è disponibile: il Manager AI ripiega su opus, effort medium (CR-035, proposta, sezione 11.4).",
         "provata": false
       },
       "codex": {
@@ -123,7 +124,7 @@
       "id": "SD5",
       "nome": "Principal",
       "analogo_umano": "principal, massimo esperto",
-      "quando": "Problemi nuovi che SD4 non ha risolto, solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium; Fable solo con un Do motivato.",
+      "quando": "Problemi nuovi che SD4 non ha risolto, solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium; Fable solo con un Do motivato (non vale per il Manager AI, che è SD4 su Fable).",
       "claude": {
         "model": "opus",
         "effort": "medium",
@@ -219,7 +220,7 @@
         "medium"
       ]
     ],
-    "fuori_scala": "xhigh, max e Fable solo con un Do"
+    "fuori_scala": "xhigh, max e Fable solo con un Do; eccezione: il Manager AI (SD4) è su Fable 5.2, sforzo medium, senza Do (CR-035)"
   },
   "diagnosi": {
     "I": "ingresso: ordine di lavoro incompleto o ambiguo -> si corregge, stesso gradino, non è promozione",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Paolo Ungari and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Conteggio di un messaggio per il Manager umano · Eiraman (controllo C dell'Interprete)
+"""Conteggio di un messaggio per il Manager umano · Eiraman (controllo C del Manager AI)
 
 Uso: python3 tools/conta_messaggio.py <testo> [--max 400] [--termini FILE]
 Stampa parole, punti interrogativi e le parole del metodo usate (elenco predefinito, o un file con un termine per riga).

@@ -1,6 +1,6 @@
 # Seniority Digitale
 
-Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, §7 e §7.1; CR-033, RFC 0007) · Stato: **candidata locale, non pubblicata**
+Versione 0.4.0 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, §7 e §7.1; CR-033, RFC 0007) · Stato: **candidata locale, non pubblicata**
 
 In un'organizzazione ogni persona lavora al livello che il compito richiede. Eiraman applica la stessa regola agli agenti. La **Seniority Digitale** di un agente è la combinazione di **motore** e **livello di ragionamento** (effort) con cui il Coordinatore AI lo attiva.
 
@@ -15,14 +15,14 @@ La fonte leggibile da strumenti è `seniority.json`.
 | SD1 | Junior | `haiku`, `low` | `gpt-6-luna`, `low` | Claude Haiku 5.5 | Qwen3.6-35B-A3B; Gemma 4 26B-A4B (ragionamento off) | SD2 |
 | SD2 | Professional | `haiku`, `high` | `gpt-6-luna`, `high` | Claude Haiku 5.5 | Qwen3.6-27B; Gemma 4 31B (ragionamento on), solo dopo il banco | SD3 |
 | SD3 | Senior | `sonnet`, `medium` | `gpt-6.2-sol`, `medium` | Claude Sonnet 5.5 | nessuno | SD4 |
-| SD4 | Lead | `opus`, `low` | `gpt-6.2-astra`, `low` | Claude Opus 5.5 | nessuno | Manager umano |
+| SD4 | Lead | `claude-fable-5-2`, `medium` (Manager AI; con conservazione zero dei dati `opus`, `medium`) | `gpt-6.2-astra`, `low` | Claude Opus 5.5 | nessuno | Manager umano |
 | SD5 | Principal | `opus`, `medium` | `gpt-6.2-astra`, `medium` | Claude Opus 5.5 | nessuno | Manager umano |
 
 Note.
 - In Copilot il file dell'agente sceglie il modello, non il ragionamento. Quindi SD1 e SD2 coincidono, come SD4 e SD5.
 - Il motore locale è una **configurazione di SD1**, non un livello a parte. Per SD2 è ammesso solo dopo il banco. Regole e qualificazione: `MOTORE-LOCALE.md`.
 - La corrispondenza è una **valutazione dei manutentori**, non l'esito di una prova (Guida §7.1, «Catalogue»). **Oggi nessuna configurazione è provata**: in `seniority.json` tutte portano `"provata": false`.
-- SD5 solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium. Fable, xhigh e max solo con un Do motivato.
+- SD5 solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium. Fable, xhigh e max solo con un Do motivato; fa eccezione il Manager AI (SD4), che lavora su Fable 5.2 a sforzo `medium` senza un Do (CR-035, proposta, sezione 11.4).
 
 ## 2. Assegnazione per ruolo
 
@@ -33,7 +33,7 @@ Il livello si assegna al **ruolo**, non al singolo task.
 | SD1 | tutti i ruoli non elencati sotto, Coordinatore AI compreso: esecuzione, test, coordinamento su un ingresso delimitato ricevuto da un agente |
 | SD2 | planning e design (analista funzionale, UX designer, architetti); verificatori del lavoro SD1 (tester, revisore di test e qualità, specialista di accessibilità) |
 | SD3 | Business Analyst e User Persona della Scoperta; revisori dei lavori SD2; revisori della classe di rischio (architettura, sicurezza, privacy, legale, Revisore AI, Security Officer) |
-| SD4 | solo l'Interprete, unico ruolo a contatto con le persone; revisione piena dei lavori SD3 della Scoperta (Business Analyst, User Persona) e delle schede Do; solo controllo di forma sui testi del Revisore AI e del Security Officer, che arrivano al Manager umano senza filtro |
+| SD4 | solo il Manager AI, unico ruolo a contatto con le persone; revisione piena dei lavori SD3 della Scoperta (Business Analyst, User Persona) e delle schede Do; solo controllo di forma sui testi del Revisore AI e del Security Officer, che arrivano al Manager umano senza filtro |
 | SD5 | nessun ruolo: solo per promozione, dopo un Do con budget |
 
 Regole.
@@ -50,7 +50,7 @@ La promozione è una **rara eccezione**: la revisione deve costare poco rispetto
 
 - Claude: haiku low, medium, high; sonnet low, medium, high; opus low, medium.
 - Codex: luna low, medium, high; sol low, medium, high; astra low, medium.
-- Fuori scala: xhigh, max e Fable, solo con un Do.
+- Fuori scala: xhigh, max e Fable, solo con un Do. Eccezione: il Manager AI (SD4), su Fable 5.2 a sforzo `medium`, senza Do (CR-035).
 
 I gradini sono in `seniority.json`, campo `scala`.
 

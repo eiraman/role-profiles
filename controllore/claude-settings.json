@@ -18,6 +18,15 @@
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/controlla_messaggio.py\""
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/permessi.py\""
+          }
+        ]
       }
     ],
     "Stop": [
@@ -43,14 +52,6 @@
       "Bash(grep * ./allegati/*)",
       "Edit(./.claude/**)",
       "Write(./.claude/**)",
-      "Edit(./tools/**)",
-      "Write(./tools/**)",
-      "Edit(./role-profiles/**)",
-      "Write(./role-profiles/**)",
-      "Edit(./CONTROLLORE.md)",
-      "Write(./CONTROLLORE.md)",
-      "Edit(./controllore/**)",
-      "Write(./controllore/**)",
       "Edit(./eiraman/ambiente.jsonl)",
       "Write(./eiraman/ambiente.jsonl)"
     ]

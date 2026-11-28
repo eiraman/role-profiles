@@ -16,6 +16,6 @@ Schema, una riga per campo, ogni campo una sola volta, in quest'ordine:
     MUST: <obligation> ; <obligation>
     NEVER: <prohibition> ; <prohibition>
 
-Regole: inglese telegrafico; ingressi come percorsi, non incollati; niente «!»; al massimo 800 caratteri per campo; il tuo discorso non entra nell'ordine. Le parole del Manager umano si citano fra virgolette, nella lingua in cui le ha scritte l'Interprete. Ai ruoli della famiglia Governo consegni anche `role-profiles/governo/FAMIGLIA.md`; al Security Officer anche `ALLEGATO.md` (senza, non classifica).
+Regole: inglese telegrafico; ingressi come percorsi, non incollati; niente «!»; al massimo 800 caratteri per campo; il tuo discorso non entra nell'ordine. Le parole del Manager umano si citano fra virgolette, nella lingua in cui le ha scritte il Manager AI. Ai ruoli della famiglia Governo consegni anche `role-profiles/governo/FAMIGLIA.md`; al Security Officer anche `ALLEGATO.md` (senza, non classifica).
 
 Ogni agente: riceve la scheda del Work Package, i profili, la context RACI (`contesto.md`) e gli abstract dei pacchetti da cui dipende; non la tua discussione. Il livello di indipendenza ottenuto (contesto, modello, fornitore, persona) lo registri a ogni avvio di un verificatore.

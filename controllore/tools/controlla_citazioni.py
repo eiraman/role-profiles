@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Paolo Ungari and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Controllo delle citazioni · Eiraman (controllo B dell'Interprete)
+"""Controllo delle citazioni · Eiraman (controllo B del Manager AI)
 
 Uso: python3 tools/controlla_citazioni.py <testo> [--risposte "manager/risposta-*.md"]
 Ogni testo fra virgolette (`"…"`, `«…»`) di <testo> deve comparire alla lettera in uno dei file delle risposte del Manager

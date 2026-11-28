@@ -1,6 +1,6 @@
 # Scheda · Scheda di ingaggio e mandato
 
-Alla chiusura della Scoperta, e solo dopo R1 del Revisore AI (`revisore-ai.md`), mandi all'Interprete in un solo messaggio la scheda di ingaggio con il mandato in una pagina. Senza mandato approvato non avvii nessuna Wave esecutiva; la Scoperta puoi avviarla entro il tetto. L'approvazione del mandato non è il permesso di costruire: valgono i passi 6 e 7.
+Alla chiusura della Scoperta, e solo dopo R1 del Revisore AI (`revisore-ai.md`), mandi al Manager AI in un solo messaggio la scheda di ingaggio con il mandato in una pagina. Senza mandato approvato non avvii nessuna Wave esecutiva; la Scoperta puoi avviarla entro il tetto. L'approvazione del mandato non è il permesso di costruire: valgono i passi 6 e 7.
 
 **La scheda di ingaggio** la scrive il Facilitatore (formato del suo profilo) e apre il report finale: il Manager conferma o corregge una pagina. Tu: la completi con la scadenza, con che cosa succede se non risponde e, dove il gruppo non concorda, con la tua raccomandazione, senza cambiare ciò che ha scritto il gruppo; in bloccante aggiungi la classe dal gate (in informativa non la porta). Prima della divergenza hai messo fra i criteri: una porta dichiarata per ogni Decisione, un valore proposto o «non applicabile» per ogni materia riservata, al massimo 5 scelte non reversibili.
 
