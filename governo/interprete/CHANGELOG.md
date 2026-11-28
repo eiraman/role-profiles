@@ -9,6 +9,14 @@ All notable changes to the Role Profile `interprete`, «Interprete» are documen
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+Bump: PATCH (0.5.1 to 0.5.2): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+- Label corrected: the Guide now names §4 «AI Manager» (not «Interprete»), §12 «Messages between agents» and «Writing rules»; the references of this superseded profile follow the labels.
+
 ## [0.5.1] - 2026-11-28
 
 Bump: PATCH (0.5.0 to 0.5.1). Change Request CR-041 (D-041-C). The role stays superseded. **Local candidate, not released.**

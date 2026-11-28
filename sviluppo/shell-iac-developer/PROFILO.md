@@ -1,6 +1,6 @@
 # Role Profile · Shell e IaC developer
 
-Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
+Versione 0.3.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
@@ -11,7 +11,7 @@ Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 
 - **Fasi:** POC, Scale, Accettazione ed esercizio.
 - **Composizione obbligatoria:** l'IaC si scrive sempre insieme al profilo della famiglia di piattaforma (per esempio `azure/azure-release-engineer`, `aws/aws-devops-engineer`), che governa Do di spesa, guard, ambienti, tag e percorsi IaC (`../FAMIGLIA.md` §8).
 - **Chi applica:** il piano lo applica un'**istanza distinta** del ruolo di piattaforma, secondo le regole di quel profilo: Do del Manager umano in produzione e negli altri ambienti in cui il profilo di piattaforma lo richiede. L'agente composto shell-iac + piattaforma **non applica mai**, nemmeno in sandbox e nemmeno se il profilo di piattaforma da solo lo consentirebbe: per la regola più restrittiva vale il divieto di questo profilo (`../FAMIGLIA.md` §8). Così chi scrive il piano non è chi lo esegue.
-- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7, §7.1).
 
 ## 2. Competenze di base e metodologie
 

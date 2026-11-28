@@ -9,6 +9,14 @@ All notable changes to the Role Profile `facilitatore-design-thinking`, «Facili
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-11-28
+
+Bump: PATCH (0.10.0 to 0.10.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+- Label corrected: the label «Two differences between people and machines» of §2 is «Four differences between people and machines» in the final text.
+
 ## [0.10.0] - 2026-11-28
 
 Bump: MINOR. CR-039 (D35, D36): the criteria the Facilitator proposes (C1 to C6) are of content and coincide with the four of the kit; door, undo cost, Delphi consensus and the members' positions are notes; the Facilitator restates in Principles, **proposed** Decisions and open points (Guide §8), which the Human Manager or the AI Manager confirms; the K1 judge answers «Sappiamo abbastanza per costruire ciò che la persona ha chiesto?» with three outcomes and receives the Manager's answers and the AI Manager's decisions. **Local candidate, not released.**

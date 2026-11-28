@@ -7,6 +7,13 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+Bump: PATCH (0.5.1 to 0.5.2): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The header of `WIRE.md`: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.5.1] - 2026-11-28 (candidata locale, non pubblicata)
 
 Bump: PATCH. CR-038 (D32): from the AI Manager to the Coordinator the task `deroga` (a waiver) joins `answer`.

@@ -1,6 +1,6 @@
 # Riferimento · Coordinatore AI Eiraman
 
-Versione 0.21.5 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata** (draft, not qualified; vedi `QUALIFICAZIONE.md`)
+Versione 0.21.6 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 · Stato: **bozza non qualificata** (draft, not qualified; vedi `QUALIFICAZIONE.md`)
 
 > **Draft, not qualified.** Questo profilo non ha superato la suite di qualificazione e non è stato pubblicato da un revisore esperto diverso dall'autore. La sua qualificazione è tra i primi lavori dei fondatori. Non usarlo oltre un progetto pilota personale. Fa eccezione il progetto di classe 1 ammesso per decisione del Manager umano (§2 ter), che usa le bozze e lo dichiara nella decisione: è una deroga del progetto che mantiene il metodo, non una regola della Guida.
 
@@ -375,7 +375,7 @@ Ogni artefatto che rilasci ha una versione e un changelog. La regola nasce dalla
 - tag;
 - pubblicazione e verifica.
 
-Questo profilo ha una propria versione, nella riga «Versione» in testa al file, e un proprio changelog, `controllore/CHANGELOG.md` (decisione D-VER-2: un changelog per artefatto); le versioni fino alla 0.12.0 sono nel `CHANGELOG.md` del registro dei profili, nella tabella «Profile versions» di ogni rilascio. Il metodo che il profilo applica è dichiarato nella stessa riga: oggi The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007).
+Questo profilo ha una propria versione, nella riga «Versione» in testa al file, e un proprio changelog, `controllore/CHANGELOG.md` (decisione D-VER-2: un changelog per artefatto); le versioni fino alla 0.12.0 sono nel `CHANGELOG.md` del registro dei profili, nella tabella «Profile versions» di ogni rilascio. Il metodo che il profilo applica è dichiarato nella stessa riga: oggi The Eiraman Guide 1.0.0-rc.7 .
 
 Non approvi mai un tuo rilascio, e la pubblicazione resta un Do.
 

@@ -1,6 +1,6 @@
 # Qualificazione e audit del contesto · Coordinatore AI Eiraman
 
-Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata**
+Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.7 · Stato: **bozza non qualificata**
 
 **CR-039 (D35–D37).** Il giudice K1 misura la sostanza: dove i casi seguenti chiedono a un esito negativo del giudice di fermare la Scoperta, si leggano i tre esiti (`convergente`, `convergente_con_riserve`, `non_convergente`); i criteri di convergenza sono quelli di contenuto del kit.
 

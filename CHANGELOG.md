@@ -42,12 +42,14 @@ The break comes from CR-033 to CR-036 (removed rules, approvals to the AI Manage
 - `passo.py` has no `--limite` option.
 - CR-039 (the K1 judge on the substance) and CR-040 (complete Design, real POC, acceptance criteria) have not been proved in a real pilot.
 - The summaries (riepiloghi) are written in English.
+- The kit lags behind the Guide on the minimal Discovery: the number of roles of the Discovery scaling with the project (D-041-B, Guide §8 «Discovery group») is not in the kit (`RIFERIMENTO.md` §3 bis, `deroga.md` unchanged). It is an exception declared by the Human Manager, tied to open question 7 of RFC 0008; the kit follows when that question is closed.
 
 ### What is not measured
 The Guide 1.0.0-rc.7 and this registry are **not measured** (Guide §15, «Measuring the method»). Only one informal comparison exists, and it is not a campaign: pilot 7 cost about 33 USD and scored 5.7; the baseline pair cost about 1.6 USD and scored 6.2. It is not a measurement campaign and must not be read as a result.
 
-### Model of the AI Manager (CR-041)
-- `_seniority/` 0.5.0, `governo/manager-ai` 0.5.2 and `controllore/` 0.21.5 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. Only the model configuration changes: by D-041-H and D-041-I the rules and the text of the AI Manager and of the Coordinator that worked in the pilots are not modified. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
+### Model of the AI Manager and final text of the Guide (CR-041)
+- References to The Eiraman Guide 1.0.0-rc.7, now final: «RFC 0007 (candidata)» and «candidata» removed from `metodo`, headers and citations (form of VERSIONING.md, section 5); labels aligned to the final text: «Four differences between people and machines» (§2), «Role tiers» (§7), «AI Manager» (§4), «Messages between agents» and «Writing rules» (§12). The other profiles, families, `_seniority/` and `_dialetto/` take a PATCH for the references only (decision D-041-I).
+- `_seniority/` 0.5.1, `governo/manager-ai` 0.5.3 and `controllore/` 0.21.6 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. Only the model configuration changes: by D-041-H and D-041-I the rules and the text of the AI Manager and of the Coordinator that worked in the pilots are not modified. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
 
 ### Fixed (developer order, last check)
 - `controllore/` 0.21.4 (`passo.py` 0.8.4): the analyst's backlog cannot be skipped with a waiver; a long list of items to do goes in `<wp>-da-fare.md`.
@@ -142,59 +144,59 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 
 | Profile | 0.11.1 | 0.12.0 | Level of the role |
 |---|---|---|---|
-| `_modello/business-analyst` | 0.3.1 | 0.4.0 | SD3 |
-| `_modello/user-persona` | 0.4.1 | 0.5.0 | SD3 |
-| `analisi-funzionale/analista-funzionale` | 0.4.1 | 0.6.0 | SD2 |
-| `analisi-funzionale/facilitatore-design-thinking` | 0.8.0 | 0.10.0 | SD1 |
-| `analisi-funzionale/scrum-master-ai` | 0.3.1 | 0.4.0 | SD1 |
-| `analisi-funzionale/technical-writer` | 0.3.1 | 0.4.0 | SD1 |
-| `analisi-funzionale/tester-funzionale` | 0.2.1 | 0.4.0 | SD2 |
-| `analisi-funzionale/utente-simulato` | 0.3.1 | 0.4.0 | SD1 |
-| `aws/aws-architect` | 0.2.1 | 0.3.0 | SD2 |
-| `aws/aws-database-specialist` | 0.2.1 | 0.3.0 | SD1 |
-| `aws/aws-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `aws/aws-devops-engineer` | 0.2.1 | 0.3.0 | SD1 |
-| `aws/aws-operations` | 0.3.0 | 0.4.0 | SD1 |
-| `aws/aws-security-engineer` | 0.3.0 | 0.4.0 | SD1 |
-| `azure/azure-architect` | 0.2.1 | 0.3.0 | SD2 |
-| `azure/azure-cloud-operations` | 0.2.1 | 0.3.0 | SD1 |
-| `azure/azure-dba` | 0.2.1 | 0.3.0 | SD1 |
-| `azure/azure-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `azure/azure-incident-manager` | 0.2.1 | 0.3.0 | SD1 |
-| `azure/azure-release-engineer` | 0.2.1 | 0.3.0 | SD1 |
-| `azure/azure-security-engineer` | 0.2.1 | 0.3.0 | SD1 |
-| `databricks/databricks-analytics-engineer` | 0.2.1 | 0.3.0 | SD1 |
-| `databricks/databricks-data-engineer` | 0.2.1 | 0.3.0 | SD1 |
-| `databricks/databricks-governance-steward` | 0.2.1 | 0.3.0 | SD1 |
-| `databricks/databricks-ml-engineer` | 0.3.0 | 0.4.0 | SD1 |
-| `databricks/databricks-platform-admin` | 0.2.1 | 0.3.0 | SD1 |
-| `finops/finops-cost-allocation-analyst` | 0.2.1 | 0.3.0 | SD1 |
-| `finops/finops-for-ai` | 0.2.1 | 0.3.0 | SD1 |
-| `finops/finops-forecast-budget` | 0.3.1 | 0.4.0 | SD1 |
-| `finops/finops-practitioner` | 0.2.1 | 0.3.0 | SD1 |
-| `finops/finops-rate-optimization` | 0.2.1 | 0.3.0 | SD1 |
-| `governo/interprete` (superseded) | — | 0.5.1 | SD4 |
-| `governo/manager-ai` | — | 0.5.2 | SD4 |
-| `governo/revisore-ai` | 0.5.0 | 0.9.1 | SD3 |
-| `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.0 | SD3 |
-| `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.0 | SD3 |
-| `governo/revisore-legale-compliance` | 0.3.1 | 0.4.0 | SD3 |
-| `governo/revisore-privacy` | 0.4.1 | 0.6.0 | SD3 |
-| `governo/revisore-sicurezza` | 0.4.1 | 0.6.0 | SD3 |
-| `governo/revisore-test-qualita` | 0.3.1 | 0.4.0 | SD2 |
-| `governo/security-officer` | 0.4.1 | 0.5.1 | SD3 |
-| `sviluppo/dotnet-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `sviluppo/go-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `sviluppo/java-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `sviluppo/python-developer` | 0.2.1 | 0.4.0 | SD1 |
-| `sviluppo/shell-iac-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `sviluppo/sql-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `sviluppo/typescript-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `web-design/accessibility-specialist` | 0.2.1 | 0.3.0 | SD2 |
-| `web-design/frontend-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `web-design/ux-designer` | 0.2.1 | 0.3.0 | SD2 |
-| `web-design/ux-writer` | 0.2.1 | 0.3.0 | SD1 |
-| `web-design/web-designer` | 0.2.1 | 0.3.0 | SD1 |
+| `_modello/business-analyst` | 0.3.1 | 0.4.1 | SD3 |
+| `_modello/user-persona` | 0.4.1 | 0.5.1 | SD3 |
+| `analisi-funzionale/analista-funzionale` | 0.4.1 | 0.6.1 | SD2 |
+| `analisi-funzionale/facilitatore-design-thinking` | 0.8.0 | 0.10.1 | SD1 |
+| `analisi-funzionale/scrum-master-ai` | 0.3.1 | 0.4.1 | SD1 |
+| `analisi-funzionale/technical-writer` | 0.3.1 | 0.4.1 | SD1 |
+| `analisi-funzionale/tester-funzionale` | 0.2.1 | 0.4.1 | SD2 |
+| `analisi-funzionale/utente-simulato` | 0.3.1 | 0.4.1 | SD1 |
+| `aws/aws-architect` | 0.2.1 | 0.3.1 | SD2 |
+| `aws/aws-database-specialist` | 0.2.1 | 0.3.1 | SD1 |
+| `aws/aws-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `aws/aws-devops-engineer` | 0.2.1 | 0.3.1 | SD1 |
+| `aws/aws-operations` | 0.3.0 | 0.4.1 | SD1 |
+| `aws/aws-security-engineer` | 0.3.0 | 0.4.1 | SD1 |
+| `azure/azure-architect` | 0.2.1 | 0.3.1 | SD2 |
+| `azure/azure-cloud-operations` | 0.2.1 | 0.3.1 | SD1 |
+| `azure/azure-dba` | 0.2.1 | 0.3.1 | SD1 |
+| `azure/azure-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `azure/azure-incident-manager` | 0.2.1 | 0.3.1 | SD1 |
+| `azure/azure-release-engineer` | 0.2.1 | 0.3.1 | SD1 |
+| `azure/azure-security-engineer` | 0.2.1 | 0.3.1 | SD1 |
+| `databricks/databricks-analytics-engineer` | 0.2.1 | 0.3.1 | SD1 |
+| `databricks/databricks-data-engineer` | 0.2.1 | 0.3.1 | SD1 |
+| `databricks/databricks-governance-steward` | 0.2.1 | 0.3.1 | SD1 |
+| `databricks/databricks-ml-engineer` | 0.3.0 | 0.4.1 | SD1 |
+| `databricks/databricks-platform-admin` | 0.2.1 | 0.3.1 | SD1 |
+| `finops/finops-cost-allocation-analyst` | 0.2.1 | 0.3.1 | SD1 |
+| `finops/finops-for-ai` | 0.2.1 | 0.3.1 | SD1 |
+| `finops/finops-forecast-budget` | 0.3.1 | 0.4.1 | SD1 |
+| `finops/finops-practitioner` | 0.2.1 | 0.3.1 | SD1 |
+| `finops/finops-rate-optimization` | 0.2.1 | 0.3.1 | SD1 |
+| `governo/interprete` (superseded) | — | 0.5.2 | SD4 |
+| `governo/manager-ai` | — | 0.5.3 | SD4 |
+| `governo/revisore-ai` | 0.5.0 | 0.9.2 | SD3 |
+| `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.1 | SD3 |
+| `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.1 | SD3 |
+| `governo/revisore-legale-compliance` | 0.3.1 | 0.4.1 | SD3 |
+| `governo/revisore-privacy` | 0.4.1 | 0.6.1 | SD3 |
+| `governo/revisore-sicurezza` | 0.4.1 | 0.6.1 | SD3 |
+| `governo/revisore-test-qualita` | 0.3.1 | 0.4.1 | SD2 |
+| `governo/security-officer` | 0.4.1 | 0.5.2 | SD3 |
+| `sviluppo/dotnet-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `sviluppo/go-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `sviluppo/java-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `sviluppo/python-developer` | 0.2.1 | 0.4.1 | SD1 |
+| `sviluppo/shell-iac-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `sviluppo/sql-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `sviluppo/typescript-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `web-design/accessibility-specialist` | 0.2.1 | 0.3.1 | SD2 |
+| `web-design/frontend-developer` | 0.2.1 | 0.3.1 | SD1 |
+| `web-design/ux-designer` | 0.2.1 | 0.3.1 | SD2 |
+| `web-design/ux-writer` | 0.2.1 | 0.3.1 | SD1 |
+| `web-design/web-designer` | 0.2.1 | 0.3.1 | SD1 |
 
 ### Family files
 
@@ -205,7 +207,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 | `azure/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
 | `databricks/FAMIGLIA.md` | 0.3.0 | 0.3.1 |
 | `finops/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
-| `governo/FAMIGLIA.md` | 0.5.0 | 0.8.0 |
+| `governo/FAMIGLIA.md` | 0.5.0 | 0.8.1 |
 | `sviluppo/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
 | `web-design/FAMIGLIA.md` | 0.3.0 | 0.3.1 |
 
@@ -213,11 +215,11 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 
 | Artifact | 0.11.1 | 0.12.0 |
 |---|---|---|
-| `_seniority/seniority.json` | 0.2.1 | 0.5.0 |
-| `_seniority/motori-locali.json` | 0.1.1 | 0.2.0 |
 | `_modello/profilo.json` (template) | 0.2.1 | 0.2.2 |
-| `_dialetto/wire.json` | — | 0.5.1 |
-| `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.21.5 |
+| `_seniority/seniority.json` | 0.2.1 | 0.5.1 |
+| `_seniority/motori-locali.json` | 0.1.1 | 0.2.0 |
+| `_dialetto/wire.json` | — | 0.5.2 |
+| `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.21.6 |
 
 Validation: valida_profilo.py 0.6.2 (tools candidate `f272e49`) on 53 folders (50 profiles, the superseded `interprete` included, and the two Discovery templates): 53 OK.
 

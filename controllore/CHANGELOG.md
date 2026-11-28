@@ -16,6 +16,13 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.21.6] - 2026-11-28
+
+Bump: PATCH (0.21.5 to 0.21.6): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The headers and the citations of `CONTROLLORE.md`, `RIFERIMENTO.md`, `QUALIFICAZIONE.md` and `AVVIO.md`: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.21.5] - 2026-11-28
 Bump: PATCH (0.21.4 to 0.21.5). Change Request CR-041 (D-041-C, D-041-H, D-041-I). **Local candidate, not released.**
 

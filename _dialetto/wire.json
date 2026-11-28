@@ -1,9 +1,9 @@
 {
-  "versione": "0.5.1",
+  "versione": "0.5.2",
   "data": "2026-11-28",
   "nome": "Eiraman Wire",
   "alias": {"interprete": "manager-ai"},
-  "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.7 candidata, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",
+  "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.7, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",
   "intestazione": "^@(?P<a>[a-z0-9-]+) (?P<da>[a-z0-9-]+) #(?P<wp>\\S+) T:(?P<task>\\S+) W0\\.2$",
   "campi": ["OBJ", "IN", "OUT", "CRIT", "MUST", "NEVER", "RES", "EV", "VRD", "DX", "ISS", "Q", "NEXT", "REF"],
   "verdetti": ["pass", "pass-cond", "fail"],

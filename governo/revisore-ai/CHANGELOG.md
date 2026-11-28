@@ -9,6 +9,13 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-11-28
+
+Bump: PATCH (0.9.1 to 0.9.2): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.9.1] - 2026-11-28
 
 Bump: PATCH. Independent review of CR-038: R1 is back as a separate passage before the mandate (Guide §4), one report; R2 verifies steps 2-7. **Local candidate, not released.**

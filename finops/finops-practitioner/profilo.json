@@ -1,9 +1,9 @@
 {
   "id": "finops-practitioner",
   "nome": "FinOps Practitioner",
-  "versione": "0.3.0",
+  "versione": "0.3.1",
   "data": "2026-11-27",
-  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §8 «Governance cycle», §7.1 «Fallback»",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; §8 «Governance cycle», §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "famiglia": "finops",
   "piramide": "basso",

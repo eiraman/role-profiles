@@ -9,6 +9,13 @@ All notable changes to the Role Profile `azure-developer`, «Sviluppatore Azure�
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-28
+
+Bump: PATCH (0.3.0 to 0.3.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.3.0] - 2026-11-27
 
 Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.2.1 to 0.3.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**

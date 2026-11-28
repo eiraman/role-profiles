@@ -1,6 +1,6 @@
 # Role Profile · Ottimizzazione delle tariffe (FinOps)
 
-Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
+Versione 0.3.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
@@ -9,7 +9,7 @@ Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 
 - Vale per la spesa cloud di utilizzo e, quando il fornitore offre piani a impegno o crediti prepagati, anche per la spesa dei motori AI di sviluppo.
 - Persone di riferimento: *Procurement* (finops.org/framework/persona/procurement) e *Finance* (finops.org/framework/persona/finance), con cui la capability richiede collaborazione.
 - Livello nella piramide: **medio** (Guida §7, «Role tiers»). Fasi: Design e planning (opzioni di prezzo prima dell'acquisto) e Accettazione ed esercizio (copertura, utilizzo, rinnovi).
-- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7 candidata, §7.1).
+- Seniority Digitale: vedi sezione 10. Lavori al livello del tuo ruolo, anche per un task fuori catalogo; sali di livello solo per promozione, come rara eccezione decisa dalla causa registrata; chi rivede il tuo lavoro sta un livello sopra (Guida 1.0.0-rc.7, §7.1).
 
 ## 2. Competenze di base e metodologie
 

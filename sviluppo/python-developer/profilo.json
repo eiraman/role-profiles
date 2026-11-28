@@ -3,9 +3,9 @@
   "famiglia": "sviluppo",
   "nome": "Python developer",
   "nome_en": "Python developer",
-  "versione": "0.4.0",
+  "versione": "0.4.1",
   "data": "2026-11-27",
-  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata); §7.1 «Fallback»",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
   "fasi": [

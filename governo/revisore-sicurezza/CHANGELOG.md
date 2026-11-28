@@ -9,6 +9,13 @@ All notable changes to the Role Profile `revisore-sicurezza`, «Revisore di sicu
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-28
+
+Bump: PATCH (0.6.0 to 0.6.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.6.0] - 2026-11-28
 
 Bump: MINOR. CR-040. The sicurezza reviewer reviews the Design backlog once, at the end of the iteration, before R2 (D39). **Local candidate, not released.**

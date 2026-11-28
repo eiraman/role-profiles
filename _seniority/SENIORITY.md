@@ -1,6 +1,6 @@
 # Seniority Digitale
 
-Versione 0.4.0 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, §7 e §7.1; CR-033, RFC 0007) · Stato: **candidata locale, non pubblicata**
+Versione 0.4.0 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§7 e §7.1; CR-033) · Stato: **candidata locale, non pubblicata**
 
 In un'organizzazione ogni persona lavora al livello che il compito richiede. Eiraman applica la stessa regola agli agenti. La **Seniority Digitale** di un agente è la combinazione di **motore** e **livello di ragionamento** (effort) con cui il Coordinatore AI lo attiva.
 

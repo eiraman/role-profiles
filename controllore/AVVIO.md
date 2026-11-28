@@ -9,7 +9,7 @@
    - `CONTROLLORE.md` (il nucleo), `RIFERIMENTO.md`, la cartella `schede/` e `STATO.md`;
    - `tools/vista_manager.py`, l'impaginatore della Vista del Manager (la scrive il Manager AI), e gli strumenti di controllo del kit: `tools/registra_agente.py`, `tools/passo.py`, `tools/fine_turno.py`, `tools/controlla_messaggio.py`, `tools/permessi.py`, `tools/consumi.py`, `tools/consegna.py`, `tools/valida_wire.py`, `tools/conta_messaggio.py`, `tools/controlla_citazioni.py`;
    - `.claude/settings.json` (i controlli dell'ambiente per Claude Code). I file degli agenti (`.claude/agents/`) si generano con `attiva_profilo.py`, che sta nel registro dei Role Profile (`_strumenti/`) e non nel kit: il kit funziona anche senza, perché il controllo di avvio (`tools/registra_agente.py`) legge ruolo e modello dalla mappa del registro;
-   - la Guida, come `guide/EIRAMAN-GUIDE.md` (The Eiraman Guide 1.0.0-rc.7 candidata, testo canonico inglese) e `guide/EIRAMAN-GUIDE.it.md` (traduzione italiana curata).
+   - la Guida, come `guide/EIRAMAN-GUIDE.md` (The Eiraman Guide 1.0.0-rc.7, testo canonico inglese) e `guide/EIRAMAN-GUIDE.it.md` (traduzione italiana curata).
 3. Apri una sessione di **Claude Code** o di **Codex** in quella cartella.
 4. Incolla questo messaggio, sostituendo la parte tra parentesi:
 

@@ -9,6 +9,13 @@ All notable changes to the common rules of the family «Governo (governance)» (
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-11-28
+
+Bump: PATCH (0.8.0 to 0.8.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The header and the citations of `FAMIGLIA.md`: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.8.0] - 2026-11-28
 
 The Role Profile «Manager AI» replaces the «Interprete» in the family (Change Request CR-035, proposal of the AI Manager, sections 6 and 7). Bump: MINOR (0.7.0 to 0.8.0), because a role is added and one is superseded (VERSIONING.md, section 2.2). **Local candidate, not released.**

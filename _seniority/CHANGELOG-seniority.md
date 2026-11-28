@@ -9,6 +9,13 @@ All notable changes to the Digital Seniority map are documented in this file: `s
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+Bump: PATCH (0.5.0 to 0.5.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The `nota` of `seniority.json` and the citation in `MOTORE-LOCALE.md`: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.5.0] - 2026-11-28
 
 **Local candidate, not published.** Change Request CR-041, decision D-041-C of the Human Manager (28/11/2026), which replaces D25 for the release. Bump: MINOR (0.4.0 to 0.5.0), because the configuration of a level changes (VERSIONING.md, section 2.2).

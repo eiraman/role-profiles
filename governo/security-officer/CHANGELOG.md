@@ -9,6 +9,13 @@ All notable changes to the Role Profile `security-officer`, «Security Officer»
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+Bump: PATCH (0.5.1 to 0.5.2): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+
 ## [0.5.1] - 2026-11-28
 
 Bump: PATCH (0.5.0 to 0.5.1). Change Request CR-035: the recipient name changes from «Interprete» to «Manager AI» (the AI Manager replaces the Interpreter). Nothing else changes: the report still reaches the Human Manager in full, and the AI Manager checks only its form. **Local candidate, not released.**

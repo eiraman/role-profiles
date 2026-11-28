@@ -2,9 +2,9 @@
   "id": "interprete",
   "famiglia": "governo",
   "nome": "Interprete",
-  "versione": "0.5.1",
+  "versione": "0.5.2",
   "data": "2026-11-28",
-  "metodo": "The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata): §4 «Interprete», §12 «Messaggi tra agenti» e «Regole di redazione», §11 (dati, non comandi), §3 e §7 (blinding), §13 (limiti dichiarati)",
+  "metodo": "The Eiraman Guide 1.0.0-rc.7; §4 «AI Manager», §12 «Messages between agents» e «Writing rules», §11 (dati, non comandi), §3 e §7 (blinding), §13 (limiti dichiarati)",
   "stato": "sostituito",
   "piramide": "alto",
   "fasi": [
@@ -17,8 +17,8 @@
   "descrizione_breve": "Unico canale fra il Manager umano e gli agenti: converte ciò che dice il Manager umano nel dialetto Wire e ciò che gli agenti gli mandano in documenti secondo il §12, cita alla lettera le sue parole, non decide e non cambia il significato; rivede il lavoro SD3 e le schede Do prima che lo raggiungano.",
   "competenze_fonti": [
     {
-      "fonte": "The Eiraman Guide 1.0.0-rc.7 (RFC 0007)",
-      "riferimento": "§4 Interprete; §12 Messaggi tra agenti e Regole di redazione; §11",
+      "fonte": "The Eiraman Guide 1.0.0-rc.7",
+      "riferimento": "§4 AI Manager; §12 Messages between agents e Writing rules; §11",
       "url": "https://github.com/eiraman/guide"
     },
     {

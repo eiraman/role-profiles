@@ -9,6 +9,14 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-11-28
+
+Bump: PATCH (0.5.2 to 0.5.3): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
+
+### Changed
+- The method field and the citations of the profile: «RFC 0007 (candidata)» and «candidata» removed, because the Guide 1.0.0-rc.7 is final (VERSIONING.md, section 5: «The Eiraman Guide 1.0.0-rc.7»).
+- Label corrected: the Guide names §4 «AI Manager», §12 «Messages between agents» and «Writing rules»; the stale remark that the Guide did not change («si prova prima di una RFC») is dropped, because the Guide now contains the role.
+
 ## [0.5.2] - 2026-11-28
 
 Bump: PATCH (0.5.1 to 0.5.2). Change Request CR-041, decision D-041-C of the Human Manager (28/11/2026): only the model configuration changes. By D-041-H and D-041-I the rules and the text that worked in the pilots are not touched. **Local candidate, not released.**
