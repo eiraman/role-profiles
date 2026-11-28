@@ -9,6 +9,13 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-28
+
+Bump: PATCH. Independent review of CR-035 (last check). **Local candidate, not released.**
+
+### Fixed
+- Case 10 no longer states that the start message always sets five questions: the limit is context of law 1 only when the start message sets it; `consegna.py` applies the value in `stato.json` (default five).
+
 ## [0.1.1] - 2026-11-28
 
 Bump: PATCH (0.1.0 to 0.1.1). Independent review of CR-035. **Local candidate, not released.**

@@ -26,7 +26,7 @@ the version.
 Review after bench pilot 4 (CR-033, REVIEW-PILOTA4-FABLE, decisions of the Human Manager of 27/11). Local candidate on top of the 0.12.0 candidate; the release session reconciles the table "Profile versions" of 0.12.0 with these versions.
 
 ### Fixed (CR-035, independent review)
-- `controllore/` 0.16.1 (tools `passo.py` 0.3.1, `fine_turno.py` 0.3.1, `permessi.py` 0.1.1, `vista_manager.py` 0.4.1): session ids, documents page, permissions; `governo/manager-ai` 0.1.1 (limits rewritten as cases 10 to 15); `governo/revisore-ai` 0.8.1 and `governo/security-officer` 0.5.1 (recipient name «Manager AI»). See each changelog.
+- `controllore/` 0.16.1 (tools `passo.py` 0.3.1, `fine_turno.py` 0.3.1, `permessi.py` 0.1.1, `vista_manager.py` 0.4.1): session ids, documents page, permissions; `governo/manager-ai` 0.1.2 (limits rewritten as cases 10 to 15; case 10 premise fixed); `governo/revisore-ai` 0.8.1 and `governo/security-officer` 0.5.1 (recipient name «Manager AI»). See each changelog.
 
 ### Changed (CR-035, proposal of the AI Manager of 28/11/2026, pilot 5 corrections)
 - New `governo/manager-ai` 0.1.0 (omniscient AI Manager, four laws, Manager View written by it); `governo/interprete` 0.5.0, status «sostituito» (not deleted); `governo/FAMIGLIA.md` 0.8.0 (see `governo/CHANGELOG.md`).
