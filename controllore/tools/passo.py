@@ -62,7 +62,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -306,9 +306,14 @@ class Stato:
 
     def scelte_aperte(self):
         """Scelte riservate registrate dal Coordinatore e non ancora decise dal Manager AI (CR-036, D26)."""
-        dec = [e for e in self.reg if e.get("evento") == EVENTO_MANAGER_AI]
-        return [s for s in self.reg if s.get("evento") == "scelta_aperta"
-                and not any((d.get("id") and d.get("id") == s.get("id")) or (not d.get("id") and d.get("punto") == s.get("punto")) for d in dec)]
+        out = []
+        for i, s in enumerate(self.reg):
+            if s.get("evento") != "scelta_aperta": continue
+            # una decisione con `id` chiude quella scelta; senza `id` chiude solo le scelte dello stesso punto registrate prima di lei
+            if not any(d.get("evento") == EVENTO_MANAGER_AI and ((d.get("id") and d.get("id") == s.get("id")) or
+                       (not d.get("id") and d.get("punto") == s.get("punto") and j > i)) for j, d in enumerate(self.reg)):
+                out.append(s)
+        return out
 
     def scelte_valide(self, n):
         """Scelte aperte al passo corrente con il file del messaggio presente."""
@@ -755,6 +760,9 @@ def decisione_manager_ai(root, campi):
         if not s: sys.exit(f"{sid} non è una scelta aperta")
         campi.setdefault("punto", s.get("punto"))
     if campi.get("punto") not in PUNTI: sys.exit("serve punto=<" + "|".join(PUNTI) + "> (o id=<scelta aperta>)")
+    if not sid:      # una sola scelta aperta per quel punto: ne scrive anche l'id
+        una = [x for x in st.scelte_aperte() if x.get("punto") == campi["punto"]]
+        if len(una) == 1: campi["id"] = una[0].get("id")
     if not campi.get("scelta"): sys.exit("serve scelta=\"<che cosa è deciso>\"")
     if not (campi.get("legge") or campi.get("parole")):
         sys.exit("serve legge=<N> (decisa da te, la legge applicata) oppure parole=\"…\" (la risposta del Manager umano, alla lettera)")

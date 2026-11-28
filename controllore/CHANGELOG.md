@@ -16,6 +16,14 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-11-28
+Bump: PATCH (0.17.1 to 0.17.2). Last check of CR-036 (`2aa518a`). **Local candidate, not released.**
+
+### Fixed
+- `passo.py` 0.4.2 (`scelte_aperte`): a `decisione_manager_ai` without `id` closes only the choices of the same point registered **before** it (after «rivedi» on the mandate the new choice stayed wrongly closed, with two blocks and a false stall). When one choice is open for the point, the command writes its `id` too.
+- `fine_turno.py` 0.4.2: the block counter in `.fine_turno.json` is kept per `session_id` (with three Coordinators the third went to stall without having been blocked); the old single-counter file is discarded.
+
+
 ## [0.17.1] - 2026-11-28
 Bump: PATCH (0.17.0 to 0.17.1). Independent review of CR-036 (`a1a4fbe`). **Local candidate, not released.**
 

@@ -36,11 +36,11 @@ al Coordinatore AI, che prosegue. Dopo due blocchi consecutivi sullo stesso pass
 eiraman/ambiente.jsonl, un messaggio Wire dell'ambiente per il Manager AI in eiraman/wire/ e il
 rapporto di stallo `eiraman/revisore/STALLO-<passo>-<n>.md` (dati, nessun giudizio), poi lascia finire. L'analisi dello stallo non è
 più un passo obbligato del Coordinatore: la fa il Manager AI, che può chiederla al Revisore AI (CR-035, sezione 7). Il conteggio
-dei blocchi è in eiraman/.fine_turno.json."""
+dei blocchi è in eiraman/.fine_turno.json, uno per ogni `session_id` (più Coordinatori in parallelo)."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -251,25 +251,35 @@ def main():
         sys.stderr.write(f"stato per gli agenti non aggiornato ({ex.__class__.__name__}: {ex})\n")
     cp = os.path.join(eir, ".fine_turno.json")
     try:
-        with open(cp, encoding="utf-8") as f: c = json.load(f)
+        with open(cp, encoding="utf-8") as f: tutti = json.load(f)
+        if not isinstance(tutti, dict) or "blocchi" in tutti: tutti = {}      # formato precedente (un solo contatore): si riparte
     except Exception:
-        c = {}
+        tutti = {}
+    sid = str(ev.get("session_id") or "-")
+    c = tutti.get(sid) or {}
+
+    def salva(nuovo):
+        if nuovo is None: tutti.pop(sid, None)
+        else: tutti[sid] = nuovo
+        try:
+            if tutti:
+                with open(cp, "w", encoding="utf-8") as f: json.dump(tutti, f)
+            elif os.path.exists(cp): os.remove(cp)
+        except OSError:
+            pass
     rinviate = a.get("rinviate") or []
     # una domanda rinviata non si perde: a lavoro «finito» o in ESEGUI il turno non finisce finché non è riproposta
     if a["esito"] != "ESEGUI" and not (a["esito"] == "FINE" and rinviate):
-        if c:
-            try: os.remove(cp)
-            except OSError: pass
+        if c: salva(None)
         return 0
     k = int(c.get("blocchi", 0)) + 1 if c.get("passo") == a["n"] else 1
     if k > MAX_BLOCCHI:
         scrivi_stallo(eir, a, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
         storia = [json.loads(l) for l in open(os.path.join(eir, ".passo_storia.jsonl"), encoding="utf-8") if l.strip()] if os.path.exists(os.path.join(eir, ".passo_storia.jsonl")) else []
         rel, _ = rapporto_stallo(root, a, storia)
-        try: os.remove(cp)
-        except OSError: pass
+        salva(None)
         return 0
-    with open(cp, "w", encoding="utf-8") as f: json.dump({"passo": a["n"], "blocchi": k}, f)
+    salva({"passo": a["n"], "blocchi": k})
     sys.stderr.write(f"Non puoi finire il turno: il passo {a['n']} non è chiuso e non aspetti il Manager né un agente. "
                      + ("Hai domande rinviate da riproporre: " + ", ".join(str(d.get("id")) for d in rinviate) + ". " if rinviate else "")
                      + "Esegui `python3 tools/passo.py`.\n")

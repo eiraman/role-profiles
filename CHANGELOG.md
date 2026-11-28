@@ -24,6 +24,7 @@ the version.
 ## [Unreleased]
 
 ### Fixed (CR-036, independent review)
+- `controllore/` 0.17.2 (`passo.py` 0.4.2, `fine_turno.py` 0.4.2): a decision without `id` closes only earlier choices; block counter per session. See its changelog.
 - `controllore/` 0.17.1 (tools `passo.py` 0.4.1, `fine_turno.py` 0.4.1, `registra_agente.py` 0.4.1) and `governo/manager-ai` 0.2.1: mandate and Design accept only `approva`/`rivedi`; spend cap handling; Discovery cap as an open choice; parallel Coordinators; Wire after a decision. See each changelog.
 
 ### Changed (CR-036, approvals and costs to the AI Manager, D26 and D27)
