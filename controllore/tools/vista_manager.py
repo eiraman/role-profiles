@@ -23,7 +23,7 @@ import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # con python3 -I la cartella dello script non è nel percorso
 from datetime import date
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 CSS = """:root{--bg:#f5f7fa;--paper:#fff;--ink:#18202b;--muted:#566273;--rule:#dde3ea;--accent:#2f5f98;--ok:#2e7d4f;color-scheme:light}
@@ -267,21 +267,18 @@ def _compiti(root, st, a, costi):
     out = lambda ru, ta, gi=None: passo.calc_out(ru, wp, ta, gi)
     gate = [e for e in st.ev("gate_applicabilita") if str(e.get("stato", "")).lower().startswith("eseguito")]
     t0 = [task("Controllo di sicurezza all'apertura", [("security-officer", "eiraman/security-report.md")], "done" if gate else None)]
-    k, chiusa, _ = st.iterazione("scoperta")
-    mem = passo.ruoli_iterazione(st)
+    k = st.iterazione("scoperta")[0]
     t0.append(task("Piano della Scoperta e criteri di convergenza", [(passo.FAC, out(passo.FAC, "T01", "piano"))]))
     for it in range(1, k + 1):
-        pre = f"Iterazione {it} · " if (k > 1 or not chiusa and it > 1) else ""
+        mem = passo.ruoli_iterazione(st, it)
+        pre = f"Iterazione {it} · " if k > 1 else ""
         t0.append(task(pre + "Giro dei membri del gruppo", [(ru, out(ru, ta, "giro%d" % it)) for ru, ta in mem]))
         t0.append(task(pre + "Sintesi: domande del gruppo e decisioni proposte", [(passo.FAC, out(passo.FAC, "T04", "sintesi%d" % it))]))
-        t0.append(task(pre + "Giudizio sul contenuto e revisioni di sicurezza e privacy",
-                       [(passo.JUD, out(passo.JUD, "T01", "giudizio%d" % it)), (passo.SIC, out(passo.SIC, "T02", "revisione%d" % it)), (passo.PRI, out(passo.PRI, "T02", "revisione%d" % it))]))
-        dec = it <= len(st.deciso("iterazione_scoperta"))
-        t0.append({"desc": pre + "Decisione del Manager AI: integrare o chiudere", "stato": "done" if dec else ("prog" if it == k and a and a["n"] == 3 else "todo"),
-                   "team": [{"nome": _nome(root, "manager-ai"), "stato": "done" if dec else "todo", "spesa": None}], "spesa": None})
+        t0.append(task(pre + "Revisioni di sicurezza e di privacy",
+                       [(passo.SIC, out(passo.SIC, "T02", "revisione%d" % it)), (passo.PRI, out(passo.PRI, "T02", "revisione%d" % it))]))
+        t0.append(task(pre + "Giudizio indipendente sul contenuto", [(passo.JUD, out(passo.JUD, "T01", "giudizio%d" % it))]))
     rf = passo.REPORT_FINALE
-    t0.append(task("Report finale e scheda di ingaggio", [(rf[0], out(rf[0], rf[1], rf[2]))]))
-    t0.append(semplice("Verifica indipendente della Scoperta", "revisore-ai", "done" if passo.file_con_prefisso(root, "revisore", "R1") else "todo"))
+    t0.append(task("Report finale e scheda di ingaggio", [(rf[0], out(rf[0], rf[1], "%s%d" % (rf[2], k)))]))
     t0.append(semplice("Scheda di ingaggio e mandato", "coordinator", "done" if st.approvato("mandato") else ("prog" if a and a["n"] == 5 else "todo")))
     pc = st.wp_fase(1); wpp = pc[0]["id"] if pc else "WP-POC-01"
     kp = st.iterazione("poc")[0]

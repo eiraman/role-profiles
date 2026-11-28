@@ -9,6 +9,11 @@ All notable changes to the Role Profile `facilitatore-design-thinking`, «Facili
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-11-28
+
+Bump: PATCH. The date in `profilo.json` and in `PROFILO.md` is 28 November 2026 (it was left at 27 November in 0.9.1).
+
+
 ## [0.9.1] - 2026-11-28
 
 Bump: PATCH. CR-037 (D29): the group's questions go to the AI Manager in the synthesis of each iteration, not to the Human Manager at a gate; the consensus is sought inside the synthesis and another iteration is opened only if the AI Manager integrates (point 5). **Local candidate, not released.**

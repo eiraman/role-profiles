@@ -53,7 +53,21 @@
       "Edit(./.claude/**)",
       "Write(./.claude/**)",
       "Edit(./eiraman/ambiente.jsonl)",
-      "Write(./eiraman/ambiente.jsonl)"
+      "Write(./eiraman/ambiente.jsonl)",
+      "Edit(./tools/**)",
+      "Write(./tools/**)",
+      "Edit(./schede/**)",
+      "Write(./schede/**)",
+      "Edit(./role-profiles/**)",
+      "Write(./role-profiles/**)",
+      "Edit(./controllore/**)",
+      "Write(./controllore/**)",
+      "Edit(./CONTROLLORE.md)",
+      "Write(./CONTROLLORE.md)",
+      "Edit(./RIFERIMENTO.md)",
+      "Write(./RIFERIMENTO.md)",
+      "Edit(./STATO.md)",
+      "Write(./STATO.md)"
     ]
   }
 }

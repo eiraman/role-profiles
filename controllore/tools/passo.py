@@ -39,6 +39,11 @@ Uso:
       Chiude una scelta aperta (o decide un punto): la scrive il Manager AI, mai il Coordinatore AI (se la sessione non è in
       `eiraman/.sessione-manager-ai` il comando si rifiuta). `legge=` dice la legge che il Manager AI ha applicato decidendo da sé;
       `parole=` riporta la risposta del Manager umano, che il Manager AI ha registrato.
+  python3 tools/passo.py --deroga <anticipa|posticipa|ripeti|salta> legge=<1-4> motivo="…" [passo=<n>] [task=<file di uscita|Txx>] [ruolo=<id>] [ingressi=<file;file>]
+      Deroga del Manager AI al Coordinatore AI (CR-038, D32), solo dalla sessione del Manager AI: `anticipa` avvia ora un'azione (ruolo, task, wp [giro, ingressi,
+      evento_revisore]); `posticipa` la rinvia fino a una condizione (`fino_a=<data>` | `finche_manca=<file>` | `finche_non=<evento>`); `ripeti` rifà un task, un ruolo o
+      una fase (3, 6, 7 aprono un'altra iterazione; 8 rifà le revisioni) con gli ingressi indicati; `salta` toglie un'azione superflua (ruolo o task, mai un passo).
+      `passo.py` la applica a ogni calcolo e scrive il Wire `deroga` per il Coordinatore.
   python3 tools/passo.py --sessione
       Stampa l'identificativo della sessione in corso (da scrivere in eiraman/.sessione-coordinatore: anche dopo un riavvio, come
       primo comando del nuovo Coordinatore; rifiuta l'identificativo del Manager AI).
@@ -55,7 +60,7 @@ Lavoro fatto = il file di uscita della voce del piano esiste e non è vuoto (una
 il file di uscita del suo ordine manca. Le righe scritte a mano nel registro con `fonte: ambiente` non contano.
 Scoperta, POC e Design sono iterativi (CR-037): un giro, una sintesi, un controllo, la decisione del Manager AI (`integra` | `chiudi`,
 `decisione_manager_ai punto=iterazione_<fase>`); gli ingressi di ogni ordine li compila `--ordine`. Punti di controllo: avvio_progetto; modalita_classificazione e tetto_scoperta (li scrive il Coordinatore, con la stima: nessuna
-approvazione); gate_applicabilita; gate_domande; criteri_convergenza; esito_giudice (uno per giudizio); esito_poc; controllo_fasi;
+approvazione); gate_applicabilita; criteri_convergenza; esito_giudice (uno per giudizio); esito_poc; controllo_fasi;
 consegna. Le scelte riservate (CR-036, D26) non le chiude il Coordinatore: le chiude il Manager AI con `decisione_manager_ai`
 (`punto` = scoperta, modello_giudice, mandato, poc, design, tetto…). Si leggono ancora, per i progetti già aperti, i nomi
 precedenti: decisione_scoperta, modello_giudice, mandato_approvato, poc_decisione, approvazione_design. I rapporti del Revisore AI stanno in eiraman/revisore/.
@@ -63,11 +68,11 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-STIMA = "22 avvii, 3-8 USD (stima non misurata); fino a 10 avvii in più per ogni giro di correzione"
+STIMA = "12 avvii, 2-5 USD (stima non misurata); circa 9 avvii in più per ogni iterazione aggiunta"
 # Scoperta e Design iterativi (CR-037, D29 e D30): ruoli dell'iterazione, in ordine di priorità, accanto al Facilitatore. Quanti ne servono dipende dalla
 # dimensione del progetto, o da `limiti.ruoli_iterazione` in stato.json (un numero, o l'elenco degli id), che il Manager AI può cambiare.
 ORDINE_RUOLI = (("business-analyst", "T05"), ("ux-designer", "T01"), ("analista-funzionale", "T13"), ("user-persona", "T02"))
@@ -85,7 +90,7 @@ EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the 
                    "RS": ("T12", "stall analysis")}
 # Punti di controllo che il Coordinatore AI può scrivere (comando `--evento`); nessun altro nome è accettato.
 # Nessun nome di approvazione: le scelte riservate le chiude il Manager AI con `decisione_manager_ai` (CR-036, D26).
-EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_domande", "esito_giudice",
+EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "esito_giudice",
           "esito_poc", "controllo_fasi", "consegna")
 EVENTO_MANAGER_AI = "decisione_manager_ai"
 PUNTI = ("iterazione_scoperta", "iterazione_poc", "iterazione_design", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
@@ -184,8 +189,13 @@ def prossimo_wire(root):
     return f"eiraman/wire/{n + 1:04d}-coordinator-to-manager-ai.md"
 
 
+_ST = None      # lo Stato in uso: le deroghe `ripeti` rendono «vecchi» i file scritti prima della deroga (CR-038)
+
+
 def file_con_prefisso(root, cartella, prefisso):
-    return bool(glob.glob(os.path.join(root, "eiraman", cartella, prefisso + "*")))
+    fs = glob.glob(os.path.join(root, "eiraman", cartella, prefisso + "*"))
+    if _ST is not None: fs = [f for f in fs if not _ST.vecchio(os.path.relpath(f, root).replace(os.sep, "/"))]
+    return bool(fs)
 
 
 def campione(pacchetti):
@@ -201,17 +211,19 @@ def famiglia(m):
     return next((x for x in SCALA_MODELLI if x in m), None)
 
 
-def ruoli_iterazione(st):
+def ruoli_iterazione(st, k=1):
     """I ruoli (id, task) dell'iterazione, oltre al Facilitatore: `limiti.ruoli_iterazione` (numero o elenco di id) o, per default, secondo la classe:
     progetto piccolo (classe 0 o 1, o non assegnata) 2 ruoli, classe 2 tre, altrimenti quattro."""
     lim = (st.s.get("limiti") or {}).get("ruoli_iterazione")
     if isinstance(lim, list):
-        sc = [x for x in ORDINE_RUOLI if x[0] in lim]
+        sc = [x for x in ORDINE_RUOLI if x[0] in lim and not st.saltato_ruolo(x[0])]
         if sc: return tuple(sc)
     try: n = int(lim)
     except (TypeError, ValueError):
-        n = {"0": 2, "1": 2, "2": 3, "": 2, "none": 2}.get(str(st.s.get("classe") if st.s.get("classe") is not None else "").lower().strip(), 4)
-    return ORDINE_RUOLI[:max(1, min(len(ORDINE_RUOLI), n))]
+        # Finché il Manager umano non decide la Scoperta minima, la prima iterazione ha i membri che chiede la Guida §8 (analista funzionale, Business Analyst,
+        # UX designer, User Persona); le successive si proporzionano alla dimensione del progetto.
+        n = len(ORDINE_RUOLI) if k <= 1 else {"0": 2, "1": 2, "2": 3, "": 2, "none": 2}.get(str(st.s.get("classe") if st.s.get("classe") is not None else "").lower().strip(), 4)
+    return tuple(x for x in ORDINE_RUOLI[:max(1, min(len(ORDINE_RUOLI), n))] if not st.saltato_ruolo(x[0])) or ORDINE_RUOLI[:1]
 
 
 def scoperta_wp(st):
@@ -251,6 +263,10 @@ class Stato:
         self.dom = jl(os.path.join(self.eir, "domande.jsonl"))
         self.pk = [p for p in (self.s.get("pacchetti") or []) if isinstance(p, dict) and p.get("id")]
         self.lavoro_libero = False
+        self.auto = []          # azioni di registrazione che `passo.py` esegue da solo (CR-038): scelte aperte, criteri
+        global _ST
+        _ST = self
+        self.der = [e for e in self.reg if e.get("evento") == "deroga"]
         self.runs = [e for e in self.amb if e.get("tipo") == "run"]
         if not self.runs:       # ripiego: i kit precedenti scrivevano le esecuzioni in registro.jsonl (`tipo: run`, `fonte: ambiente`)
             self.runs = [e for e in self.reg if e.get("tipo") == "run" and e.get("fonte") == "ambiente"]
@@ -288,11 +304,65 @@ class Stato:
         if not d: return None
         return d[-1].get("evento") != EVENTO_MANAGER_AI or d[-1].get("scelta") == "approva"
 
+    # ---- Deroghe del Manager AI (CR-038, D32) ----
+    def _t(self, d):
+        try: return datetime.strptime(d.get("data", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+        except Exception: return 0
+
+    def _coincide(self, d, rel):
+        """La deroga `d` riguarda il file di uscita `rel` (per percorso, per ruolo o per fase)."""
+        t, ru, pn = d.get("task"), d.get("ruolo"), d.get("passo")
+        if t and (t == rel or rel.endswith("/" + t)): return True
+        if ru and f"-{ru}-" in os.path.basename(rel): return True
+        if pn: return {"3": "WP-S-" in rel, "6": "WP-POC" in rel, "7": "WP-D-" in rel, "8": "revisore/R" in rel}.get(str(pn), False)
+        return False
+
+    def vecchio(self, rel):
+        """Una deroga `ripeti` la riguarda e il file è stato scritto prima di lei: va rifatto."""
+        try: m = os.path.getmtime(os.path.join(self.root, rel))
+        except OSError: return False
+        return any(d.get("tipo") == "ripeti" and self._coincide(d, rel) and m < self._t(d) for d in self.der)
+
+    def saltato(self, rel):
+        return any(d.get("tipo") == "salta" and (d.get("task") or d.get("ruolo")) and self._coincide(d, rel) for d in self.der)
+
+    def saltato_ruolo(self, ruolo):
+        return any(d.get("tipo") == "salta" and d.get("ruolo") == ruolo for d in self.der)
+
+    def _attiva(self, d):
+        """Una deroga `posticipa` è in vigore finché non vale la sua condizione di ripresa (data raggiunta, file presente, evento registrato)."""
+        if d.get("fino_a"):
+            try:
+                if datetime.now(timezone.utc) >= datetime.fromisoformat(str(d["fino_a"]).replace("Z", "+00:00")).replace(tzinfo=timezone.utc if "+" not in str(d["fino_a"]) and "Z" not in str(d["fino_a"]) else None): return False
+            except Exception: pass
+        if d.get("finche_manca") and os.path.exists(os.path.join(self.root, d["finche_manca"])): return False
+        if d.get("finche_non") and any((e.get("evento") or e.get("tipo")) == d["finche_non"] and self._t(e) >= self._t(d) for e in self.reg): return False
+        return True
+
+    def posticipate(self):
+        return [d for d in self.der if d.get("tipo") == "posticipa" and self._attiva(d)]
+
+    def anticipate(self):
+        return [d for d in self.der if d.get("tipo") == "anticipa"]
+
+    def ingressi_deroga(self, fase):
+        """File indicati come ingressi dalle deroghe `ripeti` che riguardano la fase (scoperta 3, poc 6, design 7): vanno in IN degli ordini."""
+        pn = {"scoperta": "3", "poc": "6", "design": "7"}[fase]
+        out = []
+        for d in self.der:
+            if d.get("tipo") == "ripeti" and str(d.get("passo")) == pn:
+                out += [x for x in ([d.get("file")] + str(d.get("ingressi") or "").split(";")) if x and os.path.exists(os.path.join(self.root, x))]
+        return list(dict.fromkeys(out))
+
     def iterazione(self, fase):
-        """(k, chiusa, file delle decisioni) della fase: ogni decisione `integra` del Manager AI apre un'altra iterazione, `chiudi` chiude la fase."""
-        dec = [e for e in self.reg if e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == "iterazione_" + fase]
-        chiusa = bool(dec) and dec[-1].get("scelta") == "chiudi"
-        return (len(dec) if chiusa else len(dec) + 1), chiusa, [e.get("file") for e in dec if e.get("file")]
+        """(k, chiusa, file) della fase. Si apre un'altra iterazione con `decisione_manager_ai … scelta=integra` o con `--deroga ripeti passo=<fase>`;
+        `chiudi` chiude (Design e POC). Nella Scoperta l'iterazione si chiude da sola (CR-038): conta solo k."""
+        pn = {"scoperta": "3", "poc": "6", "design": "7"}[fase]
+        ev = [e for e in self.reg if (e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == "iterazione_" + fase) or
+              (e.get("evento") == "deroga" and e.get("tipo") == "ripeti" and str(e.get("passo")) == pn)]
+        riap = [e for e in ev if e.get("scelta") != "chiudi"]
+        chiusa = bool(ev) and ev[-1].get("scelta") == "chiudi"
+        return len(riap) + 1, chiusa, [e.get("file") for e in ev if e.get("file")]
 
     def risposte_manager(self):
         """Le risposte del Manager umano, come le ha salvate `consegna.py` (`manager/risposta-NN.md`): ingresso di ogni ordine."""
@@ -339,8 +409,9 @@ class Stato:
         return [o.strip() for o in str(e.get("out")).split(";") if o.strip()][:1]    # la prima è l'uscita; le altre sono i percorsi consentiti
 
     def fatto(self, rel):
+        if self.saltato(rel): return True
         p = os.path.join(self.root, rel)
-        return os.path.isfile(p) and os.path.getsize(p) > 0
+        return os.path.isfile(p) and os.path.getsize(p) > 0 and not self.vecchio(rel)
 
     @staticmethod
     def _recente(e):
@@ -406,76 +477,68 @@ def passo(st):
     r = st.root
     if not (os.path.isdir(st.eir) and st.ha("avvio_progetto") and st.s):
         return 0, "Apertura", scheda(r, "apertura.md"), "avvio_progetto, eiraman/stato.json, Vista", [], []
-    if not (st.ha("modalita_classificazione") and st.ha("tetto_scoperta")):
-        mm = [x for x in ("modalita_classificazione", "tetto_scoperta") if not st.ha(x)]
-        return 1, "Primo messaggio", scheda(r, "primo-messaggio.md"), ", ".join(mm), [], \
-            ["Stima Scoperta: " + STIMA, "Registri la modalità e la proposta di tetto (non inferiore alla stima) con `--evento tetto_scoperta tetto=<…> stima=<…>`, poi la scelta aperta `--scelta … punto=tetto_scoperta` col primo messaggio: la decide il Manager AI, che di norma la porta alla persona. Il gate non ne dipende."]
+    if not st.ha("modalita_classificazione"):
+        return 1, "Primo messaggio", scheda(r, "primo-messaggio.md"), "modalita_classificazione", [], \
+            ["Stima Scoperta: " + STIMA, "Registri la modalità con `--evento modalita_classificazione modalita=<…> motivo=<…>` (regola «senza scelta», se la richiesta non la dice) "
+             "e mandi il primo messaggio al Manager AI. Nient'altro: tetto e gate non aspettano nessun evento."]
+    so = any(e.get("profilo") == "security-officer" for e in st.runs)
     gate = [e for e in st.ev("gate_applicabilita") if str(e.get("stato", "")).lower().startswith("eseguito")]
-    if not (gate and any(e.get("profilo") == "security-officer" for e in st.runs)):
+    if not (so and (gate or st.fatto("eiraman/security-report.md"))):     # il gate è chiuso dal file di uscita del Security Officer: nessun evento da scrivere
         sch = scheda(r, "gate.md") + ", poi " + ("informativa.md" if st.modalita() == "informativa" else "bloccante.md")
         g = next((p["id"] for p in st.pk if "gate" in str(p.get("titolo", "")).lower()), "WP-G-01")
-        av = [] if any(e.get("profilo") == "security-officer" for e in st.runs) else [A("security-officer", "T02", "applicability gate", g)]
-        return 2, "Controllo di sicurezza all'apertura", sch, "esecuzione del Security Officer, gate_applicabilita (eseguito)", av, []
-    if not st.tetto_deciso():
-        return 3, "Scoperta", scheda(r, "scoperta.md"), "decisione del Manager AI sul tetto della Scoperta (decisione_manager_ai punto=tetto_scoperta tetto=…)", [], \
-            ["La Scoperta non parte senza un tetto deciso: se non l'hai fatto registra la scelta aperta `--scelta … punto=tetto_scoperta` con la stima."]
+        av = [] if so else [A("security-officer", "T02", "applicability gate", g)]
+        return 2, "Controllo di sicurezza all'apertura", sch, "esecuzione del Security Officer", av, []
+    if st.budget()[0] is None and not st.tetto_deciso():       # senza tetto di spesa nel progetto la Scoperta non parte: è una scelta riservata
+        return 3, "Scoperta", scheda(r, "scoperta.md"), "tetto di spesa: scelta del Manager AI (`budget.tetto` in stato.json, o decisione_manager_ai punto=tetto_scoperta tetto=…)", [], \
+            ["Il progetto non ha un tetto di spesa: registra la scelta aperta `--scelta … punto=tetto_scoperta` con la stima: " + STIMA]
     wp, ids, nuovo = scoperta_wp(st)
     sc = scheda(r, "scoperta.md")
     crit = f"eiraman/evidenze/{wp}-criteri.md"
     motori = f"eiraman/evidenze/{wp}-motori.md"
     nuovo_extra = ["Il Work Package della Scoperta non è ancora in stato.json: lo apre l'hook all'avvio del primo agente (titolo «Scoperta», fase «Scoperta»)."] if nuovo else []
     out = lambda ruolo, task, giro: calc_out(ruolo, wp, task, giro)
-    # Scoperta iterativa (CR-037, D29/D30): iterazioni piccole, ognuna decisa dal Manager AI (integra | chiudi)
-    k, chiusa, dfiles = st.iterazione("scoperta")
-    ris = st.risposte_manager()
-    mem = ruoli_iterazione(st)
+    # Scoperta a iterazioni (CR-037, D29/D30), senza fermate (CR-038, D33): la iterazione si chiude da sola; il Manager AI, a consuntivo, la riapre
+    # con `--deroga ripeti passo=3` o con `decisione_manager_ai punto=iterazione_scoperta scelta=integra`.
+    k, _, dfiles = st.iterazione("scoperta")
+    ris = st.risposte_manager() + st.ingressi_deroga("scoperta")
+    mem = ruoli_iterazione(st, k)
+    scoperta_k = k
     piano = out(FAC, "T01", "piano")
-    if not chiusa:
-        if k == 1 and not st.fatto(piano):
-            return 3, "Scoperta", sc, "piano della Scoperta (iterazione 1)", [A(FAC, "T01", "divergence plan and convergence criteria", wp, giro="piano")], nuovo_extra
-        if not st.ev_s("criteri_convergenza"):
-            return 3, "Scoperta", sc, "criteri_convergenza: fissali prima del primo giro", [], \
-                [f"Comando: python3 tools/passo.py --criteri {piano}"] + nuovo_extra
-        prev = [out(FAC, "T04", "sintesi%d" % (k - 1))] if k > 1 else []
-        base = [crit] + ([piano] if k == 1 else []) + prev + dfiles + ris
-        nome_it = f"iterazione {k}"
-        giro = [A(ru, ta, f"iteration {k}: one round, questions with supposed answers", wp, giro="giro%d" % k, ins=base) for ru, ta in mem if not st.fatto(out(ru, ta, "giro%d" % k))]
-        if giro: return 3, "Scoperta", sc, f"{nome_it}: giro dei membri", giro, nuovo_extra
-        contributi = [out(ru, ta, "giro%d" % k) for ru, ta in mem]
-        if not st.fatto(out(FAC, "T04", "sintesi%d" % k)):
-            return 3, "Scoperta", sc, f"{nome_it}: sintesi del Facilitatore", \
-                [A(FAC, "T04", f"iteration {k}: synthesis, group questions with supposed answers, decisions tied to the Manager words", wp, giro="sintesi%d" % k, ins=base + contributi)], nuovo_extra
-        sint = out(FAC, "T04", "sintesi%d" % k)
-        m_giud, _ = modelli_giudice(st, ids)
-        ctrl = [A(SIC, "T02", f"iteration {k}: security review of the synthesis", wp, giro="revisione%d" % k, ins=[sint, crit]),
-                A(PRI, "T02", f"iteration {k}: privacy review of the synthesis", wp, giro="revisione%d" % k, ins=[sint, crit]),
-                A(JUD, "T01", f"iteration {k}: judge the content of the synthesis on the criteria", wp, giro="giudizio%d" % k, ins=[sint, crit, motori] + dfiles + ris, modello=m_giud)]
-        ctrl = [a for a in ctrl if not st.fatto(a.out)]
-        if any(a.ruolo == JUD for a in ctrl) and m_giud is None:
+    if k == 1 and not st.fatto(piano):
+        return 3, "Scoperta", sc, "piano della Scoperta (iterazione 1)", [A(FAC, "T01", "divergence plan and convergence criteria", wp, giro="piano")], nuovo_extra
+    if not st.ev_s("criteri_convergenza"):
+        st.auto.append(dict(criteri=piano))
+        return 3, "Scoperta", sc, "criteri di convergenza (li fissa `passo.py` dal piano)", [], \
+            [f"Il piano {piano} deve avere la sezione «Criteri di convergenza»: se manca, chiedi di rifarlo con una deroga del Manager AI (`ripeti`)."] + nuovo_extra
+    prev = [out(FAC, "T04", "sintesi%d" % (k - 1))] if k > 1 else []
+    base = [crit] + ([piano] if k == 1 else []) + prev + dfiles + ris
+    nome_it = f"iterazione {k}"
+    giro = [A(ru, ta, f"iteration {k}: one round, questions with supposed answers", wp, giro="giro%d" % k, ins=base) for ru, ta in mem if not st.fatto(out(ru, ta, "giro%d" % k))]
+    if giro: return 3, "Scoperta", sc, f"{nome_it}: giro dei membri", giro, nuovo_extra
+    contributi = [out(ru, ta, "giro%d" % k) for ru, ta in mem]
+    sint = out(FAC, "T04", "sintesi%d" % k)
+    if not st.fatto(sint):
+        return 3, "Scoperta", sc, f"{nome_it}: sintesi del Facilitatore", \
+            [A(FAC, "T04", f"iteration {k}: synthesis, group questions with supposed answers, decisions tied to the Manager words", wp, giro="sintesi%d" % k, ins=base + contributi)], nuovo_extra
+    revs = [A(SIC, "T02", f"iteration {k}: security review of the synthesis", wp, giro="revisione%d" % k, ins=[sint, crit]),
+            A(PRI, "T02", f"iteration {k}: privacy review of the synthesis", wp, giro="revisione%d" % k, ins=[sint, crit])]
+    revs = [a for a in revs if not st.fatto(a.out)]
+    if revs: return 3, "Scoperta", sc, f"{nome_it}: revisioni di sicurezza e di privacy (una volta)", revs, nuovo_extra
+    m_giud, _ = modelli_giudice(st, ids)
+    if not st.fatto(out(JUD, "T01", "giudizio%d" % k)):
+        if m_giud is None:
             return 3, "Scoperta", scheda(r, "do.md"), "decisione del Manager AI: nessun modello libero per il giudice K1", [], \
                 ["Tutti i modelli della scala (haiku, sonnet, opus) sono già usati dai membri: la scelta del modello del giudice è del Manager AI (do.md)."
-                 " Registra la scelta aperta (`--scelta … punto=modello_giudice`) con le alternative e il loro costo; il Manager AI la chiude con "
+                 " Registra la scelta aperta (`--scelta … punto=modello_giudice`); il Manager AI la chiude con "
                  "`--evento decisione_manager_ai punto=modello_giudice modello=<modello> …`"] + nuovo_extra
-        if ctrl: return 3, "Scoperta", sc, f"{nome_it}: giudizio sul contenuto e revisioni di sicurezza e privacy (una volta)", ctrl, nuovo_extra
-        reg_n = sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_scoperta")
-        if reg_n < k:
-            return 3, "Scoperta", sc, f"decisione del Manager AI a fine {nome_it} (integra | chiudi)", [], \
-                [f"Il giudice e i revisori sono note per la decisione, non giri di correzione. Registra la scelta aperta: python3 tools/passo.py --scelta \"Fine iterazione {k} della Scoperta\" "
-                 f"<file del messaggio> punto=iterazione_scoperta allegato={sint} esiti={out(JUD, 'T01', 'giudizio%d' % k)};{out(SIC, 'T02', 'revisione%d' % k)};{out(PRI, 'T02', 'revisione%d' % k)} "
-                 f"alternative=\"integra: un'altra iterazione sui punti indicati | chiudi: la Scoperta è chiusa\" stima=\"<costo di un'iterazione>\"",
-                 "Le domande del gruppo sono nella sintesi: vanno al Manager AI, che risponde da sé dove può e porta alla persona solo ciò che non può assumere. "
-                 "Lo chiude con `decisione_manager_ai punto=iterazione_scoperta scelta=<integra|chiudi> motivo=… [risposte=…]`."] + nuovo_extra
-        return 3, "Scoperta", sc, f"decisione del Manager AI a fine {nome_it} (integra | chiudi)", [], nuovo_extra
-    # chiusa: report finale e scheda d'ingaggio sull'ultima sintesi, poi R1
+        ins_j = [sint, crit, motori, out(SIC, "T02", "revisione%d" % k), out(PRI, "T02", "revisione%d" % k)] + dfiles + ris      # il giudice dopo i revisori, con i loro esiti (Guida §8)
+        return 3, "Scoperta", sc, f"{nome_it}: giudizio sul contenuto", \
+            [A(JUD, "T01", f"iteration {k}: judge the content of the synthesis on the criteria, with the reviewers outcomes", wp, giro="giudizio%d" % k, ins=ins_j, modello=m_giud)], nuovo_extra
+    # iterazione completa: il report finale con la scheda d'ingaggio, poi R1. Giudice ed esiti sono informazione per il Manager AI (stato per gli agenti).
     rg = REPORT_FINALE
-    ultima = out(FAC, "T04", "sintesi%d" % k)
-    if not st.fatto(out(rg[0], rg[1], rg[2])):
-        return 3, "Scoperta", sc, "giro «report finale»", [A(rg[0], rg[1], rg[3], wp, giro=rg[2], ins=[crit, ultima] + dfiles + ris)], []
-    tag = "01"
-    r1_file = file_con_prefisso(r, "revisore", "R1-" + tag)
-    if not (r1_file and sum(1 for e in st.runs if e.get("profilo") == "revisore-ai" and e.get("task") == "T11") > 0):
-        av = [] if r1_file else [A("revisore-ai", "T11", "R1: end of Discovery", "WP-R1", evento="R1:" + tag)]
-        return 4, "Verifica del Revisore AI sulla Scoperta", scheda(r, "revisore-ai.md"), "rapporto eiraman/revisore/R1-%s.md" % tag, av, []
+    g_rep = "%s%d" % (rg[2], k)
+    if not st.fatto(out(rg[0], rg[1], g_rep)):
+        return 3, "Scoperta", sc, "giro «report finale»", [A(rg[0], rg[1], rg[3], wp, giro=g_rep, ins=[crit, sint, out(JUD, "T01", "giudizio%d" % k)] + dfiles + ris)], []
     ok5 = st.approvato("mandato")
     if ok5 is None or (ok5 is False):
         riv = st.rivedi("mandato")
@@ -485,38 +548,37 @@ def passo(st):
     poc = st.wp_fase(1)
     wpp = poc[0]["id"] if poc else "WP-POC-01"
     kp, chiusa_p, dfp = st.iterazione("poc")
-    pe = st.ev("esito_poc")
-    if not chiusa_p and not (len(pe) >= kp and not negativo(pe[kp - 1])):
-        base_p = ["eiraman/mandato.md"] + dfp + st.risposte_manager()
-        out_p = calc_out("analista-funzionale", wpp, "T05", "giro%d" % kp)
+    out_p = calc_out("analista-funzionale", wpp, "T05", "giro%d" % kp)
+    ep = esito_poc(st, out_p, kp)
+    if not chiusa_p and ep != "positivo":
+        base_p = ["eiraman/mandato.md"] + dfp + st.risposte_manager() + st.ingressi_deroga("poc")
         if not st.fatto(out_p):
             return 6, "Prova di fattibilità", scheda(r, "poc.md"), f"iterazione {kp}: giro dell'analista", \
-                [A("analista-funzionale", "T05", f"iteration {kp}: proof of concept feasibility", wpp, giro="giro%d" % kp, ins=[x for x in base_p if st.fatto(x)])], []
-        if len(pe) < kp:
-            return 6, "Prova di fattibilità", scheda(r, "poc.md"), "esito_poc", [], [f"Registra l'esito: python3 tools/passo.py --evento esito_poc esito=<positivo|negativo> riferimento={out_p}"]
+                [A("analista-funzionale", "T05", f"iteration {kp}: proof of concept feasibility; first line of the output: ESITO: positivo or negativo", wpp, giro="giro%d" % kp, ins=[x for x in base_p if st.fatto(x)])], []
+        if ep is None:
+            return 6, "Prova di fattibilità", scheda(r, "poc.md"), "esito_poc", [], [f"Nel file {out_p} manca la riga «ESITO: positivo|negativo»: registra l'esito con `--evento esito_poc esito=<positivo|negativo>`."]
         regp = sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_poc")
-        return 6, "Prova di fattibilità", scheda(r, "poc.md"), f"decisione del Manager AI sulla POC negativa (iterazione {kp}: integra | chiudi)", [], \
-            ([f"Registra la scelta aperta: python3 tools/passo.py --scelta \"POC negativa\" <file del messaggio> punto=iterazione_poc allegato={out_p} alternative=\"integra | chiudi\" stima=\"…\""]
-             if regp < kp else [])
+        if regp < kp:
+            st.auto.append(dict(punto="iterazione_poc", testo="POC negativa: integrare o chiudere", allegato=out_p, esiti=out_p, alternative="integra: un'altra iterazione | chiudi: si accetta l'esito", stima="un giro dell'analista"))
+        return 6, "Prova di fattibilità", scheda(r, "poc.md"), f"decisione del Manager AI sulla POC negativa (iterazione {kp}: integra | chiudi)", [], []
     des = st.wp_fase(2)
     wpd = des[0]["id"] if des else "WP-D-01"
     kd, chiusa_d, dfd = st.iterazione("design")
     if not chiusa_d and not st.ha("approvazione_design"):
-        base_d = ["eiraman/mandato.md", f"eiraman/evidenze/{scoperta_wp(st)[0]}-{FAC}-T11-report.md"] + dfd + st.risposte_manager()
+        base_d = ["eiraman/mandato.md", out(FAC, "T11", "report%d" % scoperta_k)] + dfd + st.risposte_manager() + st.ingressi_deroga("design")
         squad = (("analista-funzionale", "T06", "backlog and workstreams"), ("ux-designer", "T02", "information architecture"))
         av = [A(ru, ta, f"iteration {kd}: {d}", wpd, giro="giro%d" % kd, ins=[x for x in base_d if st.fatto(x)] + ([calc_out(ru2, wpd, ta2, "giro%d" % (kd - 1)) for ru2, ta2, _ in squad] if kd > 1 else []))
               for ru, ta, d in squad if not st.fatto(calc_out(ru, wpd, ta, "giro%d" % kd))]
         if av: return 7, "Design e planning", scheda(r, "design.md"), f"iterazione {kd}: giro della Squad", av, []
         regd = sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_design")
-        outs_d = ";".join(calc_out(ru, wpd, ta, "giro%d" % kd) for ru, ta, _ in squad)
-        return 7, "Design e planning", scheda(r, "design.md"), f"decisione del Manager AI a fine iterazione {kd} del Design (integra | chiudi)", [], \
-            ([f"Registra la scelta aperta: python3 tools/passo.py --scelta \"Fine iterazione {kd} del Design\" <file del messaggio> punto=iterazione_design allegato={outs_d.split(';')[0]} esiti={outs_d} alternative=\"integra | chiudi\" stima=\"…\""]
-             if regd < kd else [])
+        outs_d = [calc_out(ru, wpd, ta, "giro%d" % kd) for ru, ta, _ in squad]
+        if regd < kd:
+            st.auto.append(dict(punto="iterazione_design", testo=f"Fine iterazione {kd} del Design: Principi, Decisioni con impatto, budget", allegato=outs_d[0], esiti=";".join(outs_d),
+                                alternative="integra: un'altra iterazione | chiudi: Design chiuso", stima="un giro della Squad"))
+        return 7, "Design e planning", scheda(r, "design.md"), f"decisione del Manager AI a fine iterazione {kd} del Design (integra | chiudi)", [], []
     cos = st.wp_fase(3)
-    if not st.ha("controllo_fasi") or not file_con_prefisso(r, "revisore", "R2"):
-        mm = "controllo_fasi" if not st.ha("controllo_fasi") else "rapporto eiraman/revisore/R2-…"
-        av = [] if file_con_prefisso(r, "revisore", "R2") or not st.ha("controllo_fasi") else [A("revisore-ai", "T02", "R2: before the first construction package", "WP-R2", evento="R2")]
-        return 8, "Costruzione", scheda(r, "costruzione.md"), mm, av, []
+    if not file_con_prefisso(r, "revisore", "R2"):      # il controllo delle fasi 2-7 lo fa il passo stesso: se siamo qui sono chiuse
+        return 8, "Costruzione", scheda(r, "costruzione.md"), "rapporto eiraman/revisore/R2-…", [A("revisore-ai", "T02", "R2: before the first construction package", "WP-R2", evento="R2")], []
     aperti = [p for p in cos if not (chiuso(p) and file_con_prefisso(r, "evidenze", p["id"]) and file_con_prefisso(r, "abstract", p["id"]))]
     sosp = {x.get("wp") for x in st.scelte_aperte() if x.get("wp")}
     st.lavoro_libero = any(p["id"] not in sosp for p in aperti)     # un pacchetto sospeso da una scelta aperta non ferma gli altri (CR-036)
@@ -549,6 +611,22 @@ def analizza(root):
     n, nome, sch, manca, avvii, extra = passo(st)
     extra = list(extra)
     rs = False   # l'analisi di uno stallo (RS) non è più un passo obbligato del Coordinatore: la fa il Manager AI, che può chiederla al Revisore AI (CR-035, sezione 7)
+    # Deroghe del Manager AI (CR-038, D32): `posticipa` toglie gli avvii finché vale la condizione; `anticipa` ne aggiunge; `ripeti` e `salta` agiscono sui file (`Stato.fatto`)
+    pos = st.posticipate()
+    def differita(av): return any(d.get("ruolo") == av.ruolo or (d.get("task") and d["task"] in (av.out, av.task) and (not d.get("ruolo") or d["ruolo"] == av.ruolo))
+                                  or (d.get("passo") and str(d["passo"]) == str(n)) for d in pos)
+    diff = [a for a in avvii if differita(a)]
+    avvii = [a for a in avvii if not differita(a)]
+    for d in st.anticipate():
+        try:
+            av = A(d["ruolo"], d["task"], "anticipated by waiver " + str(d.get("id")), d["wp"], evento=d.get("evento_revisore"), giro=d.get("giro"),
+                   ins=[x for x in str(d.get("ingressi") or "").split(";") if x])
+            if not st.fatto(av.out) and av.out not in {x.out for x in avvii}: avvii.append(av)
+        except KeyError:
+            pass
+    for d in st.der:
+        if d.get("tipo") in ("ripeti", "salta", "posticipa", "anticipa") and (d.get("tipo") != "posticipa" or d in pos):
+            extra.append(f"Deroga del Manager AI {d.get('id')} ({d.get('tipo')}, legge {d.get('legge')}): {str(d.get('motivo'))[:90]}")
     in_corso_out = {o for e in st.in_corso for o in st._outs(e)}
     avvii = [a for a in avvii if a.out not in in_corso_out]            # già partiti: non si avviano due volte
     tetto, speso, frac = st.budget()
@@ -565,6 +643,7 @@ def analizza(root):
     elif st.in_corso: esito = "ATTESA consegna di: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso}))
     elif ap: esito = "ATTESA risposta del Manager a: " + "; ".join(str(d.get("id") or d.get("testo") or "?")[:40] for d in ap[:3])
     elif sv and not st.lavoro_libero: esito = "ATTESA decisione del Manager AI su: " + "; ".join(f"{x.get('id')} {x.get('punto')}" for x in sv[:3])
+    elif diff or any(str(d.get("passo")) == str(n) for d in pos): esito = "ATTESA ripresa di un'azione posticipata dal Manager AI: " + "; ".join(str(d.get("id")) for d in pos[:3])
     else: esito = "ESEGUI"
     return dict(n=n, nome=nome, scheda=sch, manca=manca, avvii=avvii, extra=extra, esito=esito, st=st, rs=rs and bool(avvii), rinviate=st.rinviate(),
                 tetto=tetto, speso=speso, frac=frac)
@@ -575,7 +654,8 @@ def comando_ordine(a):
 
 
 def stampa(root):
-    a = analizza(root); st = a["st"]; o = []
+    auto = esegui_auto(root) if os.path.isdir(os.path.join(root, "eiraman")) else []
+    a = analizza(root); st = a["st"]; o = list(auto)
     if st.contesto() > st.soglia_contesto():
         o.append(f"Contesto lungo ({st.contesto()} token, soglia {st.soglia_contesto()}): chiedi al Manager AI di riavviarti (messaggio Wire, task restart); la soglia la decide lui")
     if a["frac"] is not None and a["frac"] >= 0.8:
@@ -654,9 +734,9 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
         if ruolo == JUD:
             scoperta_wp_ = scoperta_wp(st)
             motori = scrivi_motori(root, st, wp, scoperta_wp_[1])
-            mancano = [p for p in pronto.ins if not st.fatto(p)]
+            mancano = [p for p in pronto.ins if not st.fatto(p) and not os.path.exists(os.path.join(root, p))]
             if mancano: sys.exit("mancano i file per il giudice: " + ", ".join(mancano))
-        ins += list(pronto.ins)
+        ins += [p for p in pronto.ins if os.path.exists(os.path.join(root, p))]      # un ingresso saltato con una deroga non c'è: non si elenca
     out = calc_out(ruolo, wp, task, giro, evento)
     if ev and ev[0] in EVENTO_REVISORE:
         ins += ["eiraman/registro.jsonl", "eiraman/ambiente.jsonl", "eiraman/stato.json", "eiraman/domande.jsonl", "eiraman/wire/", "eiraman/security-report.md",
@@ -676,6 +756,14 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     if md: must += f" ; classification mode: {md}"
     outs = [out] + [p for p in (prof or {}).get("scritture_consentite", []) if isinstance(p, str)]
     ins += list(extra_in)
+    ins = list(dict.fromkeys(ins))
+    if len("IN: " + " ; ".join(ins)) > 2300:      # oltre il tetto del campo IN: un file indice con tutti gli ingressi (CR-038)
+        fisse = [i for i in ins if i.startswith("role-profiles/") or i == "richiesta.md"]
+        idx = f"eiraman/evidenze/{wp}-ingressi-{ruolo}-{giro or task}.md"
+        os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
+        with open(os.path.join(root, idx), "w", encoding="utf-8") as f:
+            f.write("# Ingressi dell'ordine (leggili tutti)\n\n" + "\n".join(f"- {i}" for i in ins if i not in fisse) + "\n")
+        ins = fisse + [idx]
     fall = st.fallita(out)
     msg = "\n".join([f"@{ruolo} coordinator #{wp} T:{task} W0.2", f"OBJ: {obj}", "IN: " + " ; ".join(dict.fromkeys(ins)),
                      "OUT: " + " ; ".join(dict.fromkeys(outs)), f"CRIT: deliverable of task {task} complete, evidence in the first OUT path",
@@ -730,13 +818,8 @@ def cmd_evento(root, a):
 
 def decisione_manager_ai(root, campi):
     """Controlli di `decisione_manager_ai` (solo il Manager AI): completa `campi`; ritorna la `fonte`."""
-    import fine_turno
-    mio = [os.environ[k] for k in ("CLAUDE_CODE_SESSION_ID", "CLAUDE_SESSION_ID", "CLAUDE_CODE_HOST_SESSION_ID") if os.environ.get(k)]
-    mgr = fine_turno.sessione_manager_ai(root)
-    if mio and not (set(mio) & set(mgr)):
-        sys.exit("decisione_manager_ai: la scrive solo il Manager AI; la tua sessione non è in eiraman/.sessione-manager-ai. "
-                 "Una scelta aperta non la chiudi tu: aspetti la decisione (CR-036, D26)")
-    campi["verificata"] = "sì" if mio else "no (sessione non leggibile)"
+    try: campi["verificata"] = verifica_manager(root)
+    except SystemExit as ex: sys.exit("decisione_manager_ai: " + str(ex) + ". Una scelta aperta non la chiudi tu: aspetti la decisione (CR-036, D26)")
     st = Stato(root)
     sid = campi.get("id")
     if sid:
@@ -788,6 +871,80 @@ def wire_decisione(root, campi):
     print(f"{rel} scritto: manda ora il suo testo al Coordinatore AI (messaggio `answer`), che è in ATTESA")
 
 
+def esito_poc(st, out_p, k):
+    """Esito della iterazione k della POC: dall'evento `esito_poc`, o dalla riga «ESITO: positivo|negativo» del file dell'analista; None se manca."""
+    pe = st.ev("esito_poc")
+    if len(pe) >= k: return "negativo" if negativo(pe[k - 1]) else "positivo"
+    try: m = re.search(r"^ESITO:\s*(positivo|negativo)", open(os.path.join(st.root, out_p), encoding="utf-8").read(3000), re.M | re.I)
+    except OSError: return None
+    return m.group(1).lower() if m else None
+
+
+def verifica_manager(root):
+    """Solo la sessione del Manager AI scrive `decisione_manager_ai` e `--deroga`: ritorna «sì», o «no (sessione non leggibile)» se l'ambiente non dà l'identificativo."""
+    import fine_turno
+    mio = [os.environ[k] for k in ("CLAUDE_CODE_SESSION_ID", "CLAUDE_SESSION_ID", "CLAUDE_CODE_HOST_SESSION_ID") if os.environ.get(k)]
+    if mio and not (set(mio) & set(fine_turno.sessione_manager_ai(root))):
+        sys.exit("la scrive solo il Manager AI; la tua sessione non è in eiraman/.sessione-manager-ai")
+    return "sì" if mio else "no (sessione non leggibile)"
+
+
+TIPI_DEROGA = ("anticipa", "posticipa", "ripeti", "salta")
+
+
+def cmd_deroga(root, tipo, campi):
+    """Deroga del Manager AI (CR-038, D32). Il Coordinatore AI non la scrive, non la discute e non la porta alla persona: `passo.py` la applica."""
+    richiedi_eiraman(root)
+    if tipo not in TIPI_DEROGA: sys.exit("tipo di deroga: " + "|".join(TIPI_DEROGA))
+    try: v = verifica_manager(root)
+    except SystemExit as ex: sys.exit("--deroga: " + str(ex))
+    if campi.get("legge") not in ("1", "2", "3", "4"): sys.exit("serve legge=<1-4>: la legge del tuo profilo che applichi")
+    if not campi.get("motivo"): sys.exit("serve motivo=\"…\"")
+    bersaglio = [k for k in ("passo", "task", "ruolo") if campi.get(k)]
+    if tipo == "anticipa" and not all(campi.get(k) for k in ("ruolo", "task", "wp")): sys.exit("anticipa: servono ruolo=<id> task=<Txx> wp=<pacchetto> [giro=…] [ingressi=a;b] [evento_revisore=R2…]")
+    if tipo == "posticipa" and not (bersaglio and any(campi.get(k) for k in ("fino_a", "finche_manca", "finche_non"))):
+        sys.exit("posticipa: serve passo=|task=|ruolo= e una condizione di ripresa: fino_a=<data> | finche_manca=<file> | finche_non=<evento>")
+    if tipo == "ripeti" and not bersaglio: sys.exit("ripeti: serve passo=<3|6|7|8> | task=<file di uscita> | ruolo=<id>, con ingressi=<file;file> se servono")
+    if tipo == "ripeti" and campi.get("passo") and campi["passo"] not in ("3", "6", "7", "8"): sys.exit("ripeti passo=<3|6|7|8>")
+    if tipo == "salta" and (campi.get("passo") or not bersaglio): sys.exit("salta: ruolo=<id> o task=<file di uscita>; un passo non si salta (l'ordine della Guida non cambia)")
+    st = Stato(root)
+    nums = [int(m.group(1)) for e in st.reg for m in [re.match(r"G-(\d+)", str(e.get("id", "")))] if m]
+    campi = dict(campi); campi.update(id="G-%03d" % (max(nums, default=0) + 1), tipo=tipo, verificata=v)
+    if tipo == "ripeti" and campi.get("passo"):      # il motivo e gli ingressi sono un file: entra in IN degli ordini della fase
+        rel = f"eiraman/evidenze/deroga-{campi['id']}.md"
+        os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
+        with open(os.path.join(root, rel), "w", encoding="utf-8") as f: f.write(f"# Deroga {campi['id']} del Manager AI: ripeti passo {campi['passo']}\n\nLegge {campi['legge']}. Motivo: {campi['motivo']}\n")
+        campi["file"] = rel
+    scrivi_evento(root, "deroga", campi, "manager-ai")
+    print(f"deroga {campi['id']} ({tipo}) registrata in eiraman/registro.jsonl: `passo.py` la applica")
+    import valida_wire as VW
+    wp = campi.get("wp") or "deroga"
+    dove = " ".join(f"{k}={campi[k]}" for k in ("passo", "task", "ruolo", "fino_a", "finche_manca", "finche_non") if campi.get(k))[:200]
+    msg = (f"@coordinator manager-ai #{wp} T:deroga W0.2\nRES: waiver {campi['id']} {tipo} {dove} ; law {campi['legge']} ; {campi['motivo'][:300].replace('!', '.')}\n"
+           "NEXT: record as waiver of the AI Manager\nREF: eiraman/registro.jsonl\n")
+    W = jf(os.path.join(root, "role-profiles", "_dialetto", "wire.json")) or VW.carica()
+    err = VW.check(msg, W)
+    if err: print("Wire della deroga non valido, non scritto (" + "; ".join(err) + "): scrivilo a mano"); return 0
+    w = os.path.join(root, "eiraman", "wire"); os.makedirs(w, exist_ok=True)
+    n = max([int(m.group(1)) for f in glob.glob(os.path.join(w, "*")) for m in [re.match(r"(\d+)", os.path.basename(f))] if m] or [0]) + 1
+    rel = f"eiraman/wire/{n:04d}-manager-ai-to-coordinator.md"
+    with open(os.path.join(root, rel), "w", encoding="utf-8") as f: f.write(msg)
+    print(f"{rel} scritto: manda ora il suo testo al Coordinatore AI (messaggio `deroga`)")
+    return 0
+
+
+def _scrivi_scelta(root, st, testo, messaggio, campi, n=None):
+    nums = [int(m.group(1)) for e in st.reg for m in [re.match(r"S-(\d+)", str(e.get("id", "")))] if m]
+    tetto, speso, frac = st.budget()
+    d = {"id": "S-%03d" % (max(nums, default=0) + 1), "testo": testo, "passo": n if n is not None else passo(Stato(root))[0], "messaggio": messaggio,
+         "spesa": {"speso": speso, "tetto": tetto} if speso is not None else "sconosciuta", **campi}
+    scrivi_evento(root, "scelta_aperta", d)
+    if campi["punto"] == "tetto":      # tetto di spesa raggiunto: l'ambiente avvisa il Manager AI, come per lo stallo
+        import fine_turno
+        fine_turno.scrivi_wire_ambiente(st.eir, d["passo"], f"spend cap reached ; open choice {d['id']} ; see eiraman/registro.jsonl", task="cap")
+    return d
+
+
 def cmd_scelta(root, testo, messaggio, campi):
     """Scelta riservata per il Manager AI (CR-036, D26): il Coordinatore AI non chiede un'approvazione, registra e prosegue."""
     richiedi_eiraman(root)
@@ -798,16 +955,28 @@ def cmd_scelta(root, testo, messaggio, campi):
         sys.exit(f"punto={campi['punto']}: serve allegato=<la sintesi dell'iterazione> (file esistente) e, se ci sono, esiti=<file del giudice e dei revisori separati da ;>")
     for k in ("alternative", "stima"):
         if not campi.get(k): sys.exit(f"serve {k}=…: le alternative con il loro effetto e la stima (se non misurata: «sconosciuta»)")
-    nums = [int(m.group(1)) for e in st.reg for m in [re.match(r"S-(\d+)", str(e.get("id", "")))] if m]
-    tetto, speso, frac = st.budget()
-    d = {"id": "S-%03d" % (max(nums, default=0) + 1), "testo": testo, "passo": passo(st)[0], "messaggio": messaggio,
-         "spesa": {"speso": speso, "tetto": tetto} if speso is not None else "sconosciuta", **campi}
-    scrivi_evento(root, "scelta_aperta", d)
-    if campi["punto"] == "tetto":      # tetto di spesa raggiunto: l'ambiente avvisa il Manager AI, come per lo stallo
-        import fine_turno
-        fine_turno.scrivi_wire_ambiente(st.eir, d["passo"], f"spend cap reached ; open choice {d['id']} ; see eiraman/registro.jsonl", task="cap")
+    d = _scrivi_scelta(root, st, testo, messaggio, campi)
     print(f"scelta {d['id']} registrata al passo {d['passo']} per il Manager AI: non è una richiesta di approvazione; prosegui con il lavoro che non ne dipende")
     return 0
+
+
+def esegui_auto(root):
+    """Registrazioni che il passo fa da solo (CR-038, D33): criteri di convergenza dal piano, scelta aperta a fine Design o POC negativa.
+    Ritorna le righe da mostrare al Coordinatore AI."""
+    st = Stato(root)
+    n = passo(st)[0]
+    righe = []
+    for a in list(st.auto):
+        if a.get("criteri"):
+            try:
+                cmd_criteri(root, a["criteri"]); righe.append("Criteri di convergenza fissati dal piano (automatico).")
+            except SystemExit as ex:
+                righe.append(f"Criteri non fissati: {ex}")
+        else:
+            m = prossimo_wire(root)
+            d = _scrivi_scelta(root, st, a["testo"], m, {k: a[k] for k in ("punto", "allegato", "esiti", "alternative", "stima")}, n)
+            righe.append(f"Scelta {d['id']} ({a['punto']}) registrata da `passo.py`: scrivi il Wire `decision` al Manager AI in {m} (sintesi e esiti in REF).")
+    return righe
 
 
 def sezione_criteri(testo):
@@ -924,6 +1093,7 @@ def agenti_per_stato(root):
             "spesa": {"tetto": tetto, "speso": speso, "frazione": frac, "per_agente": cons[0].get("per_agente") if cons else None,
                       "contesto": st.contesto() or None, "soglia_contesto": st.soglia_contesto()},
             "contesto": [{k: x.get(k) for k in ("agente", "file", "modello", "turni", "contesto")} for x in (cons[0].get("per_sessione") or [])] if cons else None,
+            "deroghe": [{k: d.get(k) for k in ("id", "tipo", "legge", "motivo", "passo", "task", "ruolo", "data")} for d in st.der],
             "stime": stime,
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data")} for x in st.scelte_aperte()],
             "scelte_decise": [{k: d.get(k) for k in ("id", "punto", "scelta", "legge", "parole", "data")} for d in dec]}
@@ -966,6 +1136,12 @@ def main(a):
         import fine_turno
         if s in fine_turno.sessione_manager_ai(root): sys.exit("questa è la sessione del Manager AI, non quella del Coordinatore AI: non scrivo il suo identificativo")
         print(s); return 0
+    if a and a[0] == "--deroga" and len(a) >= 2:
+        campi = {}
+        for x in a[2:]:
+            if "=" not in x: sys.exit(f"«{x}»: scrivi chiave=valore")
+            k, v = x.split("=", 1); campi[k] = v
+        return cmd_deroga(root, a[1], campi)
     if a and a[0] == "--scelta" and len(a) >= 3:
         campi = {}
         for x in a[3:]:

@@ -1,9 +1,6 @@
 # Scheda · Costruzione
 
-**Controllo delle fasi (prima di OGNI pacchetto di costruzione).** Costruisce il prodotto ogni Work Package che scrive nel prodotto consegnato al Manager. Verifichi le tappe 2–7 e scrivi in `registro.jsonl` l'evento `controllo_fasi` con l'evidenza di ciascuna:
-- tappa 2: l'esito del gate con il profilo di rischio e, sopra il livello, il messaggio del Manager con la decisione del §2 ter; in informativa il Security Report aggiornato all'ultima esecuzione del gate (non è condizione di esito) o il rifiuto del gate registrato con il suo Do, e, se c'è un motore locale, la decisione del Manager AI;
-- tappa 3: l'esito del giudice K1 e il report; tappe 4 e 7: la decisione del Manager AI; le altre: il file o la ricevuta.
-Se una tappa manca, il pacchetto non parte. Consegni l'evento al Revisore AI (R2, `revisore-ai.md`). Se segnala una tappa mancante fermi tu i pacchetti di costruzione finché è chiusa su prova; è uno scostamento critico e arriva al Manager AI. Non consegni un prodotto al Manager finché le tappe 2–7 non sono chiuse su prova. Un pacchetto assente, da fare, in corso, sospeso o da rivedere non è chiuso. Una fase derogata dal Manager con una Decisione registrata è l'unica eccezione.
+**Controllo delle fasi.** Costruisce il prodotto ogni Work Package che scrive nel prodotto consegnato. `passo.py` arriva qui solo se le tappe 2-7 sono chiuse su prova (R2 lo verifica): non scrivi nessun evento. Se R2 segnala una tappa mancante ferma tu i pacchetti finché non è chiusa; è uno scostamento critico e arriva al Manager AI. Un pacchetto assente, da fare, in corso, sospeso o da rivedere non è chiuso; una fase derogata con una Decisione registrata è l'unica eccezione.
 
 **Wave.** Ogni unità di lavoro è una Wave con obiettivo, Work Package, budget, durata massima e criterio di uscita. Prima di eseguire registri per ogni pacchetto la scheda (Guida §9): criteri eseguibili, verificatore, livello minimo di indipendenza, tentativi consentiti. L'ordine di costruzione parte da un percorso minimo che attraversa Backbone, Brain e interfacce essenziali, poi il Backbone completo.
 

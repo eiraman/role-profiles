@@ -4,13 +4,11 @@
 """Permessi di scrittura sul kit · Eiraman (CR-035, proposta sezione 7, riga `passo.py`)
 
 Hook PreToolUse di Claude Code per gli strumenti Edit, Write, NotebookEdit e Bash (configurato in `.claude/settings.json` del kit).
-Il Manager AI può modificare, per il progetto, gli script e i Role Profile (legge 1 e legge 4 del suo profilo): per questo
-`.claude/settings.json` non nega più la scrittura su `tools/`, `role-profiles/`, `controllore/`, `schede/` e sui file `CONTROLLORE.md`,
-`RIFERIMENTO.md`, `STATO.md`. Il divieto resta per ogni altra sessione, ed è di questo hook: blocca la scrittura su quei percorsi
-quando la sessione **non** è quella del Manager AI.
-
-La sessione del Manager AI si riconosce da `eiraman/.sessione-manager-ai` (un identificativo per riga), che il Manager AI scrive
-all'avvio con `python3 tools/passo.py --sessione-manager`. Se il file manca, nessuno può scrivere su quei percorsi.
+Nessuna sessione modifica il kit, nemmeno il Manager AI (CR-038, D31): per un'eccezione il Manager AI chiede al Coordinatore una deroga
+(`passo.py --deroga`). Questo hook blocca la scrittura su `tools/`, `role-profiles/`, `controllore/`, `schede/` e sui file `CONTROLLORE.md`,
+`RIFERIMENTO.md`, `STATO.md` per ogni sessione; i `permissions.deny` di `.claude/settings.json` lo ripetono per Edit e Write. L'hook resta perché
+copre anche Bash e perché protegge `eiraman/.sessione-manager-ai`, da cui dipendono `decisione_manager_ai` e `--deroga`: la sessione del Manager AI si
+riconosce da quel file (un identificativo per riga), che il Manager AI scrive all'avvio con `python3 tools/passo.py --sessione-manager`.
 Restano nei `permissions.deny` di `.claude/settings.json` per tutti: `allegati/`, `.claude/` e `eiraman/ambiente.jsonl`.
 
 Edit, Write, NotebookEdit: il percorso (`file_path`, `notebook_path`) risolto dentro la cartella del progetto.
@@ -25,7 +23,7 @@ le impronte dei file del kit.
 Codici di uscita: 0 consente, 2 respinge (il motivo su stderr torna a chi scrive). Un evento non leggibile non blocca."""
 import json, os, re, shlex, sys
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 CARTELLE = ("tools", "role-profiles", "controllore", "schede")
 FILE = ("CONTROLLORE.md", "RIFERIMENTO.md", "STATO.md")
@@ -130,11 +128,13 @@ def main():
     if p is None: return 0
     import fine_turno
     manager = fine_turno.sessione_manager_ai(root)
-    if manager and ev.get("session_id") and ev["session_id"] in manager: return 0
-    motivo = ("la sessione del Manager AI non è registrata (manca `eiraman/.sessione-manager-ai`): nessuno può scrivere lì"
-              if not manager else "solo la sessione del Manager AI può scrivere lì")
+    if os.path.basename(str(p)) == ".sessione-manager-ai" or str(p) == SESSIONE:      # il file di sessione: solo un identificativo già scritto lo riscrive
+        if manager and ev.get("session_id") and ev["session_id"] in manager: return 0
+        sys.stderr.write("Scrittura respinta: `eiraman/.sessione-manager-ai` lo riscrive solo la sessione che vi è già scritta (alla ripresa lo cancella il Manager umano).\n")
+        return 2
     sys.stderr.write(f"Scrittura respinta dal controllo dell'ambiente: «{p}» è nel kit (tools/, role-profiles/, controllore/, schede/, "
-                     f"CONTROLLORE.md, RIFERIMENTO.md, STATO.md) e {motivo}. Se serve una modifica, chiedila al Manager AI con un messaggio.\n")
+                     f"CONTROLLORE.md, RIFERIMENTO.md, STATO.md) e nessuna sessione lo modifica, nemmeno il Manager AI (CR-038, D31). "
+                     f"Per un'eccezione il Manager AI usa una deroga (`passo.py --deroga`).\n")
     return 2
 
 

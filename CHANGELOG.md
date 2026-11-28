@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Changed (CR-038, waivers of the AI Manager, no change to the kit, lean process, D31 to D33)
+- `controllore/` 0.19.0 (`passo.py` 0.6.0, `permessi.py` 0.2.0, `vista_manager.py` 0.4.4, `claude-settings.json`), `governo/manager-ai` 0.4.0, `governo/revisore-ai` 0.9.0, `_dialetto/` 0.5.1, `analisi-funzionale/facilitatore-design-thinking` 0.9.2: the AI Manager does not change the kit and handles exceptions with waivers (`anticipa`, `posticipa`, `ripeti`, `salta`); trust until proof to the contrary; waiting points and reviews reduced to the minimum. See each changelog.
+
 ### Changed (CR-037, Discovery and Design as iterations, D29 and D30)
 - `controllore/` 0.18.0 (`passo.py` 0.5.0, `vista_manager.py` 0.4.3), `governo/manager-ai` 0.3.0 (case 18), `_dialetto/` 0.5.0 (`IN` 2400 characters), `analisi-funzionale/facilitatore-design-thinking` 0.9.1, `governo/revisore-ai` 0.8.2: Discovery and Design in small iterations decided by the AI Manager (`integra` or `chiudi`); group questions to the AI Manager; K1 once per iteration on the content; no automatic correction rounds; complete inputs. See each changelog.
 

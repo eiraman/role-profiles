@@ -7,6 +7,11 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28 (candidata locale, non pubblicata)
+
+Bump: PATCH. CR-038 (D32): from the AI Manager to the Coordinator the task `deroga` (a waiver) joins `answer`.
+
+
 ## [0.5.0] - 2026-11-28 (candidata locale, non pubblicata)
 
 Bump: MINOR (a limit changes, VERSIONING.md 2.2). CR-037 (D30, complete inputs): `limiti.campo_caratteri_IN` 2400, so an order lists every file the role needs; the other fields keep 800. `valida_wire.py` 0.6.2 reads per-field limits.

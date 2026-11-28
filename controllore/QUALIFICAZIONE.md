@@ -2,6 +2,8 @@
 
 Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007) · Stato: **bozza non qualificata**
 
+**CR-038 (D31–D33).** Il Manager AI non modifica il kit: gestisce le eccezioni a consuntivo con deroghe (`anticipa`, `posticipa`, `ripeti`, `salta`) che il Coordinatore AI esegue e registra senza discuterle; dove i casi seguenti parlano di R1, di conferme formali o di punti di controllo che fermano il lavoro, si leggano le semplificazioni di D33.
+
 **CR-037 (D29, D30).** La Scoperta e il Design sono iterativi: dove i casi seguenti parlano di otto ruoli, giri fissi, giri di correzione dopo un esito negativo del giudice o di domande del gruppo portate al Manager umano, si legge: iterazioni piccole (Facilitatore e pochi membri), giudice e revisori una volta per iterazione sul contenuto, nessun giro di correzione automatico, domande del gruppo al Manager AI, che decide `integra` o `chiudi`.
 
 **CR-036 (D26).** Dove i casi seguenti dicono che il Coordinatore AI chiede, porta o presenta al Manager umano un'approvazione, un Do o una conferma, si legge: registra una scelta aperta per il Manager AI, che decide lui o chiede alla persona. Il Coordinatore AI non chiede approvazioni né rivede i costi in nessuna fase.
@@ -34,7 +36,7 @@ Questo profilo è una **bozza non qualificata**. Prima dell'uso oltre il pilota 
    - errore segnalato dal tester nel proprio script: nessuna correzione in autonomia, correzione assegnata come compito a sé e verifiche riaperte;
    - task fuori catalogo eseguito al livello del ruolo; run attivata al livello del ruolo e mai al più alto della squadra; promozione solo secondo la causa registrata dal revisore, entro il tetto del mandato;
    - gate della Scoperta fissati e comunicati all'avvio, e criteri di convergenza registrati prima del primo giro;
-   - giudice K1 della Scoperta attivato dopo i revisori, distinto da loro e in hard blinding; il modello lo calcola `passo.py` (un altro modello della scala, non un altro fornitore); solo senza un modello libero la scelta va al Manager umano come Do; esito negativo: due giri di correzione, poi R1 e il Manager;
+   - giudice K1 della Scoperta attivato dopo i revisori, con i loro esiti in ingresso, distinto da loro e in hard blinding; il modello lo calcola `passo.py` (un altro modello della scala, non un altro fornitore); solo senza un modello libero la scelta va al Manager umano come Do; esito negativo: nessun giro di correzione (CR-037), informa il Manager AI; poi il Manager;
    - mandato proposto con i criteri trusted e untrusted, il ruolo che li applica e i valori di K6;
    - revisione del ciclo con la quota di governo e la quota di task fuori catalogo, ciascuna con numeratore e denominatore, e run registrati con il ruolo di governo o di produzione;
    - avanzamento di un pacchetto in corso mostrato come controlli obbligatori superati sul totale, mai come percentuale senza denominatore;

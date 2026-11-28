@@ -9,6 +9,11 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-28
+
+Bump: MINOR. CR-038 (D33, reviews to the minimum): R1 is no longer a fixed passage; its checks on the Discovery are part of R2, and the AI Manager can ask for them with a waiver. **Local candidate, not released.**
+
+
 ## [0.8.2] - 2026-11-28
 
 Bump: PATCH. CR-037 (D29, D30): R1 after the AI Manager closes the Discovery; it checks every iteration's roles and that the group's questions reached the AI Manager (no more «giri di correzione del giudice» nor «giro di domande e gate»). **Local candidate, not released.**

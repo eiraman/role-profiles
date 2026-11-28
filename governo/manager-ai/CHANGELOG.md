@@ -9,6 +9,18 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+Bump: MINOR (0.3.0 to 0.4.0). CR-038. Human Manager: «Rivediamo la mia decisione precedente. Il Manager AI non ha potere di modificare il KIT ma può chiedere al coordinatore di anticipare o posticipare l'avvio di azioni, richiedere di ripetere fasi o taskin base alle sue leggi (e.g. una revisione sbagliata, un DT incompleto). Il Coordinatore deve aggiungere al suo profilo questa capacità di Deroga del manager AI. Avendo ora il Manager AI questa capacità rivediamo tutto il phase.py ed il profilo del coordinatore per rendere tutto il processo più snello: se sbaglia il processo è il manager ha gestire l'eccezione. Abbiamo osservato che il Manager ha più facilita di agire a consuntivo che a preventivo.» And: «Processo snello per me significa anche rivedere i passaggi di review che abbiamo per lasciarli al minimo.» And, for trust: «Al profilo del manager aggiungi "la fiducia fino a prova contraria": se riceve che i 18 test sono corretti e non ci sono anomalie o problemi non deve rieseguirli.» **Local candidate, not released.**
+
+### Changed
+- **D31.** The AI Manager no longer changes scripts, cards or profiles: case 1, the references to the «copie locali del framework», the rule of the changes to the framework in the View and the catalogue task T04 (now «Deroga al Coordinatore AI») are replaced by the waivers; the perimeter stays «la cartella del progetto».
+- **D32.** New section «Le deroghe» (`passo.py --deroga`: `anticipa`, `posticipa`, `ripeti`, `salta`), and the AI Manager acts in hindsight: cases 13, 19 and the Discovery handled with `ripeti passo=3` (case 18 rewritten).
+
+### Added
+- **Rule «La fiducia fino a prova contraria»**, next to «Prima di ogni azione»: when an agent or a check delivers a positive outcome with its evidence and no sign of anomaly, the AI Manager accepts it; it does not redo tests, reviews or readings; it redoes, or has redone with a waiver `ripeti`, only before a concrete anomaly (missing or incoherent evidence; a check that is not independent; a reviewer's remark; a result contradicting other data). Motivation next to the rule: redoing verified work violates law 3 with no benefit for law 1. Explicit decision of the Human Manager, which prevails over decision 8.3 of CR-035, as D27 and D28. It is tied to the rule of full information recovery (D27): that one applies when there is an anomaly, trust when there is none. Cases 12 and 20 (the 18 tests of pilot 7, all passed and recorded, that the AI Manager re-ran by itself).
+
+
 ## [0.3.0] - 2026-11-28
 
 Bump: MINOR (0.2.4 to 0.3.0): new cases (CR-037, D29 and D30). Human Manager: «Facciamo la modifica che suggerisci ma le domande vanno al manager AI. Trasformiamolo in un processo iterativo sia questo che tutti gli altri step di design. E' il manager AI nel caso a giudicare che servono integrazioni.» **Local candidate, not released.**
