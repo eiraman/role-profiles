@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (CR-038, independent review)
+- `controllore/` 0.19.1 (`passo.py` 0.6.1, `registra_agente.py` 0.4.2, `vista_manager.py` 0.4.5), `governo/manager-ai` 0.4.1, `governo/revisore-ai` 0.9.1: waivers cannot skip mandatory controls, `anticipa` has a perimeter, gate at every Wave and R1 restored (Guide MUST), `ripeti` on the gate and on R2 works, the spend cap needs the person's words.
+
 ### Changed (CR-038, waivers of the AI Manager, no change to the kit, lean process, D31 to D33)
 - `controllore/` 0.19.0 (`passo.py` 0.6.0, `permessi.py` 0.2.0, `vista_manager.py` 0.4.4, `claude-settings.json`), `governo/manager-ai` 0.4.0, `governo/revisore-ai` 0.9.0, `_dialetto/` 0.5.1, `analisi-funzionale/facilitatore-design-thinking` 0.9.2: the AI Manager does not change the kit and handles exceptions with waivers (`anticipa`, `posticipa`, `ripeti`, `salta`); trust until proof to the contrary; waiting points and reviews reduced to the minimum. See each changelog.
 

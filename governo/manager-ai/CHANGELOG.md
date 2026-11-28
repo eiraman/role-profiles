@@ -9,6 +9,11 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-28
+
+Bump: PATCH. Independent review of CR-038. The waivers have a perimeter (no skipping or postponing beyond closure of the mandatory controls, no anticipation before the gate, the mandate or R2); on `posticipa fino_a=` the AI Manager resumes the action when the state shows `ripresa`; case 19 no longer lists the mode among the choices that wait for the AI Manager (the Coordinator records it); the spend cap is the person's choice (the words are required). **Local candidate, not released.**
+
+
 ## [0.4.0] - 2026-11-28
 
 Bump: MINOR (0.3.0 to 0.4.0). CR-038. Human Manager: «Rivediamo la mia decisione precedente. Il Manager AI non ha potere di modificare il KIT ma può chiedere al coordinatore di anticipare o posticipare l'avvio di azioni, richiedere di ripetere fasi o taskin base alle sue leggi (e.g. una revisione sbagliata, un DT incompleto). Il Coordinatore deve aggiungere al suo profilo questa capacità di Deroga del manager AI. Avendo ora il Manager AI questa capacità rivediamo tutto il phase.py ed il profilo del coordinatore per rendere tutto il processo più snello: se sbaglia il processo è il manager ha gestire l'eccezione. Abbiamo osservato che il Manager ha più facilita di agire a consuntivo che a preventivo.» And: «Processo snello per me significa anche rivedere i passaggi di review che abbiamo per lasciarli al minimo.» And, for trust: «Al profilo del manager aggiungi "la fiducia fino a prova contraria": se riceve che i 18 test sono corretti e non ci sono anomalie o problemi non deve rieseguirli.» **Local candidate, not released.**

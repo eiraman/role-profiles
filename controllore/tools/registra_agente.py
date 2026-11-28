@@ -32,7 +32,7 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -153,6 +153,11 @@ def pre(ev, base, eir):
         import passo
         a = passo.analizza(base)
         rs = ruolo == "revisore-ai" and task == "T12" and wp == "WP-RS"
+        if passo.ruolo_costruzione(base, ruolo) and not passo.file_con_prefisso(base, "revisore", "R2"):      # perimetro delle deroghe `anticipa` (CR-038)
+            err.append("nessun ruolo di costruzione prima di R2 (Guida §4): nemmeno con una deroga `anticipa`")
+        for d in a["st"].anticipate():
+            if d.get("ruolo") == ruolo and d.get("task") == task and d.get("wp") == wp and not passo.anticipo_ammesso(a["st"], ruolo, wp)[0]:
+                err.append("deroga `anticipa` fuori dal perimetro: " + passo.anticipo_ammesso(a["st"], ruolo, wp)[1])
         if a.get("frac") is not None and a["frac"] >= 1 and not rs:      # tetto raggiunto: nessun avvio in nessun passo (CR-036)
             err.append(f"tetto di spesa raggiunto ({a['speso']:.2f} su {a['tetto']:.2f}): nessun avvio, in nessun passo. Registra `python3 tools/passo.py --scelta … punto=tetto` per il Manager AI")
         libero = ref.startswith("retry ") or (ruolo == "revisore-ai" and task == "T12" and wp == "WP-RS")   # retry e analisi di stallo (RS): fuori sequenza ammessi

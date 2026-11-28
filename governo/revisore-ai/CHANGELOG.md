@@ -9,6 +9,11 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-11-28
+
+Bump: PATCH. Independent review of CR-038: R1 is back as a separate passage before the mandate (Guide §4), one report; R2 verifies steps 2-7. **Local candidate, not released.**
+
+
 ## [0.9.0] - 2026-11-28
 
 Bump: MINOR. CR-038 (D33, reviews to the minimum): R1 is no longer a fixed passage; its checks on the Discovery are part of R2, and the AI Manager can ask for them with a waiver. **Local candidate, not released.**

@@ -65,10 +65,10 @@ consegna. Le scelte riservate (CR-036, D26) non le chiude il Coordinatore: le ch
 (`punto` = scoperta, modello_giudice, mandato, poc, design, tetto…). Si leggono ancora, per i progetti già aperti, i nomi
 precedenti: decisione_scoperta, modello_giudice, mandato_approvato, poc_decisione, approvazione_design. I rapporti del Revisore AI stanno in eiraman/revisore/.
 Il piano della Scoperta è una convenzione del kit, da qualificare."""
-import collections, glob, hashlib, json, math, os, re, subprocess, sys
+import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -90,12 +90,15 @@ EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the 
                    "RS": ("T12", "stall analysis")}
 # Punti di controllo che il Coordinatore AI può scrivere (comando `--evento`); nessun altro nome è accettato.
 # Nessun nome di approvazione: le scelte riservate le chiude il Manager AI con `decisione_manager_ai` (CR-036, D26).
-EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "esito_giudice",
+EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_scopo_invariato", "esito_giudice",
           "esito_poc", "controllo_fasi", "consegna")
 EVENTO_MANAGER_AI = "decisione_manager_ai"
 PUNTI = ("iterazione_scoperta", "iterazione_poc", "iterazione_design", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
 LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice", "mandato": "mandato_approvato",
           "poc": "poc_decisione", "design": "approvazione_design"}      # nomi dei kit precedenti, ancora letti
+# Controlli obbligatori della Guida (MUST): una deroga non li salta né li rinvia oltre la chiusura (CR-038, revisione). Ruolo «di costruzione»: sviluppatori, engineer, operations, tester e simili.
+PROTETTI = ("security-officer", "revisore-sicurezza", "revisore-privacy", "giudice-k1", "revisore-ai")
+COSTRUZIONE_RE = re.compile(r"(developer|engineer|dba|operations|incident|release|admin|steward|specialist|tester|writer|web-designer)")      # ruoli che scrivono nel prodotto o lo mettono in esercizio
 SCELTE_ITERAZIONE = ("integra", "chiudi")      # fine di ogni iterazione: la decide il Manager AI
 SCELTE_REVISIONE = ("approva", "rivedi")      # mandato e Design e planning: «rivedi» riporta il passo alla scheda, con il testo della decisione
 CRITERI_FISSI = ["Una porta dichiarata (a una o a due vie) per ogni Decisione proposta.",
@@ -118,7 +121,7 @@ def calc_out(ruolo, wp, task, giro=None, evento=None):
     ev = (evento or "").split(":")
     if ev[0] in EVENTO_REVISORE:
         return f"eiraman/revisore/{ev[0]}-{ev[1] if len(ev) > 1 and ev[1] else '01'}.md"
-    if ruolo == "security-officer": return "eiraman/security-report.md"
+    if ruolo == "security-officer": return f"eiraman/evidenze/{wp}-security-officer-{task}-{giro}.md" if giro else "eiraman/security-report.md"
     if giro: return f"eiraman/evidenze/{wp}-{ruolo}-{task}-{giro}.md"
     return f"eiraman/evidenze/{wp}-{ruolo}-{task}.md"
 
@@ -253,6 +256,25 @@ def negativo(e):
     return str(e.get("esito", "")).strip().lower().startswith(("non", "neg", "fail"))
 
 
+def protetto(root, ruolo=None, task=None):
+    """Vero se la deroga non può saltare né rinviare oltre la chiusura quel ruolo o quel file di uscita: Security Officer, revisori di sicurezza e di privacy,
+    giudice K1, Revisore AI e i task della classe di rischio (D22)."""
+    if ruolo in PROTETTI: return True
+    t = str(task or "")
+    if "eiraman/revisore/" in t or t.endswith("security-report.md"): return True
+    m = re.search(r"-([a-z][a-z0-9-]*)-(T\d\d)(?:-|\.md|$)", os.path.basename(t)) or re.match(r"^([a-z][a-z0-9-]*):(T\d\d)$", t)
+    ru, tid = (m.group(1), m.group(2)) if m else (ruolo, t if re.match(r"^T\d\d$", t) else None)
+    if ru in PROTETTI: return True
+    if ru and tid:
+        prof, _ = trova_profilo(root, ru)
+        return any(c.get("id") == tid and c.get("classe_rischio") for c in (prof or {}).get("catalogo", []))
+    return False
+
+
+def ruolo_costruzione(root, ruolo):
+    return bool(COSTRUZIONE_RE.search(str(ruolo or "")))
+
+
 class Stato:
     def __init__(self, root):
         self.root = root
@@ -306,6 +328,9 @@ class Stato:
 
     # ---- Deroghe del Manager AI (CR-038, D32) ----
     def _t(self, d):
+        if d.get("ts"):
+            try: return float(d["ts"])
+            except (TypeError, ValueError): pass
         try: return datetime.strptime(d.get("data", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
         except Exception: return 0
 
@@ -314,6 +339,7 @@ class Stato:
         t, ru, pn = d.get("task"), d.get("ruolo"), d.get("passo")
         if t and (t == rel or rel.endswith("/" + t)): return True
         if ru and f"-{ru}-" in os.path.basename(rel): return True
+        if ru == "security-officer" and rel == "eiraman/security-report.md": return True
         if pn: return {"3": "WP-S-" in rel, "6": "WP-POC" in rel, "7": "WP-D-" in rel, "8": "revisore/R" in rel}.get(str(pn), False)
         return False
 
@@ -324,10 +350,11 @@ class Stato:
         return any(d.get("tipo") == "ripeti" and self._coincide(d, rel) and m < self._t(d) for d in self.der)
 
     def saltato(self, rel):
+        if protetto(self.root, task=rel): return False      # un controllo obbligatorio non si salta, nemmeno con una deroga scritta a mano
         return any(d.get("tipo") == "salta" and (d.get("task") or d.get("ruolo")) and self._coincide(d, rel) for d in self.der)
 
     def saltato_ruolo(self, ruolo):
-        return any(d.get("tipo") == "salta" and d.get("ruolo") == ruolo for d in self.der)
+        return ruolo not in PROTETTI and any(d.get("tipo") == "salta" and d.get("ruolo") == ruolo for d in self.der)
 
     def _attiva(self, d):
         """Una deroga `posticipa` è in vigore finché non vale la sua condizione di ripresa (data raggiunta, file presente, evento registrato)."""
@@ -375,7 +402,7 @@ class Stato:
 
     def tetto_deciso(self):
         """Il tetto della Scoperta è deciso dal Manager AI (o, nei kit precedenti, scritto con le parole del Manager)."""
-        return bool(self.deciso("tetto_scoperta")) or any(e.get("fonte") != "coordinatore" or e.get("parole") for e in self.ev("tetto_scoperta"))
+        return any(e.get("parole") for e in self.deciso("tetto_scoperta")) or any(e.get("fonte") != "coordinatore" or e.get("parole") for e in self.ev("tetto_scoperta"))
 
     def _rilancio(self, e):
         return (e.get("evento") == "decisione_scoperta" or (e.get("evento") == EVENTO_MANAGER_AI and e.get("punto") == "scoperta")) \
@@ -483,14 +510,18 @@ def passo(st):
              "e mandi il primo messaggio al Manager AI. Nient'altro: tetto e gate non aspettano nessun evento."]
     so = any(e.get("profilo") == "security-officer" for e in st.runs)
     gate = [e for e in st.ev("gate_applicabilita") if str(e.get("stato", "")).lower().startswith("eseguito")]
-    if not (so and (gate or st.fatto("eiraman/security-report.md"))):     # il gate è chiuso dal file di uscita del Security Officer: nessun evento da scrivere
+    rep_ok = st.fatto("eiraman/security-report.md") if os.path.isfile(os.path.join(r, "eiraman", "security-report.md")) else bool(gate)
+    if not (so and rep_ok):     # il gate è chiuso dal file di uscita del Security Officer (se `ripeti` lo rende vecchio, si riapre): nessun evento da scrivere
         sch = scheda(r, "gate.md") + ", poi " + ("informativa.md" if st.modalita() == "informativa" else "bloccante.md")
         g = next((p["id"] for p in st.pk if "gate" in str(p.get("titolo", "")).lower()), "WP-G-01")
-        av = [] if so else [A("security-officer", "T02", "applicability gate", g)]
+        av = [A("security-officer", "T02", "applicability gate", g)] if not st.fatto("eiraman/security-report.md") else []
         return 2, "Controllo di sicurezza all'apertura", sch, "esecuzione del Security Officer", av, []
-    if st.budget()[0] is None and not st.tetto_deciso():       # senza tetto di spesa nel progetto la Scoperta non parte: è una scelta riservata
-        return 3, "Scoperta", scheda(r, "scoperta.md"), "tetto di spesa: scelta del Manager AI (`budget.tetto` in stato.json, o decisione_manager_ai punto=tetto_scoperta tetto=…)", [], \
-            ["Il progetto non ha un tetto di spesa: registra la scelta aperta `--scelta … punto=tetto_scoperta` con la stima: " + STIMA]
+    if not st.tetto_deciso():       # il tetto di spesa è una scelta riservata alla persona: vale solo se il Manager AI lo registra con le sue parole (CR-036, punto 2)
+        if not any(x.get("punto") == "tetto_scoperta" for x in st.scelte_aperte()):
+            st.auto.append(dict(punto="tetto_scoperta", testo="Tetto di spesa della Scoperta (scelta riservata alla persona)", allegato="", esiti="",
+                                alternative="un tetto non inferiore alla stima | un tetto più alto", stima=STIMA))
+        return 3, "Scoperta", scheda(r, "scoperta.md"), "tetto di spesa: lo decide la persona; il Manager AI lo registra con le sue parole (`decisione_manager_ai punto=tetto_scoperta tetto=… parole=…`)", [], \
+            ["Stima: " + STIMA + ". Scrivi il Wire `decision` al Manager AI con la scelta che `passo.py` ha registrato."]
     wp, ids, nuovo = scoperta_wp(st)
     sc = scheda(r, "scoperta.md")
     crit = f"eiraman/evidenze/{wp}-criteri.md"
@@ -539,6 +570,11 @@ def passo(st):
     g_rep = "%s%d" % (rg[2], k)
     if not st.fatto(out(rg[0], rg[1], g_rep)):
         return 3, "Scoperta", sc, "giro «report finale»", [A(rg[0], rg[1], rg[3], wp, giro=g_rep, ins=[crit, sint, out(JUD, "T01", "giudizio%d" % k)] + dfiles + ris)], []
+    tag = "01"      # R1 a fine Scoperta, prima del mandato: un solo rapporto (Guida §4: il Revisore AI «before the phase it watches»)
+    r1_file = file_con_prefisso(r, "revisore", "R1-" + tag)
+    if not (r1_file and sum(1 for e in st.runs if e.get("profilo") == "revisore-ai" and e.get("task") == "T11") > 0):
+        av = [] if r1_file else [A("revisore-ai", "T11", "R1: end of Discovery", "WP-R1", evento="R1:" + tag)]
+        return 4, "Verifica del Revisore AI sulla Scoperta", scheda(r, "revisore-ai.md"), "rapporto eiraman/revisore/R1-%s.md" % tag, av, []
     ok5 = st.approvato("mandato")
     if ok5 is None or (ok5 is False):
         riv = st.rivedi("mandato")
@@ -579,6 +615,10 @@ def passo(st):
     cos = st.wp_fase(3)
     if not file_con_prefisso(r, "revisore", "R2"):      # il controllo delle fasi 2-7 lo fa il passo stesso: se siamo qui sono chiuse
         return 8, "Costruzione", scheda(r, "costruzione.md"), "rapporto eiraman/revisore/R2-…", [A("revisore-ai", "T02", "R2: before the first construction package", "WP-R2", evento="R2")], []
+    gw = [A("security-officer", "T02", f"applicability gate for the Wave {w} (Guide §14: at every Wave; informative mode: by reference)", "WP-G-" + w, giro="wave-" + str(w))
+          for w in sorted({str(p.get("wave") or "W1") for p in cos if not chiuso(p)}) if not st.fatto(calc_out("security-officer", "WP-G-" + w, "T02", "wave-" + str(w)))]
+    if gw:      # il controllo di sicurezza si ripete a ogni Wave (Guida §14): in informativa basta la registrazione per rimando (`gate_scopo_invariato`)
+        return 8, "Controllo di sicurezza della Wave", scheda(r, "gate.md") + ", poi " + ("informativa.md" if st.modalita() == "informativa" else "bloccante.md"), "gate della Wave", gw, []
     aperti = [p for p in cos if not (chiuso(p) and file_con_prefisso(r, "evidenze", p["id"]) and file_con_prefisso(r, "abstract", p["id"]))]
     sosp = {x.get("wp") for x in st.scelte_aperte() if x.get("wp")}
     st.lavoro_libero = any(p["id"] not in sosp for p in aperti)     # un pacchetto sospeso da una scelta aperta non ferma gli altri (CR-036)
@@ -606,6 +646,18 @@ def passo(st):
     return 10, "Fine", "", "", [], []
 
 
+def anticipo_ammesso(st, ruolo, wp=None):
+    """Perimetro di `anticipa` (CR-038, revisione): nessun anticipo prima del gate di sicurezza (salvo il gate stesso) e del mandato; nessun ruolo di
+    costruzione prima di R2. Ritorna (ammesso, motivo)."""
+    r = st.root
+    if ruolo == "security-officer": return True, ""
+    gate_ok = os.path.isfile(os.path.join(r, "eiraman", "security-report.md")) and st.fatto("eiraman/security-report.md")
+    if not gate_ok: return False, "nessun anticipo prima del gate di sicurezza (Guida §14)"
+    if not st.approvato("mandato"): return False, "nessun anticipo prima del mandato approvato (Guida §5)"
+    if ruolo_costruzione(r, ruolo) and not file_con_prefisso(r, "revisore", "R2"): return False, "nessun ruolo di costruzione prima di R2 (Guida §4)"
+    return True, ""
+
+
 def analizza(root):
     st = Stato(root)
     n, nome, sch, manca, avvii, extra = passo(st)
@@ -619,6 +671,7 @@ def analizza(root):
     avvii = [a for a in avvii if not differita(a)]
     for d in st.anticipate():
         try:
+            if not anticipo_ammesso(st, d["ruolo"], d.get("wp"))[0]: continue       # fuori dal perimetro: l'anticipo non si applica
             av = A(d["ruolo"], d["task"], "anticipated by waiver " + str(d.get("id")), d["wp"], evento=d.get("evento_revisore"), giro=d.get("giro"),
                    ins=[x for x in str(d.get("ingressi") or "").split(";") if x])
             if not st.fatto(av.out) and av.out not in {x.out for x in avvii}: avvii.append(av)
@@ -837,7 +890,8 @@ def decisione_manager_ai(root, campi):
         sys.exit("punto=mandato: scelta=<approva|rivedi> (altri valori non chiudono il passo); con «rivedi» scrivi motivo=\"…\"")
     if campi["punto"].startswith("iterazione_") and campi["scelta"] not in SCELTE_ITERAZIONE:
         sys.exit(f"punto={campi['punto']}: scelta=<integra|chiudi>; scrivi motivo=\"…\" (con «integra»: i punti su cui fare un'altra iterazione) e, se ci sono domande del gruppo, risposte=\"…\"")
-    if campi["punto"] == "tetto_scoperta" and not campi.get("tetto"): sys.exit("punto=tetto_scoperta: serve tetto=<euro e giorni>")
+    if campi["punto"] == "tetto_scoperta" and not (campi.get("tetto") and campi.get("parole")):
+        sys.exit("punto=tetto_scoperta: serve tetto=<euro e giorni> e parole=\"…\" (le parole del Manager umano: il budget è contesto della legge 1, non lo decidi da te)")
     if campi.get("scelta") == "rivedi" or campi["punto"].startswith("iterazione_"):
         if not campi.get("motivo"): sys.exit("serve motivo=\"…\" (che cosa rivedere o integrare, o perché si chiude): va in IN dell'iterazione successiva")
         n = len(st.deciso(campi["punto"])) + 1
@@ -908,8 +962,15 @@ def cmd_deroga(root, tipo, campi):
     if tipo == "ripeti" and campi.get("passo") and campi["passo"] not in ("3", "6", "7", "8"): sys.exit("ripeti passo=<3|6|7|8>")
     if tipo == "salta" and (campi.get("passo") or not bersaglio): sys.exit("salta: ruolo=<id> o task=<file di uscita>; un passo non si salta (l'ordine della Guida non cambia)")
     st = Stato(root)
+    if tipo in ("salta", "posticipa") and (protetto(root, campi.get("ruolo"), campi.get("task")) or (tipo == "posticipa" and campi.get("passo") == "2")):
+        if not (tipo == "posticipa" and campi.get("fino_a") and not campi.get("passo")):
+            sys.exit(f"{tipo}: Security Officer, revisori di sicurezza e di privacy, giudice K1, Revisore AI e task della classe di rischio sono controlli obbligatori (Guida §5, §6, §14; D22): "
+                     + ("non si saltano." if tipo == "salta" else "si rinviano solo con una data (`fino_a=`), mai oltre la chiusura: una condizione aperta potrebbe non arrivare. ") + "Usa `ripeti` se un esito è sbagliato.")
+    if tipo == "anticipa":
+        ok, perche = anticipo_ammesso(st, campi["ruolo"], campi.get("wp"))
+        if not ok: sys.exit("anticipa: " + perche)
     nums = [int(m.group(1)) for e in st.reg for m in [re.match(r"G-(\d+)", str(e.get("id", "")))] if m]
-    campi = dict(campi); campi.update(id="G-%03d" % (max(nums, default=0) + 1), tipo=tipo, verificata=v)
+    campi = dict(campi); campi.update(id="G-%03d" % (max(nums, default=0) + 1), tipo=tipo, verificata=v, ts=round(time.time(), 3))
     if tipo == "ripeti" and campi.get("passo"):      # il motivo e gli ingressi sono un file: entra in IN degli ordini della fase
         rel = f"eiraman/evidenze/deroga-{campi['id']}.md"
         os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
@@ -1093,7 +1154,10 @@ def agenti_per_stato(root):
             "spesa": {"tetto": tetto, "speso": speso, "frazione": frac, "per_agente": cons[0].get("per_agente") if cons else None,
                       "contesto": st.contesto() or None, "soglia_contesto": st.soglia_contesto()},
             "contesto": [{k: x.get(k) for k in ("agente", "file", "modello", "turni", "contesto")} for x in (cons[0].get("per_sessione") or [])] if cons else None,
-            "deroghe": [{k: d.get(k) for k in ("id", "tipo", "legge", "motivo", "passo", "task", "ruolo", "data")} for d in st.der],
+            "deroghe": [dict({k: d.get(k) for k in ("id", "tipo", "legge", "motivo", "passo", "task", "ruolo", "fino_a", "data")},
+                             in_vigore=(d in st.posticipate()) if d.get("tipo") == "posticipa" else True,
+                             ripresa=("da fare: la data è passata, riprendi l'azione (Wire al Coordinatore)" if d.get("tipo") == "posticipa" and d.get("fino_a") and d not in st.posticipate() else None))
+                        for d in st.der],
             "stime": stime,
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data")} for x in st.scelte_aperte()],
             "scelte_decise": [{k: d.get(k) for k in ("id", "punto", "scelta", "legge", "parole", "data")} for d in dec]}

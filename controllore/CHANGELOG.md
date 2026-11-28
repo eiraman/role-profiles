@@ -16,6 +16,18 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-11-28
+Bump: PATCH (0.19.0 to 0.19.1). Independent review of CR-038 (`16e3dac`); where a point touched a MUST of the Guide, the compliant behaviour is restored. **Local candidate, not released.**
+
+### Fixed
+- **High 1.** `passo.py` 0.6.1: `--deroga salta` and `posticipa` refuse the Security Officer, the security and privacy reviewers, the K1 judge, the AI Reviewer and the tasks of the risk class (D22), by role or by output file; the refusal cites the rule (Guide §5, §6, §14) and points to `ripeti`. A postponement of those controls is allowed only with `fino_a=<date>`, never with an open condition, and `posticipa passo=2` is refused. `Stato.saltato` ignores such a waiver even if written by hand.
+- **High 2.** `anticipa` has a perimeter (`anticipo_ammesso`): nothing before the security gate (the gate itself excepted) or before the approved mandate, no construction role before R2. It is checked when the waiver is written, when `passo.py` applies it and in `registra_agente.py` 0.4.2, which also rejects any construction role before R2 at every step.
+- **High 3.** Gate at every Wave (Guide §14): restored in `gate.md` and `informativa.md` 8 (informative mode: registration by reference, `gate_scopo_invariato`) and in `passo.py`, which gives the Security Officer's start for each Wave of open packages (`evidenze/WP-G-<Wave>-security-officer-T02-wave-<Wave>.md`) before the Wave's work. `costruzione.md` stays consistent.
+- **High 4.** `ripeti` on the Security Officer reopens the gate (the gate closes only on a fresh `security-report.md`, and the start is proposed again); `ripeti` on R2 works: the waiver stores a `ts` with milliseconds, so a file written in the same second no longer counts as fresh. Both tried.
+- **R1 before the mandate** (Guide §4) restored as a separate passage, one report: `passo.py` step 4, `revisore-ai.md`, core, `mandato.md`, `RIFERIMENTO.md`, `vista_manager.py` 0.4.5. Cost in the simulation: one more review run (5 to 6).
+- **Notes.** `posticipa fino_a=`: the state for agents (`deroghe`) shows `ripresa` once the date has passed, and `deroga.md` and `manager-ai` say that the AI Manager resumes the action then. The spend cap: a `budget.tetto` in `stato.json` no longer opens the Discovery; it needs `decisione_manager_ai punto=tetto_scoperta tetto=… parole=…` (the Human Manager's words), and `passo.py` registers the open choice itself (CR-036 point 2 stays closed). Normative text restored: in `gate.md` «I trattamenti che il Manager adotta diventano Decisioni e passano dalla loro revisione»; in `revisore-ai.md` the stop of construction on a missing step and the fallback without a different model.
+
+
 ## [0.19.0] - 2026-11-28
 Bump: MINOR (0.18.0 to 0.19.0): procedure, tools and cards change. Change Request CR-038, decisions D31, D32, D33. Human Manager: «Rivediamo la mia decisione precedente. Il Manager AI non ha potere di modificare il KIT ma può chiedere al coordinatore di anticipare o posticipare l'avvio di azioni, richiedere di ripetere fasi o taskin base alle sue leggi (e.g. una revisione sbagliata, un DT incompleto). Il Coordinatore deve aggiungere al suo profilo questa capacità di Deroga del manager AI. Avendo ora il Manager AI questa capacità rivediamo tutto il phase.py ed il profilo del coordinatore per rendere tutto il processo più snello: se sbaglia il processo è il manager ha gestire l'eccezione. Abbiamo osservato che il Manager ha più facilita di agire a consuntivo che a preventivo.» And: «Processo snello per me significa anche rivedere i passaggi di review che abbiamo per lasciarli al minimo.» The Guide does not change. **Local candidate, not released.**
 

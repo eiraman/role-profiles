@@ -23,7 +23,7 @@ import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # con python3 -I la cartella dello script non è nel percorso
 from datetime import date
 
-__version__ = "0.4.4"
+__version__ = "0.4.5"
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 CSS = """:root{--bg:#f5f7fa;--paper:#fff;--ink:#18202b;--muted:#566273;--rule:#dde3ea;--accent:#2f5f98;--ok:#2e7d4f;color-scheme:light}
@@ -279,6 +279,7 @@ def _compiti(root, st, a, costi):
         t0.append(task(pre + "Giudizio indipendente sul contenuto", [(passo.JUD, out(passo.JUD, "T01", "giudizio%d" % it))]))
     rf = passo.REPORT_FINALE
     t0.append(task("Report finale e scheda di ingaggio", [(rf[0], out(rf[0], rf[1], "%s%d" % (rf[2], k)))]))
+    t0.append(semplice("Verifica indipendente della Scoperta", "revisore-ai", "done" if passo.file_con_prefisso(root, "revisore", "R1") else "todo"))
     t0.append(semplice("Scheda di ingaggio e mandato", "coordinator", "done" if st.approvato("mandato") else ("prog" if a and a["n"] == 5 else "todo")))
     pc = st.wp_fase(1); wpp = pc[0]["id"] if pc else "WP-POC-01"
     kp = st.iterazione("poc")[0]
