@@ -4,6 +4,8 @@
 
 **Wave.** Ogni unità di lavoro è una Wave con obiettivo, Work Package, budget, durata massima e criterio di uscita. Prima di eseguire registri per ogni pacchetto la scheda (Guida §9): criteri eseguibili, verificatore, livello minimo di indipendenza, tentativi consentiti. L'ordine di costruzione parte da un percorso minimo che attraversa Backbone, Brain e interfacce essenziali, poi il Backbone completo.
 
+**Test dai criteri (CR-040, D41).** I criteri di accettazione del backlog sono i test del tester funzionale, eseguiti sulle schermate o con richieste HTTP come le farebbe l'utente; `passo.py --ordine tester-funzionale` porta il backlog in `IN`. Un criterio senza test è una prova mancante.
+
 **Delega.** Per ogni pacchetto: apri il Work Package in `stato.json`; avvia l'esecutore con `ordine.md` (subagente, sessioni parallele o motori esterni ammessi dal mandato); il tester o revisore (`revisione.md`) riceve requisiti, contratti, dati e risultati attesi, non la discussione dell'esecutore; i pacchetti indipendenti possono andare in parallelo e **due agenti non scrivono mai sugli stessi file**. Context RACI e abstract: `contesto.md`.
 
 **Meccanismi concorrenziali (K1–K9).** Più candidate (da 2 a 3) solo per pacchetti generativi ad alta variabilità e con un selettore affidabile. Il giudice usa un modello diverso dai concorrenti e vede le candidate in ordine alternato; dopo la selezione applichi le critiche delle perdenti alla vincitrice. K6 usa i valori del mandato. Se un modello rifiuta un'azione in una candidata, scarti per quell'azione l'uscita di tutte (`rifiuto-modello.md`).

@@ -9,6 +9,10 @@ All notable changes to the Role Profile `analista-funzionale`, «Analista funzio
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-28
+
+Bump: MINOR. CR-040. The Design backlog contains the «Amministrazione e dati» section when the product handles personal data, with acceptance criteria verifiable by a user (D38); the POC runs a minimal script and starts with `ESITO:` (D40). **Local candidate, not released.**
+
 ## [0.5.0] - 2026-11-27
 
 Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.4.1 to 0.5.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**

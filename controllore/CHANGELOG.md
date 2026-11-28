@@ -16,6 +16,17 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-11-28
+Bump: MINOR (0.20.1 to 0.21.0). Change Request CR-040, decisions D38 to D42. Human Manager: «Facciamo anche un'analisi della fase di design dopo 7 ed 8», then «Sì, apri la CR». Facts (`ANALISI-DESIGN-P7-P8.md`, `QA-PILOTA7.md`): the four blockers of the pilot 7 acceptance test are functions missing from the backlog (replacing the demo data with the real ones, deleting somebody else's booking, managing colleagues, unlocking); no role of the Design handles security and data; the POC is on paper only; the backlog has no acceptance criteria verifiable by a user; the base documents stay those of the opening. The Guide does not change. **Local candidate, not released.**
+
+### Changed
+- **D38, complete backlog.** `design.md` and the functional analyst profile: when the product handles personal data the backlog has the section «Amministrazione e dati» (importing or replacing the real data, correction, deletion, unlocking, retention) and every item has an acceptance criterion verifiable «da utente». `passo.py` 0.8.0 checks the section and the criteria and reports a miss in the state for agents (`agenti.avvisi_backlog`); it blocks nothing (the AI Manager decides in hindsight).
+- **D39, backlog review.** The security and privacy reviewers review the backlog once, at the end of each Design iteration, before R2: two starts of the Design (`giro=backlog<k>`), so in the same iteration they do not work twice; their outcomes go with the end-of-Design choice. No new role.
+- **D40, real POC.** `poc.md` and the analyst's order: a minimal script that really runs on the main technical risk, with command and output, first line `ESITO:`. When the technical risk is nil the AI Manager skips it with `--deroga salta task=<POC output>` (not a mandatory control), and a skipped POC counts as positive.
+- **D41, tests from the criteria.** `costruzione.md` and the functional tester profile: the backlog's acceptance criteria are the tester's tests, run on the screens or with HTTP requests as the user would; `passo.py --ordine tester-funzionale` carries the backlog in `IN`.
+- **D42, base documents.** The simplest solution: at the end of the Design `passo.py` updates `architettura.md`, `piano.md` and `decisioni.md` by itself with an extract from the Design, in a marked block «Dal Design» that replaces the previous one (the alternative, making `vista_manager.py` show them as outdated, leaves them stale). `RIFERIMENTO.md`, `STATO.md` aligned.
+
+
 ## [0.20.1] - 2026-11-28
 Bump: PATCH (0.20.0 to 0.20.1). Independent review of CR-039 (`b398bbd`); the Guide does not change, so where a point touched a MUST the kit is made conform. **Local candidate, not released.**
 

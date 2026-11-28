@@ -68,7 +68,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.7.1"
+__version__ = "0.8.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -609,12 +609,12 @@ def passo(st):
     wpp = poc[0]["id"] if poc else "WP-POC-01"
     kp, chiusa_p, dfp = st.iterazione("poc")
     out_p = calc_out("analista-funzionale", wpp, "T05", "giro%d" % kp)
-    ep = esito_poc(st, out_p, kp)
+    ep = "positivo" if st.saltato(out_p) else esito_poc(st, out_p, kp)      # una POC saltata con una deroga (rischio tecnico nullo) vale come positiva (CR-040, D40)
     if not chiusa_p and ep != "positivo":
         base_p = ["eiraman/mandato.md"] + dfp + st.risposte_manager() + st.ingressi_deroga("poc")
         if not st.fatto(out_p):
             return 6, "Prova di fattibilità", scheda(r, "poc.md"), f"iterazione {kp}: giro dell'analista", \
-                [A("analista-funzionale", "T05", f"iteration {kp}: proof of concept feasibility; first line of the output: ESITO: positivo or negativo", wpp, giro="giro%d" % kp, ins=[x for x in base_p if st.fatto(x)])], []
+                [A("analista-funzionale", "T05", f"iteration {kp}: real proof of concept: write and RUN a minimal script on the main technical risk, include the command and its output; first line of the output: ESITO: positivo or negativo", wpp, giro="giro%d" % kp, ins=[x for x in base_p if st.fatto(x)])], []
         if ep is None:
             return 6, "Prova di fattibilità", scheda(r, "poc.md"), "esito_poc", [], [f"Nel file {out_p} manca la riga «ESITO: positivo|negativo»: registra l'esito con `--evento esito_poc esito=<positivo|negativo>`."]
         regp = sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_poc")
@@ -632,6 +632,13 @@ def passo(st):
         if av: return 7, "Design e planning", scheda(r, "design.md"), f"iterazione {kd}: giro della Squad", av, []
         regd = sum(1 for e in st.reg if e.get("evento") == "scelta_aperta" and e.get("punto") == "iterazione_design")
         outs_d = [calc_out(ru, wpd, ta, "giro%d" % kd) for ru, ta, _ in squad]
+        # revisione del backlog (D39): sicurezza e privacy una volta, a fine Design, prima di R2; nella stessa iterazione non lavorano due volte (il giro porta kd)
+        bl = outs_d[0]
+        rev_d = [A(SIC, "T02", f"iteration {kd}: security review of the backlog (administration and data functions, acceptance criteria)", wpd, giro="backlog%d" % kd, ins=["eiraman/mandato.md", bl, outs_d[1]]),
+                 A(PRI, "T02", f"iteration {kd}: privacy review of the backlog (administration and data functions, retention, deletion, acceptance criteria)", wpd, giro="backlog%d" % kd, ins=["eiraman/mandato.md", bl, outs_d[1]])]
+        rev_d = [a for a in rev_d if not st.fatto(a.out)]
+        if rev_d: return 7, "Design e planning", scheda(r, "design.md"), f"iterazione {kd}: revisione del backlog (sicurezza e privacy, una volta)", rev_d, []
+        outs_d = outs_d + [calc_out(SIC, wpd, "T02", "backlog%d" % kd), calc_out(PRI, wpd, "T02", "backlog%d" % kd)]
         if regd < kd:
             st.auto.append(dict(punto="iterazione_design", testo=f"Fine iterazione {kd} del Design: Principi, Decisioni con impatto, budget", allegato=outs_d[0], esiti=";".join(outs_d),
                                 alternative="integra: un'altra iterazione | chiudi: Design chiuso", stima="un giro della Squad"))
@@ -668,6 +675,51 @@ def passo(st):
     if not (st.ha("consegna") and glob.glob(os.path.join(st.eir, "ciclo", "*"))):
         return 9, "Consegna e revisione del ciclo", scheda(r, "consegna.md"), "consegna, revisione in eiraman/ciclo/", [], []
     return 10, "Fine", "", "", [], []
+
+
+def controlla_backlog(st):
+    """Avvisi sul backlog del Design (CR-040, D38): la sezione «Amministrazione e dati» e i criteri di accettazione «da utente». Non ferma nulla: va nello stato per gli agenti."""
+    des = st.wp_fase(2)
+    wpd = des[0]["id"] if des else "WP-D-01"
+    kd = st.iterazione("design")[0]
+    f = calc_out("analista-funzionale", wpd, "T06", "giro%d" % kd)
+    try: t = open(os.path.join(st.root, f), encoding="utf-8").read()
+    except OSError: return []
+    av = []
+    if re.search(r"nessun dato di persone", t, re.I): return []
+    if not re.search(r"^#{1,6}\s*.*amministrazione e dati", t, re.I | re.M): av.append(f"{f}: manca la sezione «Amministrazione e dati» (importazione o sostituzione dei dati veri, correzione, cancellazione, sblocco, conservazione)")
+    if not re.search(r"criteri?\s+di\s+accettazione", t, re.I): av.append(f"{f}: mancano i criteri di accettazione verificabili da utente («Marta apre X, fa Y, vede Z»)")
+    return av
+
+
+MARCA = "<!-- design:"
+
+
+def aggiorna_documenti_base(root, st):
+    """A fine Design (CR-040, D42) lo strumento aggiorna `architettura.md`, `piano.md` e `decisioni.md` con un estratto dal Design, in un blocco marcato che
+    sostituisce il precedente. Ritorna True se ha scritto."""
+    kd, chiusa, _ = st.iterazione("design")
+    if not (chiusa or st.ha("approvazione_design")): return False
+    des = st.wp_fase(2); wpd = des[0]["id"] if des else "WP-D-01"
+    ux = calc_out("ux-designer", wpd, "T02", "giro%d" % kd); bl = calc_out("analista-funzionale", wpd, "T06", "giro%d" % kd)
+    def estratto(rel, n=1800):
+        try: return open(os.path.join(root, rel), encoding="utf-8").read()[:n].strip()
+        except OSError: return "(file non trovato)"
+    data = ora()[:10]
+    blocchi = {"architettura.md": f"## Dal Design (aggiornato {data})\n\nArchitettura dell'informazione, estratto di `{ux}`:\n\n{estratto(ux)}\n",
+               "piano.md": f"## Dal Design (aggiornato {data})\n\nProduct Backlog, estratto di `{bl}`:\n\n{estratto(bl)}\n",
+               "decisioni.md": f"## Dal Design (aggiornato {data})\n\n" + open(os.path.join(root, scrivi_decisioni(root, st, scoperta_wp(st)[0])), encoding="utf-8").read().split("\n", 4)[-1] + "\n"}
+    fatto = False
+    for nome, testo in blocchi.items():
+        p = os.path.join(root, "eiraman", nome)
+        if not os.path.isfile(p): continue
+        cur = open(p, encoding="utf-8").read()
+        marca = f"{MARCA}iterazione {kd} -->"
+        if marca in cur: continue
+        cur = re.sub(r"\n?" + re.escape(MARCA) + r"inizio.*?" + re.escape(MARCA) + r"fine -->\n?", "\n", cur, flags=re.S)
+        with open(p, "w", encoding="utf-8") as f: f.write(cur.rstrip("\n") + f"\n\n{MARCA}inizio -->\n{marca}\n{testo}{MARCA}fine -->\n")
+        fatto = True
+    return fatto
 
 
 def riserve_giudice(st):
@@ -878,6 +930,10 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
     md = {"informativa": "informative", "bloccante": "blocking"}.get(str(st.modalita() or "").lower())
     if md: must += f" ; classification mode: {md}"
     outs = [out] + [p for p in (prof or {}).get("scritture_consentite", []) if isinstance(p, str)]
+    if ruolo == "tester-funzionale":      # i criteri di accettazione del backlog sono i test del tester (CR-040, D41)
+        des = st.wp_fase(2); wpd = des[0]["id"] if des else "WP-D-01"
+        bl = calc_out("analista-funzionale", wpd, "T06", "giro%d" % st.iterazione("design")[0])
+        if os.path.isfile(os.path.join(root, bl)): ins.append(bl)
     ins += list(extra_in)
     ins = list(dict.fromkeys(ins))
     if len("IN: " + " ; ".join(ins)) > 2300:      # oltre il tetto del campo IN: un file indice con tutti gli ingressi (CR-038)
@@ -1101,6 +1157,7 @@ def esegui_auto(root):
     st = Stato(root)
     n = passo(st)[0]
     righe = []
+    if aggiorna_documenti_base(root, st): righe.append("Documenti di base (architettura.md, piano.md, decisioni.md) aggiornati dal Design (automatico).")
     for a in list(st.auto):
         if a.get("criteri"):
             try:
@@ -1232,7 +1289,7 @@ def agenti_per_stato(root):
                              in_vigore=(d in st.posticipate()) if d.get("tipo") == "posticipa" else True,
                              ripresa=("da fare: la data è passata, riprendi l'azione (Wire al Coordinatore)" if d.get("tipo") == "posticipa" and d.get("fino_a") and d not in st.posticipate() else None))
                         for d in st.der],
-            "stime": stime,
+            "stime": stime, "avvisi_backlog": controlla_backlog(st),
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data")} for x in st.scelte_aperte()],
             "scelte_decise": [{k: d.get(k) for k in ("id", "punto", "scelta", "legge", "parole", "data")} for d in dec]}
 

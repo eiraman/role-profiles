@@ -9,6 +9,10 @@ All notable changes to the Role Profile `tester-funzionale`, «Tester funzionale
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+Bump: MINOR. CR-040. The acceptance criteria of the backlog are the tester's tests, run as the user would (D41); the order carries the backlog in `IN`. **Local candidate, not released.**
+
 ## [0.3.0] - 2026-11-27
 
 Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.2.1 to 0.3.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**
