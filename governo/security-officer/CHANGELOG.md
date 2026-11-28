@@ -9,6 +9,10 @@ All notable changes to the Role Profile `security-officer`, «Security Officer»
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+Bump: PATCH (0.5.0 to 0.5.1). Change Request CR-035: the recipient name changes from «Interprete» to «Manager AI» (the AI Manager replaces the Interpreter). Nothing else changes: the report still reaches the Human Manager in full, and the AI Manager checks only its form. **Local candidate, not released.**
+
 ## [0.5.0] - 2026-11-27
 
 Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.4.1 to 0.5.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**

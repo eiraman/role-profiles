@@ -9,6 +9,10 @@ All notable changes to the Role Profile `revisore-ai`, «Revisore AI» are docum
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-11-28
+
+Bump: PATCH (0.8.0 to 0.8.1). Change Request CR-035: the recipient name changes from «Interprete» to «Manager AI» (the AI Manager replaces the Interpreter). Nothing else changes: the report still reaches the Human Manager in full, and the AI Manager checks only its form. **Local candidate, not released.**
+
 ## [0.8.0] - 2026-11-27
 
 Bump: MINOR (0.7.0 to 0.8.0): a task and a duty are added (VERSIONING.md, section 2.2). Review after bench pilot 4 (CR-033, finding B4 as decided by the Human Manager on 27/11). **Local candidate, not released.**

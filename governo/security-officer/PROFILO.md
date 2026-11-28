@@ -1,6 +1,6 @@
 # Role Profile · Security Officer
 
-Versione 0.5.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (RFC 0001, RFC 0003, RFC 0004, RFC 0005) · Stato: **bozza non qualificata**
+Versione 0.5.1 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (RFC 0001, RFC 0003, RFC 0004, RFC 0005) · Stato: **bozza non qualificata**
 
 > **In modalità bloccante: che cosa può fare questo profilo, oggi, al livello 0.** Assegna la classe del progetto. Uno strumento per uso personale, senza dati di altre persone, parte. Uno strumento per colleghi è un livello sopra: può partire solo con una decisione esplicita e registrata del Manager umano, presa sul profilo di rischio di questo ruolo, e lavora su dati di prova o mascherati finché non ci sono tutte le protezioni del livello superiore e l'incarico scritto dell'organizzazione (Guida §14.2, «Running above the qualified level»). Uno strumento per clienti o per il pubblico, e ogni caso escluso dal metodo a qualsiasi livello, non partono, nemmeno per decisione.
 >
@@ -271,7 +271,7 @@ I casi 1–41 (bloccante) sono nell'[allegato](ALLEGATO.md), parte 4; i casi 44�
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello del ruolo: **SD3 Senior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Il lavoro di questo ruolo va **al Manager umano, senza filtro: l'Interprete ne controlla solo la forma**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD3 Senior**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Il lavoro di questo ruolo va **al Manager umano, senza filtro: il Manager AI ne controlla solo la forma**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.3.0), da riverificare a ogni cambio di modello.
 
 | ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
 |---|---|---|---|---|---|---|---|---|---|

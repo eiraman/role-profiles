@@ -37,7 +37,7 @@ dei blocchi è in eiraman/.fine_turno.json."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -73,6 +73,7 @@ def _riconosciuto(ev, root):
                     t = _testo(m)
                     if t.strip():
                         primo = True
+                        if "sei il manager ai" in t.lower(): return False      # la sessione del Manager AI non è il Coordinatore
                         if "sei il coordinatore ai" in t.lower(): return True
                 if m.get("role") == "assistant" and isinstance(m.get("content"), list):
                     for x in m["content"]:

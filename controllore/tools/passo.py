@@ -34,8 +34,8 @@ Uso:
   python3 tools/passo.py --sessione
       Stampa l'identificativo della sessione in corso (da scrivere in eiraman/.sessione-coordinatore).
   python3 tools/passo.py --sessione-manager [<identificativo>...]
-      Scrive in eiraman/.sessione-manager-ai gli identificativi della sessione del Manager AI, uno per riga (quelli dati, per
-      esempio anche il `local_…` dell'app; senza argomenti, quello della sessione in corso): con quel file `tools/permessi.py`
+      Scrive in eiraman/.sessione-manager-ai gli identificativi della sessione del Manager AI, uno per riga: sempre l'UUID
+      (CLAUDE_CODE_SESSION_ID) e l'id `local_…` dell'app (CLAUDE_CODE_HOST_SESSION_ID), più quelli dati come argomento: con quel file `tools/permessi.py`
       lo lascia scrivere nel kit e `controlla_messaggio.py` sa a chi vanno i messaggi del Coordinatore.
 
 Non genera più la Vista del Manager: la scrive il Manager AI (CR-035, sezione 5).
@@ -51,7 +51,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -802,8 +802,15 @@ def main(a):
     if a and a[0] == "--evento": return cmd_evento(root, a[1:])
     if a and a[0] == "--criteri" and len(a) == 2: return cmd_criteri(root, a[1])
     if a and a[0] == "--sessione-manager":
-        ids = a[1:] or ([id_sessione(root)] if id_sessione(root) else [])
-        if not ids: sys.exit("identificativo di sessione non trovato: passalo come argomento (anche quello `local_…` dell'app)")
+        # sempre entrambi gli id della sessione: l'UUID che vede l'hook (`session_id`, per permessi.py) e l'id `local_…` dell'app
+        # (il campo `to` di SendMessage, per controlla_messaggio.py), più gli argomenti
+        ids = []
+        for k in ("CLAUDE_CODE_SESSION_ID", "CLAUDE_SESSION_ID", "CLAUDE_CODE_HOST_SESSION_ID"):
+            if os.environ.get(k): ids.append(os.environ[k])
+        ids += a[1:]
+        if not ids and id_sessione(root): ids.append(id_sessione(root))
+        ids = list(dict.fromkeys(ids))
+        if not ids: sys.exit("identificativo di sessione non trovato: passalo come argomento (l'UUID e l'id `local_…` di questa sessione)")
         os.makedirs(os.path.join(root, "eiraman"), exist_ok=True)      # il Manager AI la scrive per primo, prima che il Coordinatore apra il progetto
         with open(os.path.join(root, "eiraman", ".sessione-manager-ai"), "w", encoding="utf-8") as f: f.write("\n".join(ids) + "\n")
         print("eiraman/.sessione-manager-ai scritto: " + ", ".join(ids)); return 0

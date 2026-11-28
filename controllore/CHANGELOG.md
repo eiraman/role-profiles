@@ -16,6 +16,15 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-11-28
+Bump: PATCH (0.16.0 to 0.16.1). Independent review of CR-035. **Local candidate, not released.**
+
+### Fixed
+- **Blocking 1.** `passo.py` 0.3.1 `--sessione-manager` always writes both ids of the session, `CLAUDE_CODE_SESSION_ID` (the UUID of the hook, read by `permessi.py`) and `CLAUDE_CODE_HOST_SESSION_ID` (the `local_…` id, the `to` of `SendMessage`, read by `controlla_messaggio.py`), plus the arguments. `fine_turno.py` 0.3.1 never takes for the Coordinator a session whose id is in `.sessione-manager-ai`, nor one whose first message says «sei il Manager AI», so the AI Manager running `passo.py --risposta` no longer writes its id to `.sessione-coordinatore`. `AVVIO.md` and the start prompt (kit `LEGGIMI.md`) say so; a new Manager AI session after a resume needs the file removed by the Human Manager.
+- `vista_manager.py` 0.4.1 again generates the project documents page (`documenti.html`, `doc/`) from the files, not from the AI Manager's text: mandate, original risk profile (`profilo-di-rischio.md`, unchanged), Security Report in the informative mode, architecture, plan, decisions, risks, cycle reviews (Guide §9, §14). `RIFERIMENTO.md` §5 bis and `STATO.md` aligned.
+- `schede/apertura.md`: the sentence on `ambiente.jsonl` is last and says «solo per questo file». `schede/revisore-ai.md`: no longer cites «STALLO: avvia il Revisore AI».
+- `permessi.py` 0.1.1: a `>` inside quotes is not a redirection; `cd <dir> && …` is followed; `python`/`perl`/`ruby`/`node` that name a protected path and write are refused; `eiraman/.sessione-manager-ai` is protected once written (only an id already in it can rewrite it).
+
 ## [0.16.0] - 2026-11-28
 Bump: MINOR (0.15.3 to 0.16.0): procedure, tools and cards change (VERSIONING.md, section 2.2). Change Request CR-035: proposal «Il Manager AI e il comportamento duale di Eiraman» of 28/11/2026 (sections 5, 7, 8, 9) and the corrections of bench pilot 5 (`CR-033-PILOTI-A1.md`). The Guide does not change. **Local candidate, not released.**
 

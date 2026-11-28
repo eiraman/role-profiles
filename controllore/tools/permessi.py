@@ -16,13 +16,16 @@ Restano nei `permissions.deny` di `.claude/settings.json` per tutti: `allegati/`
 Edit, Write, NotebookEdit: il percorso (`file_path`, `notebook_path`) risolto dentro la cartella del progetto.
 Bash: controllo prudente, per segmento del comando (separato da `;`, `&&`, `||`, `|` o a capo): una redirezione (`>`, `>>`) verso un
 percorso protetto; `tee`, `rm`, `mv`, `sed -i`, `truncate` con un percorso protetto fra gli argomenti; `cp`, `install`, `ln`, `rsync`
-con un percorso protetto come destinazione. Non vede una scrittura fatta da un programma (per esempio uno script Python), e non impedisce a un'altra sessione di
-riscrivere `eiraman/.sessione-manager-ai` (un nuovo Manager AI deve poterlo fare alla ripresa): limiti dichiarati, che il Revisore AI
-controlla confrontando le impronte dei file del kit.
+con un percorso protetto come destinazione. Un `>` dentro le virgolette non conta. Dopo un `cd <cartella>` i percorsi relativi dei segmenti successivi sono letti da lì. Un
+comando `python`, `perl`, `ruby` o `node` che nomina un percorso protetto e contiene una scrittura (`open(…, 'w')`, `write_text`,
+`shutil`, `os.remove` e simili) è respinto. Anche `eiraman/.sessione-manager-ai` è protetto, una volta scritto: lo riscrive solo
+un identificativo già presente nel file (alla ripresa di un progetto con un nuovo Manager AI lo cancella il Manager umano, dal
+terminale). Un programma che scrive con mezzi non previsti qui sfugge: limite dichiarato, che il Revisore AI controlla confrontando
+le impronte dei file del kit.
 Codici di uscita: 0 consente, 2 respinge (il motivo su stderr torna a chi scrive). Un evento non leggibile non blocca."""
 import json, os, re, shlex, sys
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 CARTELLE = ("tools", "role-profiles", "controllore", "schede")
 FILE = ("CONTROLLORE.md", "RIFERIMENTO.md", "STATO.md")
@@ -30,14 +33,21 @@ SOLO_ARGOMENTI = ("tee", "rm", "mv", "truncate", "unlink", "shred")      # ogni 
 DESTINAZIONE = ("cp", "install", "ln", "rsync")                           # conta l'ultimo argomento (o `-t <cartella>`)
 
 
-def protetto(path, root):
-    """Vero se `path` (assoluto o relativo alla cartella del progetto) sta nei percorsi protetti del kit."""
+SESSIONE = "eiraman/.sessione-manager-ai"
+NOMI = r"(?:tools|role-profiles|controllore|schede)/|CONTROLLORE\.md|RIFERIMENTO\.md|STATO\.md|\.sessione-manager-ai"
+LINGUAGGI = ("python", "python3", "perl", "ruby", "node")
+SCRIVE = re.compile(r"open\([^)]*['\"][wax]\+?b?['\"]|write_text|write_bytes|shutil\.|os\.(?:remove|rename|replace|unlink|system)|\.write\(|subprocess")
+
+
+def protetto(path, root, cwd=None):
+    """Vero se `path` (assoluto o relativo a `cwd`, di norma la cartella del progetto) sta nei percorsi protetti del kit."""
     if not path: return False
     p = path.replace("$CLAUDE_PROJECT_DIR", root).replace("${CLAUDE_PROJECT_DIR}", root)
-    p = os.path.realpath(p if os.path.isabs(p) else os.path.join(root, p))
+    p = os.path.realpath(p if os.path.isabs(p) else os.path.join(cwd or root, p))
     base = os.path.realpath(root)
     if p != base and not p.startswith(base + os.sep): return False
     rel = os.path.relpath(p, base).replace(os.sep, "/")
+    if rel == SESSIONE: return os.path.exists(p)           # protetto solo dopo la prima scrittura
     return rel in FILE or rel in CARTELLE or rel.split("/", 1)[0] in CARTELLE
 
 
@@ -50,28 +60,45 @@ def argomenti(seg):
     except ValueError: return seg.split()
 
 
+def senza_virgolette(seg):
+    """(segmento con le parti fra virgolette sostituite da segnaposto, elenco dei testi): un `>` fra virgolette non è una redirezione."""
+    q = []
+    def sost(m):
+        q.append(m.group(0)); return f"\x01{len(q) - 1}\x01"
+    return re.sub(r"\"[^\"]*\"|'[^']*'", sost, seg), q
+
+
 def comando_scrive(cmd, root):
-    """Il primo percorso protetto che il comando Bash scrive, o None."""
+    """Il primo percorso protetto che il comando Bash scrive, o None (controllo prudente)."""
+    cwd = root
+    if re.search(r"(?:^|[\s/\"'])(?:" + NOMI + r")", cmd) and re.search(r"(?:^|[\s;&|(])(?:" + "|".join(LINGUAGGI) + r")\S*\s", cmd) and SCRIVE.search(cmd):
+        return "un programma (python, perl, ruby, node) che scrive su un percorso protetto"
     for seg in segmenti(cmd):
-        for m in re.finditer(r"(?<![\w&>])\d?>>?\s*(?!&)([^\s;|&<>]+)", seg):      # redirezione verso un file (non `2>&1`)
-            if protetto(m.group(1).strip("'\""), root): return m.group(1)
+        sq, q = senza_virgolette(seg)
+        for m in re.finditer(r"(?<![\w&>])\d?>>?\s*(?!&)([^\s;|&<>]+)", sq):      # redirezione verso un file (non `2>&1`)
+            t = re.sub(r"\x01(\d+)\x01", lambda x: q[int(x.group(1))], m.group(1)).strip("'\"")
+            if protetto(t, root, cwd): return t
         a = argomenti(seg)
         while a and (re.match(r"^[A-Za-z_]\w*=", a[0]) or a[0] in ("sudo", "env", "command", "nohup")): a = a[1:]
         if not a: continue
         verbo = os.path.basename(a[0])
+        if verbo == "cd" and len(a) > 1:
+            d = a[1].replace("$CLAUDE_PROJECT_DIR", root)
+            cwd = os.path.realpath(d if os.path.isabs(d) else os.path.join(cwd, d)); continue
         args = [x for x in a[1:] if not x.startswith("-") or x == "-"]
+        if "--sessione-manager" in a and protetto(SESSIONE, root): return SESSIONE
         if verbo == "sed" and any(re.match(r"^-[A-Za-z]*i", x) or x.startswith("--in-place") for x in a[1:]):
             for x in args:
-                if protetto(x, root): return x
+                if protetto(x, root, cwd): return x
         elif verbo in SOLO_ARGOMENTI:
             for x in args:
-                if protetto(x, root): return x
+                if protetto(x, root, cwd): return x
         elif verbo in DESTINAZIONE:
             dest = None
             for i, x in enumerate(a):
                 if x in ("-t", "--target-directory") and i + 1 < len(a): dest = a[i + 1]
             if dest is None and args: dest = args[-1]
-            if dest and protetto(dest, root): return dest
+            if dest and protetto(dest, root, cwd): return dest
     return None
 
 
