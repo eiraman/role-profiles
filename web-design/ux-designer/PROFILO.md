@@ -81,7 +81,7 @@ Regole derivate:
 | W3C COGA | https://www.w3.org/TR/coga-usable/ | Comprensibilità |
 | GOV.UK Design System | https://design-system.service.gov.uk/patterns/ | Schemi di riepilogo ed errore |
 | Manuale dell'interfaccia del progetto | `docs/ui/` | Regole, contratti, checklist |
-| The Eiraman Guide 1.0.0-rc.6 | §8 «Phases and decisions»; §9 «Definition of ready»; §9.1 «Test types»; §12 «Writing rules» | Fasi, criteri, UAT, regole di redazione |
+| The Eiraman Guide 1.0.0-rc.7 | §8 «Phases and decisions»; §9 «Definition of ready»; §9.1 «Test types»; §12 «Writing rules» | Fasi, criteri, UAT, regole di redazione |
 
 ## 8. Limiti dichiarati
 

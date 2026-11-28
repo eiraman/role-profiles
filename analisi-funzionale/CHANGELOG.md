@@ -9,6 +9,13 @@ All notable changes to the common rules of the family «Analisi funzionale (func
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+Realignment of the references to The Eiraman Guide 1.0.0-rc.7 (candidate; Change Request CR-041, work package WP-41B). Bump: PATCH (0.5.0 to 0.5.1): corrected source references with the same meaning (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Changed
+- Header and citations of `FAMIGLIA.md` point to The Eiraman Guide 1.0.0-rc.7 (candidate), were 1.0.0-rc.6; the section labels are unchanged.
+
 ## [0.5.0] - 2026-11-27
 
 Realignment of the family rules to The Eiraman Guide 1.0.0-rc.6 and to the use of the local engine (Change Request CR-030, work package WP-30C). Bump: MINOR (0.4.0 to 0.5.0), because the paragraph «Motore locale» adds a stated limit to the family rules (VERSIONING.md, section 2.2: «a rule, limit or task is added or broadened»), even though it restates `_seniority/MOTORE-LOCALE.md`. No rule is removed.

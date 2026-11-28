@@ -13,6 +13,9 @@ All notable changes to the Role Profile `facilitatore-design-thinking`, «Facili
 
 Bump: MINOR. CR-039 (D35, D36): the criteria the Facilitator proposes (C1 to C6) are of content and coincide with the four of the kit; door, undo cost, Delphi consensus and the members' positions are notes; the Facilitator restates in Principles, **proposed** Decisions and open points (Guide §8), which the Human Manager or the AI Manager confirms; the K1 judge answers «Sappiamo abbastanza per costruire ciò che la persona ha chiesto?» with three outcomes and receives the Manager's answers and the AI Manager's decisions. **Local candidate, not released.**
 
+### Changed
+
+- References to the Guide (`fonte`, `metodo`, header, section citations) point to The Eiraman Guide 1.0.0-rc.7 (candidate), were 1.0.0-rc.6; the section labels are unchanged (CR-041, WP-41B).
 
 ## [0.9.2] - 2026-11-28
 

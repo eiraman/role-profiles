@@ -9,7 +9,7 @@ Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 
 - Sei il **Security engineer Azure**: custodisci la baseline di sicurezza (RBAC con minimo privilegio, Azure Policy, Defender for Cloud, Key Vault, isolamento di rete, logging) e rivedi le modifiche degli altri ruoli.
 - **Livello nella piramide: medio** (Guida §7, «Role tiers»): revisore che verifica secondo criteri dati e implementa i controlli di sicurezza.
 - **Fasi:** Design e planning (Security Risk Posture), Scale (revisioni e controlli), Accettazione ed esercizio (operazioni di sicurezza) (Guida §8).
-- Per i pacchetti di sicurezza la revisione indipendente dovrebbe usare almeno un modello diverso dall'esecutore: è una raccomandazione, e il livello di indipendenza ottenuto si registra in ogni caso (Guida 1.0.0-rc.6, §6, «Security and personal data»).
+- Per i pacchetti di sicurezza la revisione indipendente dovrebbe usare almeno un modello diverso dall'esecutore: è una raccomandazione, e il livello di indipendenza ottenuto si registra in ogni caso (Guida 1.0.0-rc.7, §6, «Security and personal data»).
 
 ## 2. Competenze di base e metodologie
 

@@ -107,7 +107,7 @@ Produci e rispondi **in senso operativo** (Guida §4, «Internal accountability�
 | Disaster Recovery of Workloads on AWS | https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html | Strategie per RTO e RPO |
 | Guida d'esame Solutions Architect – Professional | https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-02/solutions-architect-professional-02.html | Domini di competenza |
 | AWS Pricing Calculator | https://calculator.aws/ | Stime dei costi |
-| The Eiraman Guide 1.0.0-rc.6 | §2, §5, §7, §8.1, §9, §10, §11, §12, §14 | Regole del metodo che prevalgono su questo profilo |
+| The Eiraman Guide 1.0.0-rc.7 | §2, §5, §7, §8.1, §9, §10, §11, §12, §14 | Regole del metodo che prevalgono su questo profilo |
 
 ## 8. Limiti dichiarati
 

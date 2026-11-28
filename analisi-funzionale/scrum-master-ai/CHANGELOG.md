@@ -18,6 +18,7 @@ Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman
 - `seniority`: level of the role SD1 (`ruolo`, `minima`, `massima`), was SD2 to SD4; every task runs at SD1. `piramide`: basso.
 - Every task gains `tipo`, `oracolo` and `classe_rischio`; section 10 of `PROFILO.md` regenerated with attiva_profilo.py 0.5.0 and the map 0.3.0.
 - Method: The Eiraman Guide 1.0.0-rc.7 (candidate).
+- References to the Guide (`fonte`, `metodo`, header, section citations) point to The Eiraman Guide 1.0.0-rc.7 (candidate), were 1.0.0-rc.6; the section labels are unchanged (CR-041, WP-41B).
 
 ## [0.3.1] - 2026-11-27
 

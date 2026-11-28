@@ -2,7 +2,7 @@
 
 Versione 0.4.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 0007 (candidata) (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
-Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.6; «F N» rinvia alle regole comuni di `../FAMIGLIA.md`; «convenzione del profilo» indica una regola senza fonte esterna, da confermare in qualificazione.
+Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.7; «F N» rinvia alle regole comuni di `../FAMIGLIA.md`; «convenzione del profilo» indica una regola senza fonte esterna, da confermare in qualificazione.
 
 ## 1. Identità e scopo
 

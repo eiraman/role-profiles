@@ -16,6 +16,9 @@ The Role Profile «Manager AI» replaces the «Interprete» in the family (Chang
 ### Changed
 - The row «Interprete» becomes «Manager AI» (`manager-ai/`, omniscient, bound only by four laws); the Interpreter is marked superseded (`interprete/`, 0.5.0, not deleted). The paragraph «Differenze dichiarate dell'Interprete» becomes «Differenze dichiarate del Manager AI»: no hard blinding, no «does not decide», the text for the person is the Manager View that it writes.
 
+### Changed (CR-041, WP-41B)
+- `FAMIGLIA.md`: the family includes the AI Manager (not the Interpreter, which is superseded) among the profiles that do not oversee (introductory paragraph).
+
 ## [0.7.0] - 2026-11-27
 
 Clarification of the paragraph «Differenze dell'Interprete» (CR-033, review of the profiles, decision 4). Bump: MINOR (0.6.0 to 0.7.0), because a limit is stated (VERSIONING.md, section 2.2). No rule is removed. **Local candidate, not released.**

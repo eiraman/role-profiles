@@ -23,6 +23,35 @@ the version.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-28
+
+Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria; closure on evidence or a motivated derogation of the AI Manager), with decisions D11-D23, D26-D42, D-041-A and D-041-C of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (candidate, not measured). Depends on: tools 0.6.2 (local candidate, commit `f272e49`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+
+### Why MINOR and why breaking
+The registry takes the largest bump among the changes it releases (VERSIONING.md, section 2.2). Here the largest is a MAJOR: below 1.0.0 it bumps MINOR and is marked **breaking** (section 2.6). Reasons (the second is the MAJOR event of section 2.2; the others are context):
+- **Dependency on new tools (not by itself a MAJOR).** `seniority.json` changes schema (level by role, `rivisto_da`, `scala`, `diagnosi`, no `fallback`) and every task and profile gain fields (`tipo`, `oracolo`, `classe_rischio`, `seniority.ruolo`). `valida_profilo.py` 0.4.0 rejects the new map (`MappaNonValida`, verified), so the candidate needs tools 0.6.2; the profiles of 0.11.1 still pass the validator 0.6.2 (verified), so this alone would not be a break.
+- **A rule is removed and an obligation is reversed.** The fallback levels SD3/SD4 and the rule that an agent joins the team at the highest level of its tasks are removed; the AI Coordinator no longer asks the Human Manager for approvals and cost reviews: every approval, open choice and spend cap goes to the AI Manager, which replaces the Interpreter as the only channel with the person and may decide in its place (D26, D27).
+- **New role (a MINOR addition).** The AI Manager may close against a negative independent review, but only with a motivated derogation recorded with its reason (D-041-A). It is a role added to the registry, with the Interpreter kept as a superseded profile (nothing is deleted).
+No profile is renamed or deleted. Every profile stays **draft, not qualified**.
+
+### Release steps (not done in this candidate)
+- Set `TOOLS_REF` in `.github/workflows/validate-profiles.yml` to the commit of the published tools release (tools 0.6.2 or later). It stays at tools 0.4.0 (`420f0b0`) in this candidate, and with that pin the CI fails on every profile with `MappaNonValida`; the candidate was validated with the validator of the tools candidate `f272e49`. Publish tools before the registry.
+- Re-run the validator of the published tools on all profiles, the release diff `release_diff.py v0.11.1..<candidate>`, and publish with the Human Manager's Do.
+
+### Known gaps (from the bench pilots)
+- Restarts of the AI Coordinator still need a gesture of the person.
+- `passo.py` has no `--limite` option.
+- CR-039 (the K1 judge on the substance) and CR-040 (complete Design, real POC, acceptance criteria) have not been proved in a real pilot.
+- The summaries (riepiloghi) are written in English.
+- The text of D-041-A (closure on evidence or a motivated derogation) is in the profiles; `passo.py --deroga` still refuses `salta` and `posticipa` on the mandatory controls, so a derogation against a negative review is recorded with its reason by the AI Manager and read by the Coordinator, not enforced by the tool.
+
+### What is not measured
+The Guide 1.0.0-rc.7 and this registry are **not measured** (Guide §15, «Measuring the method»). Only one informal comparison exists, and it is not a campaign: pilot 7 cost about 33 USD and scored 5.7; the baseline pair cost about 1.6 USD and scored 6.2. It is not a measurement campaign and must not be read as a result.
+
+### Closure and model (CR-041)
+- `controllore/` 0.22.0 and `governo/manager-ai` 0.6.0: closure on evidence or a motivated derogation of the AI Manager (D-041-A); the derogation carries the law and the reason, the negative outcome stays in the report. See each changelog.
+- `_seniority/` 0.5.0 and `governo/manager-ai` 0.6.0 (D-041-C): the AI Manager runs on Opus at high reasoning, the configuration of pilots 7, 8 and A2; Fable 5.2 at medium stays documented as an alternative to measure. `governo/interprete` 0.5.1: section 10 regenerated. The template `_modello/` 0.2.2 and the families `analisi-funzionale`, `aws`, `azure`, `databricks`, `finops`, `sviluppo` and `web-design` (PATCH) and all profiles that cite the Guide: references updated from 1.0.0-rc.6 to 1.0.0-rc.7, section labels unchanged.
+
 ### Fixed (developer order, last check)
 - `controllore/` 0.21.4 (`passo.py` 0.8.4): the analyst's backlog cannot be skipped with a waiver; a long list of items to do goes in `<wp>-da-fare.md`.
 
@@ -64,7 +93,7 @@ the version.
 - `controllore/` 0.17.0 (tools `passo.py` 0.4.0, `consumi.py` 0.2.0, `consegna.py` 0.3.0, `fine_turno.py` 0.4.0, `controlla_messaggio.py` 0.3.0): the Coordinator asks no approvals and reviews no costs in any phase; open choices go to the AI Manager; pilot 6 corrections (threshold 150.000, session file at restart, no duplicate message, Haiku band and Fable in the price list, `consumi.py --stima`). `governo/manager-ai` 0.2.0: rule «Prima di ogni azione», recovery of all the information on every activation, estimate in numbers (explicit decisions of the Human Manager, prevailing over decision 8.3 of CR-035). `_dialetto/` 0.4.1: task `decision` in the closed list. See each changelog.
 
 
-Review after bench pilot 4 (CR-033, REVIEW-PILOTA4-FABLE, decisions of the Human Manager of 27/11). Local candidate on top of the 0.12.0 candidate; the release session reconciles the table "Profile versions" of 0.12.0 with these versions.
+Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), then CR-035 to CR-040 on top of the 0.12.0 candidate of 27/11.
 
 ### Fixed (CR-035, independent review)
 - `controllore/` 0.16.1 (tools `passo.py` 0.3.1, `fine_turno.py` 0.3.1, `permessi.py` 0.1.1, `vista_manager.py` 0.4.1): session ids, documents page, permissions; `governo/manager-ai` 0.1.2 (limits rewritten as cases 10 to 15; case 10 premise fixed); `governo/revisore-ai` 0.8.1 and `governo/security-officer` 0.5.1 (recipient name «Manager AI»). See each changelog.
@@ -79,12 +108,7 @@ Review after bench pilot 4 (CR-033, REVIEW-PILOTA4-FABLE, decisions of the Human
 - `governo/interprete` 0.3.0 to 0.4.1 (stall written to the Manager, one command per event, `NEXT` only to record); `governo/revisore-ai` 0.7.0 to 0.8.0 (R1 stays after the judge; new task T12, analysis of a stall).
 - `_dialetto/` 0.3.1: sender `ambiente` for the stall notice.
 
-## [0.12.0] - 2026-11-27
-
-Scope: Change Request CR-033 of the method project, decisions D11-D23 and principles PR-11 and PR-12 approved by the
-Human Manager on 27 November 2026 (Digital Seniority as a pyramid). Written against: The Eiraman Guide 1.0.0-rc.7
-(local candidate, RFC 0007). Depends on: tools 0.5.0 (local candidate). Version bump: MINOR. **Local candidate, not
-released**; publication belongs to the session «Versionamento e coerenza materiali framework» (D-PUB-1).
+### Added, changed and removed since 0.11.1 (candidate of 27/11, CR-033)
 
 ### Added
 - `governo/interprete` 0.2.0: the Interpreter, the only channel between the Human Manager and the agents, at SD4 (D20); it is the session in contact with the Human Manager and starts the AI Coordinator in a second session.
@@ -123,11 +147,11 @@ released**; publication belongs to the session «Versionamento e coerenza materi
 |---|---|---|---|
 | `_modello/business-analyst` | 0.3.1 | 0.4.0 | SD3 |
 | `_modello/user-persona` | 0.4.1 | 0.5.0 | SD3 |
-| `analisi-funzionale/analista-funzionale` | 0.4.1 | 0.5.0 | SD2 |
-| `analisi-funzionale/facilitatore-design-thinking` | 0.8.0 | 0.9.0 | SD1 |
+| `analisi-funzionale/analista-funzionale` | 0.4.1 | 0.6.0 | SD2 |
+| `analisi-funzionale/facilitatore-design-thinking` | 0.8.0 | 0.10.0 | SD1 |
 | `analisi-funzionale/scrum-master-ai` | 0.3.1 | 0.4.0 | SD1 |
 | `analisi-funzionale/technical-writer` | 0.3.1 | 0.4.0 | SD1 |
-| `analisi-funzionale/tester-funzionale` | 0.2.1 | 0.3.0 | SD2 |
+| `analisi-funzionale/tester-funzionale` | 0.2.1 | 0.4.0 | SD2 |
 | `analisi-funzionale/utente-simulato` | 0.3.1 | 0.4.0 | SD1 |
 | `aws/aws-architect` | 0.2.1 | 0.3.0 | SD2 |
 | `aws/aws-database-specialist` | 0.2.1 | 0.3.0 | SD1 |
@@ -152,19 +176,20 @@ released**; publication belongs to the session «Versionamento e coerenza materi
 | `finops/finops-forecast-budget` | 0.3.1 | 0.4.0 | SD1 |
 | `finops/finops-practitioner` | 0.2.1 | 0.3.0 | SD1 |
 | `finops/finops-rate-optimization` | 0.2.1 | 0.3.0 | SD1 |
-| `governo/interprete` | — | 0.3.0 | SD4 |
-| `governo/revisore-ai` | 0.5.0 | 0.7.0 | SD3 |
+| `governo/interprete` (superseded) | — | 0.5.1 | SD4 |
+| `governo/manager-ai` | — | 0.6.0 | SD4 |
+| `governo/revisore-ai` | 0.5.0 | 0.9.1 | SD3 |
 | `governo/revisore-architettura-applicativa-dati` | 0.3.1 | 0.4.0 | SD3 |
 | `governo/revisore-architettura-cloud` | 0.3.1 | 0.4.0 | SD3 |
 | `governo/revisore-legale-compliance` | 0.3.1 | 0.4.0 | SD3 |
-| `governo/revisore-privacy` | 0.4.1 | 0.5.0 | SD3 |
-| `governo/revisore-sicurezza` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/revisore-privacy` | 0.4.1 | 0.6.0 | SD3 |
+| `governo/revisore-sicurezza` | 0.4.1 | 0.6.0 | SD3 |
 | `governo/revisore-test-qualita` | 0.3.1 | 0.4.0 | SD2 |
-| `governo/security-officer` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/security-officer` | 0.4.1 | 0.5.1 | SD3 |
 | `sviluppo/dotnet-developer` | 0.2.1 | 0.3.0 | SD1 |
 | `sviluppo/go-developer` | 0.2.1 | 0.3.0 | SD1 |
 | `sviluppo/java-developer` | 0.2.1 | 0.3.0 | SD1 |
-| `sviluppo/python-developer` | 0.2.1 | 0.3.0 | SD1 |
+| `sviluppo/python-developer` | 0.2.1 | 0.4.0 | SD1 |
 | `sviluppo/shell-iac-developer` | 0.2.1 | 0.3.0 | SD1 |
 | `sviluppo/sql-developer` | 0.2.1 | 0.3.0 | SD1 |
 | `sviluppo/typescript-developer` | 0.2.1 | 0.3.0 | SD1 |
@@ -174,7 +199,30 @@ released**; publication belongs to the session «Versionamento e coerenza materi
 | `web-design/ux-writer` | 0.2.1 | 0.3.0 | SD1 |
 | `web-design/web-designer` | 0.2.1 | 0.3.0 | SD1 |
 
-Validation: valida_profilo.py 0.5.0 (candidate) on 52 folders (50 profiles and the two Discovery templates): 52 OK.
+### Family files
+
+| Family file | 0.11.1 | 0.12.0 |
+|---|---|---|
+| `analisi-funzionale/FAMIGLIA.md` | 0.5.0 | 0.5.1 |
+| `aws/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
+| `azure/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
+| `databricks/FAMIGLIA.md` | 0.3.0 | 0.3.1 |
+| `finops/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
+| `governo/FAMIGLIA.md` | 0.5.0 | 0.8.0 |
+| `sviluppo/FAMIGLIA.md` | 0.4.0 | 0.4.1 |
+| `web-design/FAMIGLIA.md` | 0.3.0 | 0.3.1 |
+
+### Other artifacts
+
+| Artifact | 0.11.1 | 0.12.0 |
+|---|---|---|
+| `_seniority/seniority.json` | 0.2.1 | 0.5.0 |
+| `_seniority/motori-locali.json` | 0.1.1 | 0.2.0 |
+| `_modello/profilo.json` (template) | 0.2.1 | 0.2.2 |
+| `_dialetto/wire.json` | — | 0.5.1 |
+| `controllore/` (`CONTROLLORE.md`) | 0.13.0 | 0.22.0 |
+
+Validation: valida_profilo.py 0.6.2 (tools candidate `f272e49`) on 53 folders (50 profiles, the superseded `interprete` included, and the two Discovery templates): 53 OK.
 
 
 ## [0.11.1] - 2026-11-27

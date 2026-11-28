@@ -61,7 +61,7 @@ Versione 0.3.0 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7; RFC 
 | FinOps per l'AI | https://www.finops.org/framework/technology-categories/ai/ | KPI e considerazioni |
 | Unit Economics | https://www.finops.org/framework/capabilities/unit-economics/ | metriche unitarie |
 | Architecting & Workload Placement | https://www.finops.org/framework/capabilities/architecting-workload-placement/ | scelta locale o esterno |
-| The Eiraman Guide 1.0.0-rc.6 | §7 «Unit Cost»; §7.1 «Cost per level»; §8 «Governance cycle»; §9 «Final account»; §11 «Run traceability»; §4 «Maintainers» | Unit Cost, consuntivo, registrazione dei run |
+| The Eiraman Guide 1.0.0-rc.7 | §7 «Unit Cost»; §7.1 «Cost per level»; §8 «Governance cycle»; §9 «Final account»; §11 «Run traceability»; §4 «Maintainers» | Unit Cost, consuntivo, registrazione dei run |
 | Listini dei fornitori dei motori | pagine ufficiali dei prezzi, con data | prezzo per token |
 | Registro dei Role Profile | `Role Profiles/` | profili e motori abilitati |
 

@@ -9,6 +9,13 @@ All notable changes to the Role Profile `interprete`, «Interprete» are documen
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+Bump: PATCH (0.5.0 to 0.5.1). Change Request CR-041 (D-041-C). The role stays superseded. **Local candidate, not released.**
+
+### Changed
+- Section 10 of `PROFILO.md` regenerated with attiva_profilo.py from the map 0.5.0 (the SD4 configuration is `opus`, `high`); no rule, limit or task changes.
+
 ## [0.5.0] - 2026-11-28
 
 Bump: MINOR (0.4.1 to 0.5.0): the role is superseded (VERSIONING.md, section 2.2). Change Request CR-035, proposal of the AI Manager, sections 6 and 7. **Local candidate, not released.**

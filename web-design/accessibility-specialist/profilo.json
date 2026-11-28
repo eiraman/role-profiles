@@ -46,7 +46,7 @@
       "url": "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf"
     },
     {
-      "fonte": "The Eiraman Guide 1.0.0-rc.6",
+      "fonte": "The Eiraman Guide 1.0.0-rc.7",
       "riferimento": "§4 Specialist AI roles; §7 Shared context, except for the unit tester; §6 Seniority of the verifier; §9 Definition of done",
       "url": "https://github.com/eiraman/guide"
     }

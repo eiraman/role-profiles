@@ -9,6 +9,13 @@ All notable changes to the Role Profile template (`_modello/PROFILO.md` and `_mo
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-28
+
+Realignment of the template to The Eiraman Guide 1.0.0-rc.7 (candidate; Change Request CR-041, work package WP-41B). Bump: PATCH (0.2.1 to 0.2.2): corrected source references with the same meaning (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Changed
+- `profilo.json` (`metodo`) and `PROFILO.md` (header, citations) point to The Eiraman Guide 1.0.0-rc.7 (candidate), were 1.0.0-rc.6; the section labels are unchanged.
+
 ## [0.2.1] - 2026-11-27
 
 Realignment of the template to The Eiraman Guide 1.0.0-rc.6 (Change Request CR-030, work package WP-30C). Bump: PATCH (0.2.0 to 0.2.1), because only a source reference and the method line change, with the same meaning (VERSIONING.md, section 2.2). No section, heading, JSON field or validator rule is added, removed or renamed, so the format that every profile follows is unchanged and no profile fails the validator because of this change.

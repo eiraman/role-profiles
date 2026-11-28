@@ -9,6 +9,15 @@ All notable changes to the Digital Seniority map are documented in this file: `s
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+**Local candidate, not published.** Change Request CR-041, decision D-041-C of the Human Manager (28/11/2026), which replaces D25 for the release. Bump: MINOR (0.4.0 to 0.5.0), because the configuration of a level changes (VERSIONING.md, section 2.2).
+
+### Changed
+- SD4, the AI Manager, runs on `opus` at effort `high` (was `claude-fable-5-2`, `medium`): the configuration used in pilots 7, 8 and A2. It works without a Do, as an exception to the scale of `opus` (`low`, `medium`), as the exception of Fable did before; the fallback note for zero data retention is dropped, because Opus has no such limit. Claude Fable 5.2 at `medium` stays documented as an alternative to measure, not as a configuration of the map. Codex and Copilot entries of SD4 do not change.
+- Texts: `nota` of SD4, `quando` of SD5, `fuori_scala` in `seniority.json`; table, notes and «Fuori scala» in `SENIORITY.md`.
+- Section 10 of the profiles at SD4 (`manager-ai`, `interprete`) regenerated with attiva_profilo.py. The section 10 of the other profiles still names the map version in which they were regenerated: `valida_profilo.py` does not compare that number and the cells do not change.
+
 ## [0.4.0] - 2026-11-28
 
 **Local candidate, not published.** Change Request CR-035, proposal of the AI Manager, sections 7 and 11.4. Bump: MINOR (0.3.0 to 0.4.0), because a level changes configuration.

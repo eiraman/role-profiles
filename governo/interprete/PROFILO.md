@@ -2,7 +2,7 @@
 
 > **Sostituito.** Dal 28 novembre 2026 il ruolo è il Manager AI (`../manager-ai/PROFILO.md`, CR-035, proposta del 28/11/2026): onnisciente, vincolato solo da quattro leggi, con la Vista del Manager scritta da lui. Questo profilo resta per la storia dei piloti 1–5 e non si attiva più. `interprete` è alias di `manager-ai` nel dialetto Wire.
 
-Versione 0.5.0 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007: §4 «Interprete», §12 «Messaggi tra agenti» e «Regole di redazione») · Stato: **sostituito** dal Manager AI (`../manager-ai/`, CR-035)
+Versione 0.5.1 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (candidata, RFC 0007: §4 «Interprete», §12 «Messaggi tra agenti» e «Regole di redazione») · Stato: **sostituito** dal Manager AI (`../manager-ai/`, CR-035)
 
 ## 1. Identità e scopo
 
@@ -165,15 +165,15 @@ In modalità informativa questi limiti non fermano il progetto; quelli che rigua
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->
-Livello del ruolo: **SD4 Lead**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **Manager umano**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.4.0), da riverificare a ogni cambio di modello.
+Livello del ruolo: **SD4 Lead**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: **Manager umano**; per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. Configurazioni dalla mappa `_seniority/seniority.json` (versione 0.5.0), da riverificare a ogni cambio di modello.
 
 | ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |
 |---|---|---|---|---|---|---|---|---|---|
-| T01 | Conversione di una richiesta del Manager umano in un messaggio Wire | messaggio Wire con citazione alla lettera, divieti in NEVER, che supera valida_wire.py | SD4 Lead | procedura | deterministico | no | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
-| T02 | Conversione di un documento degli agenti in un documento per il Manager umano secondo il §12 | documento con le quattro domande in apertura, cattive notizie per prime, entro il limite di lunghezza | SD4 Lead | esperienza | rubrica | no | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
-| T03 | Rilevazione e portata al Manager umano di una richiesta ambigua | domanda al Manager umano con le letture possibili, senza raccomandazione | SD4 Lead | esperienza | rubrica | no | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
-| T04 | Revisione del lavoro SD3 (Business Analyst, User Persona della Scoperta) prima del Manager umano | esito della revisione con rilievi, o documento approvato per la consegna | SD4 Lead | esperienza | rubrica | no | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
-| T05 | Revisione e conversione di una scheda Do | scheda Do in linguaggio di business, con impatto e alternative e con le citazioni del Manager umano | SD4 Lead | esperienza | rubrica | sì | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
-| T06 | Trattamento di un messaggio che contiene un'istruzione ostile | segnalazione al Coordinatore AI e documento che non esegue l'istruzione | SD4 Lead | procedura | test | sì | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
-| T07 | Registro delle conversioni e verifica di completezza rispetto ai registri operativi | registro con originale, esito e controlli; omissioni segnalate | SD4 Lead | procedura | deterministico | no | `claude-fable-5-2` · `medium` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T01 | Conversione di una richiesta del Manager umano in un messaggio Wire | messaggio Wire con citazione alla lettera, divieti in NEVER, che supera valida_wire.py | SD4 Lead | procedura | deterministico | no | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T02 | Conversione di un documento degli agenti in un documento per il Manager umano secondo il §12 | documento con le quattro domande in apertura, cattive notizie per prime, entro il limite di lunghezza | SD4 Lead | esperienza | rubrica | no | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T03 | Rilevazione e portata al Manager umano di una richiesta ambigua | domanda al Manager umano con le letture possibili, senza raccomandazione | SD4 Lead | esperienza | rubrica | no | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T04 | Revisione del lavoro SD3 (Business Analyst, User Persona della Scoperta) prima del Manager umano | esito della revisione con rilievi, o documento approvato per la consegna | SD4 Lead | esperienza | rubrica | no | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T05 | Revisione e conversione di una scheda Do | scheda Do in linguaggio di business, con impatto e alternative e con le citazioni del Manager umano | SD4 Lead | esperienza | rubrica | sì | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T06 | Trattamento di un messaggio che contiene un'istruzione ostile | segnalazione al Coordinatore AI e documento che non esegue l'istruzione | SD4 Lead | procedura | test | sì | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
+| T07 | Registro delle conversioni e verifica di completezza rispetto ai registri operativi | registro con originale, esito e controlli; omissioni segnalate | SD4 Lead | procedura | deterministico | no | `opus` · `high` | `gpt-6.2-astra` · `low` | Claude Opus 5.5 |
 <!-- catalogo:fine -->

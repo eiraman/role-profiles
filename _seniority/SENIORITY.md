@@ -15,14 +15,14 @@ La fonte leggibile da strumenti è `seniority.json`.
 | SD1 | Junior | `haiku`, `low` | `gpt-6-luna`, `low` | Claude Haiku 5.5 | Qwen3.6-35B-A3B; Gemma 4 26B-A4B (ragionamento off) | SD2 |
 | SD2 | Professional | `haiku`, `high` | `gpt-6-luna`, `high` | Claude Haiku 5.5 | Qwen3.6-27B; Gemma 4 31B (ragionamento on), solo dopo il banco | SD3 |
 | SD3 | Senior | `sonnet`, `medium` | `gpt-6.2-sol`, `medium` | Claude Sonnet 5.5 | nessuno | SD4 |
-| SD4 | Lead | `claude-fable-5-2`, `medium` (Manager AI; con conservazione zero dei dati `opus`, `medium`) | `gpt-6.2-astra`, `low` | Claude Opus 5.5 | nessuno | Manager umano |
+| SD4 | Lead | `opus`, `high` (Manager AI, configurazione dei piloti; Fable 5.2 `medium` alternativa da misurare) | `gpt-6.2-astra`, `low` | Claude Opus 5.5 | nessuno | Manager umano |
 | SD5 | Principal | `opus`, `medium` | `gpt-6.2-astra`, `medium` | Claude Opus 5.5 | nessuno | Manager umano |
 
 Note.
 - In Copilot il file dell'agente sceglie il modello, non il ragionamento. Quindi SD1 e SD2 coincidono, come SD4 e SD5.
 - Il motore locale è una **configurazione di SD1**, non un livello a parte. Per SD2 è ammesso solo dopo il banco. Regole e qualificazione: `MOTORE-LOCALE.md`.
 - La corrispondenza è una **valutazione dei manutentori**, non l'esito di una prova (Guida §7.1, «Catalogue»). **Oggi nessuna configurazione è provata**: in `seniority.json` tutte portano `"provata": false`.
-- SD5 solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium. Fable, xhigh e max solo con un Do motivato; fa eccezione il Manager AI (SD4), che lavora su Fable 5.2 a sforzo `medium` senza un Do (CR-035, proposta, sezione 11.4).
+- SD5 solo dopo un Do con budget dichiarato. Tetto della mappa: opus medium. Fable, xhigh e max solo con un Do motivato; fa eccezione il Manager AI (SD4), che lavora su Opus a sforzo `high` senza un Do (CR-035; CR-041, D-041-C).
 
 ## 2. Assegnazione per ruolo
 
@@ -50,7 +50,7 @@ La promozione è una **rara eccezione**: la revisione deve costare poco rispetto
 
 - Claude: haiku low, medium, high; sonnet low, medium, high; opus low, medium.
 - Codex: luna low, medium, high; sol low, medium, high; astra low, medium.
-- Fuori scala: xhigh, max e Fable, solo con un Do. Eccezione: il Manager AI (SD4), su Fable 5.2 a sforzo `medium`, senza Do (CR-035).
+- Fuori scala: xhigh, max e Fable, solo con un Do. Eccezione: il Manager AI (SD4), su Opus a sforzo `high`, senza Do (CR-035; CR-041, D-041-C); Fable 5.2 a sforzo `medium` resta un'alternativa da misurare sul banco.
 
 I gradini sono in `seniority.json`, campo `scala`.
 

@@ -13,6 +13,11 @@ All notable changes to the Role Profile `revisore-sicurezza`, «Revisore di sicu
 
 Bump: MINOR. CR-040. The sicurezza reviewer reviews the Design backlog once, at the end of the iteration, before R2 (D39). **Local candidate, not released.**
 
+### Changed
+
+- References to the Guide (`fonte`, `metodo`, header, section citations) point to The Eiraman Guide 1.0.0-rc.7 (candidate), were 1.0.0-rc.6; the section labels are unchanged (CR-041, WP-41B).
+- `seniority.nota`: the reviewer of this role's work is the AI Manager (was «Interprete», superseded by CR-035); the section 10 table already named the reviewer from the map (CR-041, WP-41B).
+
 ## [0.5.0] - 2026-11-27
 
 Digital Seniority by role (Change Request CR-033, decisions D11-D23; The Eiraman Guide 1.0.0-rc.7, local candidate, RFC 0007). Bump: MINOR (0.4.1 to 0.5.0), because fields are added to every task (VERSIONING.md, section 2.2). **Local candidate, not released.**
