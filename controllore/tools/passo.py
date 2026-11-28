@@ -71,7 +71,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.8.1"
+__version__ = "0.8.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -303,6 +303,7 @@ def protetto(root, ruolo=None, task=None):
     if ruolo in PROTETTI: return True
     t = str(task or "")
     if "eiraman/revisore/" in t or t.endswith("security-report.md"): return True
+    if "WP-POC" in t: return True      # la POC non si salta: Guida §8, «All five phases MUST be executed» (CR-040)
     m = re.search(r"-([a-z][a-z0-9-]*)-(T\d\d)(?:-|\.md|$)", os.path.basename(t)) or re.match(r"^([a-z][a-z0-9-]*):(T\d\d)$", t)
     ru, tid = (m.group(1), m.group(2)) if m else (ruolo, t if re.match(r"^T\d\d$", t) else None)
     if ru in PROTETTI: return True
@@ -646,7 +647,7 @@ def passo(st):
     wpp = poc[0]["id"] if poc else "WP-POC-01"
     kp, chiusa_p, dfp = st.iterazione("poc")
     out_p = calc_out("analista-funzionale", wpp, "T05", "giro%d" % kp)
-    ep = "positivo" if st.saltato(out_p) else esito_poc(st, out_p, kp)      # una POC saltata con una deroga (rischio tecnico nullo) vale come positiva (CR-040, D40)
+    ep = esito_poc(st, out_p, kp)      # la POC non si salta (Guida §8); a rischio tecnico nullo resta minima: poche righe eseguite o la verifica dell'ambiente
     if not chiusa_p and ep != "positivo":
         base_p = ["eiraman/mandato.md"] + dfp + st.risposte_manager() + st.ingressi_deroga("poc")
         if not st.fatto(out_p):
@@ -697,7 +698,7 @@ def passo(st):
             ex.append(f"{p['id']}: esecuzioni {n}, ricevuta {'sì' if file_con_prefisso(r, 'evidenze', p['id']) else 'no'}, "
                       f"abstract {'sì' if file_con_prefisso(r, 'abstract', p['id']) else 'no'}, stato {p.get('tecnico') or '?'}"
                       + (", sospeso: scelta aperta per il Manager AI" if p["id"] in sosp else ""))
-        if not cos: ex.append("Nessun pacchetto di costruzione in stato.json: aprili dal piano.")
+        if not cos: ex.append("Nessun pacchetto di costruzione in stato.json: aprilo con `python3 tools/passo.py --pacchetto <id> fase=costruzione titolo=\"…\"` (poi `wave=W1` se serve).")
         return 8, "Costruzione, un pacchetto alla volta", scheda(r, "costruzione.md") + ", " + scheda(r, "revisione.md"), \
             f"{len(aperti)} pacchetti non chiusi su prova" if cos else "pacchetti di costruzione", [], ex
     av = []
@@ -1129,7 +1130,7 @@ def cmd_deroga(root, tipo, campi):
     st = Stato(root)
     if tipo in ("salta", "posticipa") and (protetto(root, campi.get("ruolo"), campi.get("task")) or (tipo == "posticipa" and campi.get("passo") == "2")):
         if not (tipo == "posticipa" and campi.get("fino_a") and not campi.get("passo")):
-            sys.exit(f"{tipo}: Security Officer, revisori di sicurezza e di privacy, giudice K1, Revisore AI e task della classe di rischio sono controlli obbligatori (Guida §5, §6, §14; D22): "
+            sys.exit(f"{tipo}: Security Officer, revisori di sicurezza e di privacy, giudice K1, Revisore AI, task della classe di rischio e POC sono obbligatori (Guida §5, §6, §8, §14; D22; la POC è una delle cinque fasi: «All five phases MUST be executed»): "
                      + ("non si saltano." if tipo == "salta" else "si rinviano solo con una data (`fino_a=`), mai oltre la chiusura: una condizione aperta potrebbe non arrivare. ") + "Usa `ripeti` se un esito è sbagliato.")
     if tipo == "anticipa":
         ok, perche = anticipo_ammesso(st, campi["ruolo"], campi.get("wp"))

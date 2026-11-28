@@ -23,11 +23,14 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (CR-040, independent review)
+- `controllore/` 0.21.2 (`passo.py` 0.8.2, `registra_agente.py` 0.4.4): the POC is not skipped (Guide §8), the exact command at step 8 without packages, the Wave gate before construction in the hook. See its changelog.
+
 ### Fixed (pilots 7 and 8, package phases)
 - `controllore/` 0.21.1 (`passo.py` 0.8.1, `registra_agente.py` 0.4.3): the phase of a package is written by the tool (`--pacchetto`, closed list, synonyms normalised, warning in the state for agents). See its changelog.
 
 ### Changed (CR-040, complete Design, real POC, acceptance criteria, D38 to D42)
-- `controllore/` 0.21.0 (`passo.py` 0.8.0), `analisi-funzionale/analista-funzionale` 0.6.0, `governo/revisore-sicurezza` 0.6.0, `governo/revisore-privacy` 0.6.0, `analisi-funzionale/tester-funzionale` 0.4.0: backlog with administration and data functions and user-verifiable criteria, backlog review by the security and privacy reviewers, real POC (or skipped with a waiver), tests from the criteria, base documents updated from the Design. See each changelog.
+- `controllore/` 0.21.0 (`passo.py` 0.8.0), `analisi-funzionale/analista-funzionale` 0.6.0, `governo/revisore-sicurezza` 0.6.0, `governo/revisore-privacy` 0.6.0, `analisi-funzionale/tester-funzionale` 0.4.0: backlog with administration and data functions and user-verifiable criteria, backlog review by the security and privacy reviewers, real POC (never skipped, minimal when the risk is nil), tests from the criteria, base documents updated from the Design. See each changelog.
 
 ### Fixed (CR-039, independent review)
 - `controllore/` 0.20.1 (`passo.py` 0.7.1) and `governo/manager-ai` 0.5.1: Wire reminder repeated, reserves in the mandate, old judge values translated, the Vision of a non convergent Discovery (and with reserves) is the Human Manager's (Guide §8). See each changelog.
