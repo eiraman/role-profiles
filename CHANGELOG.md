@@ -25,7 +25,7 @@ the version.
 
 ## [0.12.0] - 2026-11-28
 
-Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Depends on: tools 0.6.2 (commit `62c2f08`). Version bump: MINOR, **breaking** (below). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+Scope: Change Requests CR-033 to CR-041 of the method project (Digital Seniority as a pyramid; the AI Manager that replaces the Interpreter; approvals and costs to the AI Manager; Discovery and Design as iterations; waivers, trust until proof to the contrary and lean process; the K1 judge on the substance; complete Design, real POC and acceptance criteria), with decisions D11-D23, D26-D42, D-041-C, D-041-H and D-041-I of the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Depends on: tools 0.6.2 (commit `62c2f08`). Version bump: MINOR, **breaking** (below). **Not yet published**; publication belongs to the Human Manager (a Do).
 
 ### Why MINOR and why breaking
 The registry takes the largest bump among the changes it releases (VERSIONING.md, section 2.2). Here the largest is a MAJOR: below 1.0.0 it bumps MINOR and is marked **breaking** (section 2.6). Reasons (the second is the MAJOR event of section 2.2; the others are context):
@@ -36,9 +36,9 @@ The break comes from CR-033 to CR-036 (removed rules, approvals to the AI Manage
 ### Release steps
 Done in the integration of rc.7 (WP-41E):
 - `TOOLS_REF` in `.github/workflows/validate-profiles.yml` is set to the commit of tools 0.6.2 (`62c2f08`, full SHA in the file). The validator of tools 0.6.2 passes on all 53 folders.
+- Release diff `release_diff.py v0.11.1..HEAD` run with tools 0.6.2: 44 files added, 0 removed, 0 renamed; 188 modified; 10 Markdown headings removed and 8 renamed; 6 JSON keys removed. Each change is traced to an entry of this changelog or to a decision of the Human Manager (independent review).
 
-To do (Human Manager's Do):
-- Publish tools before the registry, re-run the release diff `release_diff.py v0.11.1..<candidate>`, and publish with the Human Manager's Do.
+To do (Human Manager's Do): publish tools first, then the registry (push, tag, release).
 
 ### Known gaps (from the bench pilots)
 - Restarts of the AI Coordinator still need a gesture of the person.
@@ -99,7 +99,7 @@ The Guide 1.0.0-rc.7 and this registry are **not measured** (Guide §15, «Measu
 - `controllore/` 0.17.0 (tools `passo.py` 0.4.0, `consumi.py` 0.2.0, `consegna.py` 0.3.0, `fine_turno.py` 0.4.0, `controlla_messaggio.py` 0.3.0): the Coordinator asks no approvals and reviews no costs in any phase; open choices go to the AI Manager; pilot 6 corrections (threshold 150.000, session file at restart, no duplicate message, Haiku band and Fable in the price list, `consumi.py --stima`). `governo/manager-ai` 0.2.0: rule «Prima di ogni azione», recovery of all the information on every activation, estimate in numbers (explicit decisions of the Human Manager, prevailing over decision 8.3 of CR-035). `_dialetto/` 0.4.1: task `decision` in the closed list. See each changelog.
 
 
-Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), then CR-035 to CR-040 on top of the 0.12.0 candidate of 27/11.
+Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), then CR-035 to CR-040 on top of the state of 0.12.0 of 27/11.
 
 ### Fixed (CR-035, independent review)
 - `controllore/` 0.16.1 (tools `passo.py` 0.3.1, `fine_turno.py` 0.3.1, `permessi.py` 0.1.1, `vista_manager.py` 0.4.1): session ids, documents page, permissions; `governo/manager-ai` 0.1.2 (limits rewritten as cases 10 to 15; case 10 premise fixed); `governo/revisore-ai` 0.8.1 and `governo/security-officer` 0.5.1 (recipient name «Manager AI»). See each changelog.
@@ -114,7 +114,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
 - `governo/interprete` 0.3.0 to 0.4.1 (stall written to the Manager, one command per event, `NEXT` only to record); `governo/revisore-ai` 0.7.0 to 0.8.0 (R1 stays after the judge; new task T12, analysis of a stall).
 - `_dialetto/` 0.3.1: sender `ambiente` for the stall notice.
 
-### Added, changed and removed since 0.11.1 (candidate of 27/11, CR-033)
+### Added, changed and removed since 0.11.1 (state of 27/11, CR-033)
 
 ### Added
 - `governo/interprete` 0.2.0: the Interpreter, the only channel between the Human Manager and the agents, at SD4 (D20); it is the session in contact with the Human Manager and starts the AI Coordinator in a second session.
@@ -133,7 +133,7 @@ Review after bench pilot 4 (CR-033, decisions of the Human Manager of 27/11), th
   design (functional analyst, UX designer, AWS and Azure architects) and for the verifiers of SD1 work (functional
   tester, test and quality reviewer, accessibility specialist); SD1 for every other role.
 - Section 10 of every `PROFILO.md` regenerated with attiva_profilo.py 0.5.0; the standard line on Digital Seniority in
-  section 1 restated; `metodo` names The Eiraman Guide 1.0.0-rc.7 (candidate).
+  section 1 restated; `metodo` names The Eiraman Guide 1.0.0-rc.7.
 - `controllore/` 0.14.0: the AI Coordinator at SD1 with a routing procedure, the Interpreter as the channel to the Human
   Manager, Wire, short contexts, rare promotion by cause, cost of errors in tokens.
 - `governo/FAMIGLIA.md` 0.6.0: the Interpreter in the family.
