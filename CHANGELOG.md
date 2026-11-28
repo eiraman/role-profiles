@@ -23,6 +23,9 @@ the version.
 
 ## [Unreleased]
 
+### Fixed (developer order, last check)
+- `controllore/` 0.21.4 (`passo.py` 0.8.4): the analyst's backlog cannot be skipped with a waiver; a long list of items to do goes in `<wp>-da-fare.md`.
+
 ### Fixed (pilot 8, empty second round of the developer)
 - `controllore/` 0.21.3 (`passo.py` 0.8.3) and `sviluppo/python-developer` 0.4.0: the order to the developer carries the backlog, the previous output and the items not yet covered.
 

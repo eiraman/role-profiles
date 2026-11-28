@@ -71,7 +71,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.8.3"
+__version__ = "0.8.4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -101,6 +101,7 @@ LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice"
           "poc": "poc_decisione", "design": "approvazione_design"}      # nomi dei kit precedenti, ancora letti
 # Controlli obbligatori della Guida (MUST): una deroga non li salta né li rinvia oltre la chiusura (CR-038, revisione). Ruolo «di costruzione»: sviluppatori, engineer, operations, tester e simili.
 PROTETTI = ("security-officer", "revisore-sicurezza", "revisore-privacy", "giudice-k1", "revisore-ai")
+ESSENZIALI = ("analista-funzionale",)      # produce il backlog del Design (T06) che serve a D38, D39 e D41, ed è membro del Discovery group (Guida §8): non si salta
 COSTRUZIONE_RE = re.compile(r"(developer|engineer|dba|operations|incident|release|admin|steward|specialist|tester|writer|web-designer)")      # ruoli che scrivono nel prodotto o lo mettono in esercizio
 SCELTE_ITERAZIONE = ("integra", "chiudi")      # fine di ogni iterazione: la decide il Manager AI
 SCELTE_REVISIONE = ("approva", "rivedi")      # mandato e Design e planning: «rivedi» riporta il passo alla scheda, con il testo della decisione
@@ -300,13 +301,13 @@ def negativo(e):
 def protetto(root, ruolo=None, task=None):
     """Vero se la deroga non può saltare né rinviare oltre la chiusura quel ruolo o quel file di uscita: Security Officer, revisori di sicurezza e di privacy,
     giudice K1, Revisore AI e i task della classe di rischio (D22)."""
-    if ruolo in PROTETTI: return True
+    if ruolo in PROTETTI or ruolo in ESSENZIALI: return True
     t = str(task or "")
     if "eiraman/revisore/" in t or t.endswith("security-report.md"): return True
     if "WP-POC" in t: return True      # la POC non si salta: Guida §8, «All five phases MUST be executed» (CR-040)
     m = re.search(r"-([a-z][a-z0-9-]*)-(T\d\d)(?:-|\.md|$)", os.path.basename(t)) or re.match(r"^([a-z][a-z0-9-]*):(T\d\d)$", t)
     ru, tid = (m.group(1), m.group(2)) if m else (ruolo, t if re.match(r"^T\d\d$", t) else None)
-    if ru in PROTETTI: return True
+    if ru in PROTETTI or ru in ESSENZIALI: return True
     if ru and tid:
         prof, _ = trova_profilo(root, ru)
         return any(c.get("id") == tid and c.get("classe_rischio") for c in (prof or {}).get("catalogo", []))
@@ -1003,8 +1004,15 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None):
         r_ = voci_non_coperte(root, bl, prec)
         if r_ and r_[0]:
             lista = " , ".join(re.sub(r"[;!~^✓✗∅]", ",", v)[:90] for v in r_[0])
-            if len(lista) > 480: lista = lista[:480].rsplit(" , ", 1)[0] + f" , (+{len(r_[0])} items in total, see the backlog)"
-            must += f" ; build only the backlog items not yet covered ({len(r_[0])} of {r_[1]}): {lista} ; do not redo what exists"
+            if len(lista) > 480:      # troppo lunga per il campo MUST (800 caratteri): un file `<wp>-da-fare.md`, citato in MUST e messo in IN
+                dafare = f"eiraman/evidenze/{wp}-da-fare.md"
+                os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
+                with open(os.path.join(root, dafare), "w", encoding="utf-8") as f_:
+                    f_.write("# Voci del backlog non ancora coperte\n\n" + "\n".join(f"- {v}" for v in r_[0]) + "\n")
+                ins.append(dafare)
+                must += f" ; build only the backlog items not yet covered ({len(r_[0])} of {r_[1]}), listed in {dafare} ; do not redo what exists"
+            else:
+                must += f" ; build only the backlog items not yet covered ({len(r_[0])} of {r_[1]}): {lista} ; do not redo what exists"
         elif r_: must += " ; every backlog item looks covered: verify against the acceptance criteria and report"
         else: must += " ; build the whole backlog: complete the items not yet built"
     if ruolo == "tester-funzionale":      # i criteri di accettazione del backlog sono i test del tester (CR-040, D41)
@@ -1170,6 +1178,7 @@ def cmd_deroga(root, tipo, campi):
     if tipo in ("salta", "posticipa") and (protetto(root, campi.get("ruolo"), campi.get("task")) or (tipo == "posticipa" and campi.get("passo") == "2")):
         if not (tipo == "posticipa" and campi.get("fino_a") and not campi.get("passo")):
             sys.exit(f"{tipo}: Security Officer, revisori di sicurezza e di privacy, giudice K1, Revisore AI, task della classe di rischio e POC sono obbligatori (Guida §5, §6, §8, §14; D22; la POC è una delle cinque fasi: «All five phases MUST be executed»): "
+                     + ("L'analista funzionale produce il backlog del Design (T06) su cui si fondano D38, D39 e D41 e fa parte del Discovery group (Guida §8). " if (campi.get("ruolo") in ESSENZIALI or "analista-funzionale" in str(campi.get("task"))) else "")
                      + ("non si saltano." if tipo == "salta" else "si rinviano solo con una data (`fino_a=`), mai oltre la chiusura: una condizione aperta potrebbe non arrivare. ") + "Usa `ripeti` se un esito è sbagliato.")
     if tipo == "anticipa":
         ok, perche = anticipo_ammesso(st, campi["ruolo"], campi.get("wp"))

@@ -16,6 +16,14 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.21.4] - 2026-11-28
+Bump: PATCH (0.21.3 to 0.21.4). Last check of `fe3feaa`. **Local candidate, not released.**
+
+### Fixed
+- `passo.py` 0.8.4: `--deroga salta ruolo=analista-funzionale` (or its task) is refused, with a message that explains it: the functional analyst produces the Design backlog (T06) on which D38, D39 and D41 rest and belongs to the Discovery group (Guide §8). `deroga.md` aligned.
+- A long list of backlog items still to do no longer overflows the `MUST` field (800 characters, so `--ordine` refused): beyond 480 characters the tool writes `eiraman/evidenze/<wp>-da-fare.md`, cites it in `MUST` and adds it to `IN`.
+
+
 ## [0.21.3] - 2026-11-28
 Bump: PATCH (0.21.2 to 0.21.3). Pilot 8: the developer made a second empty round, re-checking what was done and writing no pages, access, list upload or start command, because the order did not say what was missing (with CR-040 the backlog reached the tester, not the developer). **Local candidate, not released.**
 
