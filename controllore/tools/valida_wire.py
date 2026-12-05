@@ -81,7 +81,8 @@ def check(testo, W, ctx=None):
         for k in campi:
             if k not in valori: err.append("abstract: manca il campo %s (%s)" % (k, ab.get("significato", {}).get(k, ""))); continue
             n = re.sub(r"[\W_]+", "", valori[k].lower())      # senza punteggiatura: «n/a», «n.a.», «??», «---» sono vuoti
-            if len(n) < 2 or n in vuoti: err.append("abstract: il campo %s è vuoto: scrivi il contenuto, o «none» se non c'è nulla" % k)
+            # segnaposto per regola, non per elenco: al più due caratteri («ok», «no», «xx», «-»), un solo carattere ripetuto («xxxx», «0000»), o una voce di `segnaposto_vuoti`
+            if len(n) <= 2 or len(set(n)) == 1 or n in vuoti: err.append("abstract: il campo %s è vuoto: scrivi il contenuto, o «none» se non c'è nulla" % k)
             elif n == "none":
                 if k in ab.get("senza_none", []): err.append("abstract: il campo %s non può essere «none»: dice che cosa è stato ricevuto o prodotto" % k)
                 elif k == "KNW" and ctx.get("costruzione"): err.append("abstract: KNW non può essere «none» in un pacchetto di costruzione: scrivi che cosa deve sapere chi prosegue")

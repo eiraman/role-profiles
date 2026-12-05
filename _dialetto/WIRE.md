@@ -51,7 +51,7 @@ Esempi validi (sono quelli di `wire.json`, campi `esempio` ed `esempio_risposte_
     NEVER: "Gli esterni no."
     REF: manager/risposta-03.md
 
-**Abstract di consegna (CR-047, regole 3 e 4).** L'abstract di un Work Package, o di una fase (Scoperta, POC, Design), è un messaggio Wire con `T:abstract`, salvato in `eiraman/abstract/<work-package>.md`. L'intestazione è `@coordinator <ruolo> #<work-package> T:abstract W0.2` (il mittente è l'id del ruolo che chiude). I campi sono otto, fissi, **ciascuno una volta, in quest'ordine e non vuoto** (se non c'è nulla si scrive `none`; senza punteggiatura `-`, `...`, `???`, `n/a`, `nil`, `tba`, `tbd`, `todo`, `xx`, `ok`, `no`, `nothing`, `niente` non valgono; `none` non vale per `RCV` e `ART`, per `KNW` in un pacchetto di costruzione né per `NEG` se la revisione ha respinto qualcosa):
+**Abstract di consegna (CR-047, regole 3 e 4).** L'abstract di un Work Package, o di una fase (Scoperta, POC, Design), è un messaggio Wire con `T:abstract`, salvato in `eiraman/abstract/<work-package>.md`. L'intestazione è `@coordinator <ruolo> #<work-package> T:abstract W0.2` (il mittente è l'id del ruolo che chiude). I campi sono otto, fissi, **ciascuno una volta, in quest'ordine e non vuoto** (se non c'è nulla si scrive `none`; senza punteggiatura non vale un valore di al più due caratteri, come `-`, `n/a`, `ok`, `no`, né un solo carattere ripetuto, come `...`, `???`, `xxxx`, né `nil`, `tba`, `tbd`, `todo`, `null`, `nothing`, `niente`; `none` non vale per `RCV` e `ART`, per `KNW` in un pacchetto di costruzione né per `NEG` se la revisione ha respinto qualcosa):
 
 | campo | contenuto |
 |---|---|

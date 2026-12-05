@@ -160,17 +160,17 @@ def pre(ev, base, eir):
         rs = ruolo == "revisore-ai" and task == "T12" and wp == "WP-RS"
         if passo.ruolo_costruzione(base, ruolo) and not passo.file_con_prefisso(base, "revisore", "R2"):      # perimetro delle deroghe `anticipa` (CR-038)
             err.append("nessun ruolo di costruzione prima di R2 (Guida §4): nemmeno con una deroga `anticipa`")
-        pk = next((p for p in a["st"].wp_fase(3) if p.get("id") == wp), None)      # il gate della Wave (Guida §14) precede il lavoro di costruzione della Wave
+        pk = passo.pacchetto_costruzione(a["st"], wp)      # CR-047: test unico con `--ordine` (fase registrata). Il gate della Wave (Guida §14) precede il lavoro di costruzione della Wave
         if pk and passo.ruolo_costruzione(base, ruolo):
             w = str(pk.get("wave") or "W1")
             if not a["st"].fatto(passo.calc_out("security-officer", "WP-G-" + w, "T02", "wave-" + w)):
                 err.append(f"gate di sicurezza della Wave {w} non chiuso: nessun ruolo di costruzione sui pacchetti della Wave prima del gate (Guida §14)")
-        if passo.ruolo_costruzione(base, ruolo) and passo.fase_per_id(wp) is None and not any(x.get("id") == wp for x in a["st"].pk):      # CR-047: niente pacchetto di costruzione creato dall'ambiente con fase None
-            err.append(f"il pacchetto {wp} non è registrato in stato.json: aprilo con `python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna> titolo=\"…\"` prima di avviare un ruolo di costruzione")
+        x = passo.fase_ordine_errore(a["st"], ruolo, wp)      # CR-047: stesso test di `--ordine`, sulla fase registrata (mai un prefisso dell'id): niente pacchetto di costruzione con fase None
+        if x: err.append(x)
         solo_abstract = bool(outs) and all(o == f"{passo.DIR_ABSTRACT}/{wp}.md" for o in outs)      # l'ordine dell'abstract scrive solo l'abstract del pacchetto
         if pk and not solo_abstract:      # CR-047, regole 2, 6, 7, 8 e 10 (stessi controlli di `passo.py --ordine`)
             err += passo.controlli_pacchetto(a["st"], pk, ruolo, prompt)
-        if not passo.senza_blinding(base, ruolo, wp):      # regola 5: percorsi risolti; una cartella che contiene il registro o un file indice che lo elenca contano
+        if not passo.senza_blinding(base, ruolo, wp, a["st"].pk):      # regola 5: percorsi risolti; una cartella che contiene il registro o un file indice che lo elenca contano
             ing = next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "")
             x = passo.cita_lezioni(base, [v for v in ing.split(";")])
             if x: err.append(f"«{x}» porta a {passo.LEZIONI}, che {ruolo} non riceve: hard blinding e independent context (CR-047, regola 5; Context Consistency and Independence). Il blinding è dell'ordine: nessun hook limita le letture")
@@ -197,7 +197,7 @@ def pre(ev, base, eir):
     if err:
         respingi(err, W, ruolo, wp, task)
     import passo
-    pk2 = next((p for p in passo.Stato(base).wp_fase(3) if p.get("id") == wp), None)
+    pk2 = passo.pacchetto_costruzione(passo.Stato(base), wp)
     if pk2 and passo.esecutore(base, ruolo):      # regola 6: anche l'ordine scritto a mano fissa l'impronta dei criteri
         cr = passo.criteri_da_registrare(passo.Stato(base), pk2)
         if cr: passo.scrivi_evento(base, "criteri_fissati", cr, "ambiente")
@@ -216,14 +216,15 @@ def pre(ev, base, eir):
             p = next((x for x in pk if isinstance(x, dict) and x.get("id") == wp), None)
             if p is None:   # campi del formato di STATO.md, perché la Vista lo veda come lavoro avviato
                 titolo, fs = ti.get("description") or wp, s.get("fase")
-                if wp.startswith("WP-S"): titolo, fs = "Scoperta", "Scoperta"                  # C5: la Scoperta non è il gate
-                elif wp.startswith("WP-G"): titolo, fs = "Controllo di sicurezza (gate)", "Scoperta"
-                elif wp.startswith("WP-RS"): titolo = "Analisi di uno stallo (Revisore AI)"
-                elif wp.startswith("WP-R"):                                                    # verifiche del Revisore AI: fase di ciascun evento
+                import passo
+                tipo = passo.tipo_id(wp, {str(x.get("wave")) for x in pk if isinstance(x, dict) and x.get("wave")})      # CR-047: pattern esatti, mai prefissi
+                if tipo == "scoperta": titolo, fs = "Scoperta", "Scoperta"                     # C5: la Scoperta non è il gate
+                elif tipo == "gate": titolo, fs = "Controllo di sicurezza (gate)", "Scoperta"
+                elif tipo == "stallo": titolo = "Analisi di uno stallo (Revisore AI)"
+                elif tipo == "revisore":                                                       # verifiche del Revisore AI: fase di ciascun evento
                     titolo = "Verifica del Revisore AI (%s)" % wp[3:]
                     fs = {"WP-R1": "Scoperta", "WP-R2": "Design e planning"}.get(wp, "Scale")
-                import passo
-                fs = passo.fase_per_id(wp) or fs                                               # CR-040: la fase la dice l'id (WP-POC, WP-D…), non la fase del progetto scritta a mano
+                fs = passo.fase_per_id(wp, {str(x.get("wave")) for x in pk if isinstance(x, dict) and x.get("wave")}) or fs                                               # CR-040: la fase la dice l'id (WP-POC, WP-D…), non la fase del progetto scritta a mano
                 p = {"id": wp, "titolo": titolo, "fase": fs, "avanzamento": "in corso",
                      "tecnico": "aperto", "squad": [], "creato_da": "ambiente"}
                 pk.append(p)

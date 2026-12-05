@@ -16,6 +16,7 @@ Bump: MINOR (a rule of communication is added). Change Request CR-047. **Local c
 ### Added
 - Rule 12 (CR-047): section 6, «Quando scrivi alla persona»: an application of law 2 and an explicit decision of the Human Manager; the AI Manager writes to the Human Manager only on a decision reserved to them, at a phase closure or on an incident (the three approved reasons, no fourth); a critical question it cannot assume counts as a decision reserved to the Human Manager and the restart gesture counts as an incident (decision D6 of the AI Coordinator); everything else goes to the Manager View. No existing case is removed. Documents only: no tool enforces it.
 - Rule 7 (CR-047): case 17 names the correction rounds exhausted as a choice the AI Manager decides, and the field `giri=<n>` to grant more rounds.
+- Rule 6 (CR-047): case 17 names the field `criteri=approvati` that approves a change of the review criteria (`punto=criteri`); without it the change is not approved. The registered choice carries the syntax (field `decisione`).
 
 
 ## [0.5.3] - 2026-11-28

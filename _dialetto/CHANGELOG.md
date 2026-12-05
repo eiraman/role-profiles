@@ -16,7 +16,7 @@ Bump: MINOR (a field and a message form are added, and the allowed set of fields
 - The field `TGT` of a review order (CR-047, rule 10), after `OBJ`: `TGT: object <…> ; claim <…> ; against <file>`. `valida_wire.py` 0.7.0 checks the three parts.
 
 ### Review fixes (CR-047, rule 3)
-- Placeholders are compared without punctuation (`n.a.`, `??`, `---`, `nil`, `tba`, `null`, `tbd`, `todo`, `xx`, `ok`, `no`, `nothing`, `niente`); `none` is refused for `RCV` and `ART` (`senza_none`), for `KNW` in a construction package and for `NEG` when the package has rejections. `valida_wire.check` takes an optional context.
+- Placeholders are compared without punctuation and refused by rule: a value of at most two characters (`n.a.`, `ok`, `no`, `-`) or a single repeated character (`??`, `---`, `xxxx`) is empty, as are the words of `segnaposto_vuoti` (`nil`, `tba`, `null`, `tbd`, `todo`, `nothing`, `niente`; `na`, `xx`, `ok` and `no` left the list because the rule covers them); `none` is refused for `RCV` and `ART` (`senza_none`), for `KNW` in a construction package and for `NEG` when the package has rejections. `valida_wire.check` takes an optional context.
 
 ### Changed
 - `wire.json`: `campi` gains `TGT` (second place); the new keys `revisione` and `abstract`; `versione` and `data`.
