@@ -46,7 +46,7 @@ def errori_tgt(v, W):
         return ["campo TGT: servono tre parti nell'ordine «%s», ciascuna con un contenuto" % " ; ".join(p + " <…>" for p in parti)]
     return []
 
-def check(testo, W):
+def check(testo, W, ctx=None):
     err = []; righe = testo.rstrip("\n").split("\n")
     m = re.match(W["intestazione"], righe[0]) if righe else None
     ab = modulo_abstract(m, W)
@@ -76,10 +76,16 @@ def check(testo, W):
     if ordine != sorted(ordine, key=campi.index): err.append("campi fuori ordine: " + " ".join(campi))
     if len(ordine) != len(set(ordine)): err.append("campo ripetuto: un campo una sola volta, più elementi separati da « ; » e numerati")
     if ab:      # abstract (CR-047, regola 3): tutti i campi fissi, ciascuno una volta e non vuoto, non solo il file
-        vuoti = {x.lower() for x in ab.get("segnaposto_vuoti", [])}
+        vuoti = {re.sub(r"[\W_]+", "", x.lower()) for x in ab.get("segnaposto_vuoti", [])}
+        ctx = ctx or {}
         for k in campi:
-            if k not in valori: err.append("abstract: manca il campo %s (%s)" % (k, ab.get("significato", {}).get(k, "")))
-            elif valori[k].strip().lower() in vuoti or len(valori[k].strip()) < 2: err.append("abstract: il campo %s è vuoto: scrivi il contenuto, o «none» se non c'è nulla" % k)
+            if k not in valori: err.append("abstract: manca il campo %s (%s)" % (k, ab.get("significato", {}).get(k, ""))); continue
+            n = re.sub(r"[\W_]+", "", valori[k].lower())      # senza punteggiatura: «n/a», «n.a.», «??», «---» sono vuoti
+            if len(n) < 2 or n in vuoti: err.append("abstract: il campo %s è vuoto: scrivi il contenuto, o «none» se non c'è nulla" % k)
+            elif n == "none":
+                if k in ab.get("senza_none", []): err.append("abstract: il campo %s non può essere «none»: dice che cosa è stato ricevuto o prodotto" % k)
+                elif k == "KNW" and ctx.get("costruzione"): err.append("abstract: KNW non può essere «none» in un pacchetto di costruzione: scrivi che cosa deve sapere chi prosegue")
+                elif k == "NEG" and ctx.get("rifiuti"): err.append("abstract: NEG non può essere «none»: il pacchetto ha %d rifiuti della revisione registrati" % ctx["rifiuti"])
     return err
 
 def main(a):

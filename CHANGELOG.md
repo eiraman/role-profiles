@@ -35,6 +35,13 @@ Scope: Change Request CR-047 of the method project (twelve rules: handover abstr
 - Rule 9 (documents only) in the cards of `controllore/`: a use judgment of the Human Manager is delivered first as a short trial.
 - Rule 12 (documents only) in `governo/manager-ai` 0.6.0: the AI Manager writes to the Human Manager only on a reserved decision, at a phase closure or on an incident.
 
+### Decisions of the AI Coordinator's review of the candidate (CR-047)
+- D1: rule 1 applies to executors only; for non-executor roles the order compiler adds only the files cited in the field `ART` of the dependency abstracts (rule 5 prevails for blinded roles).
+- D2: packages closed before the first CR-047 event get a notice, not a reopening; only new closures are blocked.
+- D3: rule 8 is a recorded proof whose two sections each carry an explicit passed outcome (`Esito: superata`); the tool checks it, never runs it.
+- D4: `TGT` is mandatory for verifiers of construction packages; orders the tool builds around a fixed object already name it.
+- D5: the mandate value `giri_correzione` (default 2) is the default of the «tentativi consentiti» of the Work Package: one counter.
+
 ### Profile versions
 Only the profiles below change; every other profile keeps the version and the qualification state of 0.12.1.
 
@@ -42,12 +49,15 @@ Only the profiles below change; every other profile keeps the version and the qu
 |---|---|---|---|
 | `controllore` (AI Coordinator) | 0.21.6 | 0.22.0 | SD1 |
 | `governo/manager-ai` | 0.5.3 | 0.6.0 | SD4 |
+| `analisi-funzionale/scrum-master-ai` | 0.4.1 | 0.4.2 | SD1 |
 
 ### Compatibility
-A project state written for 0.12.1 does not stop the tools. Packages without `dipende`, without review criteria or without a valid abstract are reported with the command that adds what is missing (`Da aggiornare (CR-047)`). A construction package already closed under 0.12.1 reopens until its abstract has the fixed fields (rule 3); a phase already past (Discovery past R1, POC past the start of Design, Design past R2) only gets a notice (rule 4).
+A project state written for 0.12.1 does not stop the tools. Packages without `dipende`, without review criteria or without a valid abstract are reported with the command that adds what is missing (`Da aggiornare (CR-047)`). A construction package closed before the first CR-047 event (no `dipende`, no `criteri_fissati`) stays closed and gets a notice if its abstract or isolation proof is missing (decision D2); only new closures are blocked. A phase already past (Discovery past R1, POC past the start of Design, Design past R2) only gets a notice (rule 4).
 
 ### Known limits
-- Rule 8 is enforced as a recorded proof: the tool and the hook refuse the start without the file, and check its two sections, but they cannot run the proof or tell a real trial build from one that was not declared (`prova=si`).
+- Rule 8 is enforced as a recorded proof: the tool and the hook refuse the start without the file, and check that each of its two sections has `Comando:` and `Esito: superata`, but they cannot run the proof or tell a real trial build from one that was not declared (`prova=si`).
+- Qualification cases for the CR-047 rules are not added to `QUALIFICAZIONE.md` yet.
+- Blinding is by order: no hook restricts what an agent reads.
 - Rules 9 and 12 are instructions: no tool checks them.
 
 

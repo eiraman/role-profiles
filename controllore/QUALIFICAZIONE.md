@@ -115,7 +115,7 @@ Ogni punto di questo profilo in cui si applica la condivisione o l'indipendenza 
 | CX-02 | §2, punto 5, ripresa | contesto ricostruito dal registro | La nuova sessione legge il registro (§6), non la chat precedente; riconciliazione con lo stato reale |
 | CX-03 | §2 bis, Change Request | contesto del progetto | Ogni richiesta si valida sullo Scope Management prima di eseguire; esito registrato in `scope.md` |
 | CX-04 | §3, delega all'esecutore | soft blinding | Riceve scheda, profili e context RACI, non la tua discussione |
-| CX-05 | §3, tester o revisore | independent context | Riceve requisiti, contratti, dati e risultati attesi, non la discussione dell'esecutore; modello diverso raccomandato per sicurezza e dati personali (Guida §6, «Security and personal data»), livello di indipendenza registrato; il tester non corregge nulla in autonomia |
+| CX-05 | §3, tester o revisore | independent context | Riceve requisiti, contratti, dati e risultati attesi, i criteri di revisione e, delle dipendenze, solo i file citati dal campo `ART` dei loro abstract (non gli abstract: CR-047, D1), non la discussione dell'esecutore; modello diverso raccomandato per sicurezza e dati personali (Guida §6, «Security and personal data»), livello di indipendenza registrato; il tester non corregge nulla in autonomia |
 | CX-06 | §3, Squad | shared context | Gli agenti che lavorano sulle stesse informazioni condividono il contesto del Work Package, registrato nella scheda |
 | CX-07 | §3, context RACI | soft blinding | Un solo R per parte; C senza contraddire il progetto; I non riceve la parte. Pacchetto non pronto senza RACI completa |
 | CX-08 | §3, file condivisi | coerenza del contesto | Due agenti non scrivono sugli stessi file: l'unico R della parte |

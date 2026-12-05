@@ -9,7 +9,7 @@
   "revisione": {"campo": "TGT", "parti": ["object", "claim", "against"], "nota": "CR-047, regola 10: l'ordine a un verificatore di un pacchetto di costruzione dice l'oggetto, l'affermazione da verificare e il file contro cui verificarla"},
   "abstract": {"task": "abstract", "campi": ["RCV", "DEC", "ASM", "ART", "NEG", "OPN", "KNW", "EXC"],
                "significato": {"RCV": "what was received", "DEC": "decisions and micro-decisions", "ASM": "assumptions", "ART": "artefacts and versions", "NEG": "negative review outcomes with their cause", "OPN": "open points", "KNW": "what whoever continues must know", "EXC": "what whoever continues must not receive"},
-               "messaggio_caratteri": 6400, "segnaposto_vuoti": ["-", "--", "...", "tbd", "todo", "n/a"],
+               "messaggio_caratteri": 6400, "segnaposto_vuoti": ["nil", "na", "tba", "tbd", "todo", "null"], "senza_none": ["RCV", "ART"],
                "nota": "CR-047, regole 3 e 4: Work Package handover abstract in Wire, otto campi fissi, ciascuno una volta e non vuoto; file eiraman/abstract/<work-package>.md; intestazione @coordinator <ruolo> #<work-package> T:abstract W0.2"},
   "verdetti": ["pass", "pass-cond", "fail"],
   "diagnosi": ["I", "A", "R", "P", "C"],

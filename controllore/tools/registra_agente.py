@@ -16,9 +16,11 @@ Prima che un agente parta (PreToolUse):
   4. nei passi 2, 3 e 4 (controllo di sicurezza, Scoperta, Revisore AI) l'avvio deve essere fra quelli pronti che calcola
      `passo.py` (ruolo, task, pacchetto e file di uscita): un avvio fuori sequenza è respinto, salvo `REF: retry <id>`; il
      giudice K1 non può usare un modello già usato da un membro del gruppo;
-  4 bis. (CR-047) su un pacchetto di costruzione: l'ordine a un esecutore porta i criteri di revisione fissati (regola 6), il pacchetto dichiara `dipende`
-     (regola 2) e, se è una prova di costruzione, ha la prova di isolamento registrata in `eiraman/evidenze/` (regola 8: senza, l'avvio è negato); l'ordine a un
-     verificatore ha il campo `TGT` (regola 10); `eiraman/abstract/LEZIONI.md` non si consegna a un ruolo sotto hard blinding o independent context (regola 5);
+  4 bis. (CR-047) su un pacchetto di costruzione: l'ordine a un esecutore porta i criteri di revisione fissati (regola 6; l'hook registra l'impronta anche per un ordine
+     scritto a mano), il pacchetto dichiara `dipende` (regola 2), non ha giri di correzione esauriti (regola 7) e, se è una prova di costruzione, ha la prova di isolamento
+     registrata e superata in `eiraman/evidenze/` (regola 8: senza, l'avvio è negato); l'ordine a un verificatore ha il campo `TGT` con un file `against` esistente (regola 10);
+     `eiraman/abstract/LEZIONI.md` (anche da cartella o da file indice, percorsi risolti) non si consegna a un ruolo sotto hard blinding o independent context (regola 5). I
+     controlli 2, 6, 7, 8 e 10 non si saltano se un ordine scrive altro oltre all'abstract del pacchetto;
   5. se è tutto in regola registra l'esecuzione in `eiraman/ambiente.jsonl` (file che scrive solo l'ambiente, con il campo
      `out`: finché il file di uscita manca l'agente è «in corso»), aggiorna `eiraman/stato.json` (pacchetto con `fase` e
      `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo. Non genera più la Vista (CR-035).
@@ -163,10 +165,13 @@ def pre(ev, base, eir):
             w = str(pk.get("wave") or "W1")
             if not a["st"].fatto(passo.calc_out("security-officer", "WP-G-" + w, "T02", "wave-" + w)):
                 err.append(f"gate di sicurezza della Wave {w} non chiuso: nessun ruolo di costruzione sui pacchetti della Wave prima del gate (Guida §14)")
-        if pk and not out.startswith(passo.DIR_ABSTRACT + "/"):      # CR-047, regole 2, 6, 8 e 10 (stessi controlli di `passo.py --ordine`)
+        solo_abstract = bool(outs) and all(o == f"{passo.DIR_ABSTRACT}/{wp}.md" for o in outs)      # l'ordine dell'abstract scrive solo l'abstract del pacchetto
+        if pk and not solo_abstract:      # CR-047, regole 2, 6, 7, 8 e 10 (stessi controlli di `passo.py --ordine`)
             err += passo.controlli_pacchetto(a["st"], pk, ruolo, prompt)
-        if passo.LEZIONI in prompt and not passo.esecutore(base, ruolo):
-            err.append(f"{passo.LEZIONI} non si consegna a {ruolo}: hard blinding e independent context non ricevono il registro delle lezioni (CR-047, regola 5; Context Consistency and Independence)")
+        if not passo.esecutore(base, ruolo):      # regola 5: percorsi risolti; una cartella che contiene il registro o un file indice che lo elenca contano
+            ing = next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "")
+            x = passo.cita_lezioni(base, [v for v in ing.split(";")])
+            if x: err.append(f"«{x}» porta a {passo.LEZIONI}, che {ruolo} non riceve: hard blinding e independent context (CR-047, regola 5; Context Consistency and Independence). Il blinding è dell'ordine: nessun hook limita le letture")
         for d in a["st"].anticipate():
             if d.get("ruolo") == ruolo and d.get("task") == task and d.get("wp") == wp and not passo.anticipo_ammesso(a["st"], ruolo, wp)[0]:
                 err.append("deroga `anticipa` fuori dal perimetro: " + passo.anticipo_ammesso(a["st"], ruolo, wp)[1])
@@ -185,6 +190,11 @@ def pre(ev, base, eir):
                            "nessun modello libero per il giudice: la scelta è un Do del Manager AI (scheda do.md)")
     if err:
         respingi(err, W, ruolo, wp, task)
+    import passo
+    pk2 = next((p for p in passo.Stato(base).wp_fase(3) if p.get("id") == wp), None)
+    if pk2 and passo.esecutore(base, ruolo):      # regola 6: anche l'ordine scritto a mano fissa l'impronta dei criteri
+        cr = passo.criteri_da_registrare(passo.Stato(base), pk2)
+        if cr: passo.scrivi_evento(base, "criteri_fissati", cr, "ambiente")
     t = ora()
     with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"tipo": "run", "evento": "run", "fonte": "ambiente", "id": ev.get("tool_use_id") or t,

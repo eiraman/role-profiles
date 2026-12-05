@@ -15,6 +15,9 @@ Bump: MINOR (a field and a message form are added, and the allowed set of fields
 - The handover abstract as a Wire message (CR-047, rules 3 and 4): task `abstract`, file `eiraman/abstract/<work-package>.md`, eight fixed fields, each once and non-empty: `RCV` (what was received), `DEC` (decisions and micro-decisions), `ASM` (assumptions), `ART` (artefacts and versions), `NEG` (negative review outcomes with their cause), `OPN` (open points), `KNW` (what whoever continues must know), `EXC` (what whoever continues must not receive). `wire.json` carries the module `abstract` (fields, meaning, 6,400 characters per message, empty placeholders); the sender is the role id.
 - The field `TGT` of a review order (CR-047, rule 10), after `OBJ`: `TGT: object <…> ; claim <…> ; against <file>`. `valida_wire.py` 0.7.0 checks the three parts.
 
+### Review fixes (CR-047, rule 3)
+- Placeholders are compared without punctuation (`n.a.`, `??`, `---`, `nil`, `tba`, `null`, `tbd`, `todo`); `none` is refused for `RCV` and `ART` (`senza_none`), for `KNW` in a construction package and for `NEG` when the package has rejections. `valida_wire.check` takes an optional context.
+
 ### Changed
 - `wire.json`: `campi` gains `TGT` (second place); the new keys `revisione` and `abstract`; `versione` and `data`.
 

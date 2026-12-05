@@ -9,6 +9,13 @@ All notable changes to the Role Profile `scrum-master-ai`, «Scrum Master AI» a
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-05
+
+Bump: PATCH (0.4.1 to 0.4.2). Change Request CR-047, rules 3 and 4. **Local candidate, not released.**
+
+### Changed
+- Task T08: the deliverable is the abstract as a Wire message `T:abstract` with the eight fixed fields (RCV, DEC, ASM, ART, NEG, OPN, KNW, EXC), each non-empty (Wire 0.6.0).
+
 ## [0.4.1] - 2026-11-28
 
 Bump: PATCH (0.4.0 to 0.4.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

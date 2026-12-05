@@ -1,6 +1,6 @@
 # Role Profile · Scrum Master AI
 
-Versione 0.4.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0005) · Stato: **bozza non qualificata**
+Versione 0.4.2 · 5 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0005) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
@@ -160,6 +160,6 @@ Livello del ruolo: **SD1 Junior**. Il Coordinatore AI attiva ogni run al livello
 | T05 | Segnalazione di blocchi, dipendenze e dissensi | segnalazione al Coordinatore AI con evidenza, task e Wave che blocca e criterio di chiusura; per un dissenso, le due posizioni | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 | T06 | Controllo di completezza della consegna | confronto fra risultati attesi della scheda, artefatti ed evidenze, con denominatore | SD1 Junior | procedura | deterministico | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 | T07 | Report delle attività sul template del Coordinatore AI | report della squadra con le cattive notizie in testa | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
-| T08 | Work Package handover abstract della squadra | abstract di chiusura della squadra, con gli abstract dei singoli agenti: ricevuto, decisioni e micro-decisioni, assunzioni, artefatti e versioni, punti aperti, che cosa passare e che cosa no | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
+| T08 | Work Package handover abstract della squadra | abstract di chiusura della squadra come messaggio Wire `T:abstract` con gli otto campi fissi, ciascuno non vuoto: RCV ricevuto, DEC decisioni e micro-decisioni, ASM assunzioni, ART artefatti e versioni, NEG esiti negativi della revisione con la causa, OPN punti aperti, KNW che cosa deve sapere chi prosegue, EXC che cosa non deve ricevere | SD1 Junior | procedura | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 | T09 | Contributo al Work Package di Design e planning | contributo al Product Backlog e ai suoi workstream in forma eseguibile dalle squadre, contributo alla stima del costo della componente AI e proposta di composizione delle squadre | SD1 Junior | esperienza | rubrica | no | `haiku` · `low` | `gpt-6-luna` · `low` | Claude Haiku 5.5 |
 <!-- catalogo:fine -->
