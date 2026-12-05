@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Eiraman Wire
 
-Versione 0.5.2 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§12 «Messages between agents») · Stato: **bozza, da qualificare**
+Versione 0.6.0 · 5 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§12 «Messages between agents») · Stato: **bozza, da qualificare**
 
 Wire è il dialetto con cui gli agenti si scrivono: ordini di lavoro, rapporti, verdetti, abstract di consegna. **Non si usa mai in un testo che legge una persona.** Quello lo scrive il Manager AI, in italiano semplice (CR-035). La versione leggibile dagli strumenti è in `wire.json`. `valida_wire.py` (tools) controlla il formato prima della consegna: un messaggio respinto non si consegna. L'hook `registra_agente.py` usa lo stesso controllo e la stessa `wire.json`: la forma è una sola.
 
@@ -18,6 +18,7 @@ Seguono i campi, uno per riga, nella forma `CHIAVE: valore`. Nessuna riga vuota,
 | campo | contenuto |
 |---|---|
 | OBJ | obiettivo |
+| TGT | solo negli ordini di revisione di un pacchetto di costruzione (CR-047, regola 10): `object <che cosa si rivede> ; claim <che cosa si verifica> ; against <file di riferimento>`, tre parti, ciascuna con un contenuto |
 | IN | ingressi, come percorsi o id: non si incolla ciò che il destinatario può leggere |
 | OUT | uscita attesa, come percorsi |
 | CRIT | criteri di accettazione |
@@ -49,6 +50,31 @@ Esempi validi (sono quelli di `wire.json`, campi `esempio` ed `esempio_risposte_
     MUST: 1 "Milano e Torino. Siamo 59 colleghi in tutto" ; 2 "Approva il responsabile della sede"
     NEVER: "Gli esterni no."
     REF: manager/risposta-03.md
+
+**Abstract di consegna (CR-047, regole 3 e 4).** L'abstract di un Work Package, o di una fase (Scoperta, POC, Design), è un messaggio Wire con `T:abstract`, salvato in `eiraman/abstract/<work-package>.md`. L'intestazione è `@coordinator <ruolo> #<work-package> T:abstract W0.2` (il mittente è l'id del ruolo che chiude). I campi sono otto, fissi, **ciascuno una volta, in quest'ordine e non vuoto** (se non c'è nulla si scrive `none`; `-`, `...`, `tbd`, `todo`, `n/a` non valgono):
+
+| campo | contenuto |
+|---|---|
+| RCV | che cosa ha ricevuto |
+| DEC | decisioni e micro-decisioni |
+| ASM | assunzioni |
+| ART | artefatti e versioni |
+| NEG | esiti negativi della revisione, con la causa |
+| OPN | punti aperti |
+| KNW | che cosa deve sapere chi prosegue |
+| EXC | che cosa non deve ricevere |
+
+`valida_wire.py` e gli strumenti del Coordinatore AI controllano che ci siano tutti e che nessuno sia vuoto, non solo che il file esista. Valgono i tetti dei campi (800 caratteri) e il tetto del messaggio di 6.400 caratteri; il resto va in un file che `ART` cita.
+
+    @coordinator python-developer #WP-W1-02 T:abstract W0.2
+    RCV: backlog items 1 to 4 ; criteria file eiraman/criteri/WP-W1-02.md
+    DEC: 1 rooms are booked by slot ; 2 cancellation frees the slot at once
+    ASM: 59 users ; one booking per slot
+    ART: consegna/prenota.py v3 ; eiraman/evidenze/WP-W1-02-ricevuta.md
+    NEG: round 1 rejected, double booking accepted, cause: slot not locked
+    OPN: none
+    KNW: the slot is locked before the write ; the data file is rebuilt at every start
+    EXC: reviewer test cases
 
 **Promozione.** Un ordine a un modello diverso da quello del livello del ruolo porta in `REF` la dicitura `promotion <causa I, A, R, P o C> <evidenza>`. Senza, l'hook respinge l'avvio.
 

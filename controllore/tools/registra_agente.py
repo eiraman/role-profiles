@@ -16,6 +16,9 @@ Prima che un agente parta (PreToolUse):
   4. nei passi 2, 3 e 4 (controllo di sicurezza, Scoperta, Revisore AI) l'avvio deve essere fra quelli pronti che calcola
      `passo.py` (ruolo, task, pacchetto e file di uscita): un avvio fuori sequenza è respinto, salvo `REF: retry <id>`; il
      giudice K1 non può usare un modello già usato da un membro del gruppo;
+  4 bis. (CR-047) su un pacchetto di costruzione: l'ordine a un esecutore porta i criteri di revisione fissati (regola 6), il pacchetto dichiara `dipende`
+     (regola 2) e, se è una prova di costruzione, ha la prova di isolamento registrata in `eiraman/evidenze/` (regola 8: senza, l'avvio è negato); l'ordine a un
+     verificatore ha il campo `TGT` (regola 10); `eiraman/abstract/LEZIONI.md` non si consegna a un ruolo sotto hard blinding o independent context (regola 5);
   5. se è tutto in regola registra l'esecuzione in `eiraman/ambiente.jsonl` (file che scrive solo l'ambiente, con il campo
      `out`: finché il file di uscita manca l'agente è «in corso»), aggiorna `eiraman/stato.json` (pacchetto con `fase` e
      `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo. Non genera più la Vista (CR-035).
@@ -32,7 +35,7 @@ dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo
 import glob, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.4"
+__version__ = "0.5.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -160,6 +163,10 @@ def pre(ev, base, eir):
             w = str(pk.get("wave") or "W1")
             if not a["st"].fatto(passo.calc_out("security-officer", "WP-G-" + w, "T02", "wave-" + w)):
                 err.append(f"gate di sicurezza della Wave {w} non chiuso: nessun ruolo di costruzione sui pacchetti della Wave prima del gate (Guida §14)")
+        if pk and not out.startswith(passo.DIR_ABSTRACT + "/"):      # CR-047, regole 2, 6, 8 e 10 (stessi controlli di `passo.py --ordine`)
+            err += passo.controlli_pacchetto(a["st"], pk, ruolo, prompt)
+        if passo.LEZIONI in prompt and not passo.esecutore(base, ruolo):
+            err.append(f"{passo.LEZIONI} non si consegna a {ruolo}: hard blinding e independent context non ricevono il registro delle lezioni (CR-047, regola 5; Context Consistency and Independence)")
         for d in a["st"].anticipate():
             if d.get("ruolo") == ruolo and d.get("task") == task and d.get("wp") == wp and not passo.anticipo_ammesso(a["st"], ruolo, wp)[0]:
                 err.append("deroga `anticipa` fuori dal perimetro: " + passo.anticipo_ammesso(a["st"], ruolo, wp)[1])

@@ -9,6 +9,15 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-05
+
+Bump: MINOR (a rule of communication is added). Change Request CR-047. **Local candidate, not released.**
+
+### Added
+- Rule 12 (CR-047): section 6, «Quando scrivi alla persona»: the AI Manager writes to the Human Manager only on a decision reserved to them, at a phase closure or on an incident; everything else goes to the Manager View. Documents only: no tool enforces it.
+- Rule 7 (CR-047): case 17 names the correction rounds exhausted as a choice the AI Manager decides, and the field `giri=<n>` to grant more rounds.
+
+
 ## [0.5.3] - 2026-11-28
 
 Bump: PATCH (0.5.2 to 0.5.3): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

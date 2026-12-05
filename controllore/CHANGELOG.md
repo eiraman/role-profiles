@@ -16,6 +16,29 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-05
+
+Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_agente.py` 0.5.0, `valida_wire.py` 0.7.0, Wire 0.6.0). Change Request CR-047: the context a closing agent leaves must reach the agents that continue, and the build and review loop must converge. **Local candidate, not released.** A project state written by 0.21.6 does not crash: what is missing is reported with the command that adds it (`Da aggiornare (CR-047)` in the output of `passo.py` and in `agenti.avvisi_pacchetti`).
+
+### Added
+- Rule 1 (CR-047): `passo.py --ordine` adds to `IN` the abstract of every package the new package depends on; a declared dependency without a valid abstract makes the order refused. For the POC and Design packages that the environment opens, the dependency is the one of the phase (Discovery, then Discovery and POC).
+- Rule 2 (CR-047): `passo.py --pacchetto` requires `dipende=<id,id…|nessuna>`, on first opening and where a package lacks it; ids are checked against `stato.json`; a construction order for a package without `dipende` is refused (tool and hook).
+- Rule 3 (CR-047): the abstract is a Wire message `T:abstract` with eight fixed fields (Wire 0.6.0); a package closes only if the abstract has all the fields, each non-empty (`abstract_errori`, checked at closure in step 8). `passo.py --ordine <role> <package> <task> --giro abstract` composes the order that writes it.
+- Rule 4 (CR-047): Discovery (before R1), POC (before Design) and Design (before R2) close with an abstract; `passo.py` offers the start (Facilitator T11, functional analyst T05, AI Scrum Master T08). For a phase already past, the missing abstract is a notice, not a stop.
+- Rule 5 (CR-047): `eiraman/abstract/LEZIONI.md`, one line per closed package taken from the field `KNW` by `passo.py` (automatic); `--ordine` adds it to `IN` for executors only; the hook refuses an order that gives it to a tester, a reviewer, the K1 judge, the AI Reviewer or the Security Officer (hard blinding, independent context).
+- Rule 6 (CR-047): review criteria (what is looked at, pass or fail, one or two examples) in a file fixed before construction (`--pacchetto … criteri=<file>`, three non-empty sections checked); the order to a construction executor carries it in `IN` and `CRIT` and is refused without it (tool and hook); the criteria cannot change after the first order (fingerprint in the log). The order to the executor carries the cause of the last rejection, never the list of cases; the order to a verifier asks for undisclosed cases of its own and at least one negative control.
+- Rule 7 (CR-047): `passo.py --rifiuto <package> causa=… regressione=<file in eiraman/regressione/>` makes every rejected defect a permanent check and counts a correction round; the limit is `limiti.giri_correzione` (from the mandate, default 2); when exhausted the package is suspended and `passo.py` opens a choice (`punto=giri_correzione`) for the AI Manager, who can grant more rounds with `giri=<n>`. Verifier orders list the regression files of the same area (`area=`, default the package id).
+- Rule 8 (CR-047): `--pacchetto … prova=si` declares a trial build; construction orders for it are refused by `passo.py --ordine` and by the hook, and the package does not close, without `eiraman/evidenze/<package>-isolamento.md` (sections «Prova positiva» and «Prova negativa», each with `Comando:` and `Esito:`). The tool checks that the proof is recorded and complete; it does not run it.
+- Rule 10 (CR-047): the order to a verifier of a construction package carries `TGT: object … ; claim … ; against <file>` (`--oggetto`, `--affermazione`, `--contro`); refused without it (tool and hook).
+- Rule 11 (CR-047): Design closes with the staffing list (`eiraman/evidenze/<package>-scrum-master-ai-T09-staffing<k>.md`): per role «nel registro» or «mancante; copertura: profilo vicino … con limite … | nuovo profilo … | passo saltato …»; `passo.py` checks it (a role declared present must exist, a missing one needs its coverage) before the choice of the AI Manager and attaches it.
+
+### Changed
+- Rule 9 (CR-047), documents only: when an acceptance criterion is a use judgment of the Human Manager, the first delivery is a short trial for the Human Manager; a substitute indicator may support it, never replace it (`costruzione.md`, `design.md`, `mandato.md`).
+- Rule 12 (CR-047), documents only, in `governo/manager-ai` 0.6.0: see its changelog.
+- `CONTROLLORE.md`, `RIFERIMENTO.md` (new box «CR-047, regole 1–12»), `STATO.md` (new package fields, `limiti.giri_correzione`, `rifiuti_revisione`), cards `contesto`, `ordine`, `costruzione`, `revisione`, `design`, `scoperta`, `poc`, `revisore-ai`, `mandato`: aligned to the rules above.
+- `registra_agente.py` 0.5.0: the hook applies the checks of rules 2, 5, 6, 8 and 10 to every order on a construction package.
+
+
 ## [0.21.6] - 2026-11-28
 
 Bump: PATCH (0.21.5 to 0.21.6): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

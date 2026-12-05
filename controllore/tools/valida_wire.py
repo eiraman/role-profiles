@@ -10,7 +10,7 @@ kit di un progetto (`tools/` accanto a `role-profiles/`: `../role-profiles/_dial
 Esce con 1 se un messaggio non rispetta il formato: un messaggio respinto non si consegna (Guida §12)."""
 import json, os, re, sys
 
-__version__ = "0.6.2"
+__version__ = "0.7.0"
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def percorso_wire():
@@ -33,31 +33,53 @@ def intestazione(testo, W):
     righe = testo.strip("\n").split("\n")
     return re.match(W["intestazione"], righe[0]) if righe else None
 
+def modulo_abstract(m, W):
+    """Il modulo `abstract` di wire.json se l'intestazione è quella di un handover abstract (`T:abstract`, CR-047 regole 3 e 4); altrimenti None."""
+    ab = W.get("abstract")
+    return ab if (ab and m and m.group("task") == ab.get("task", "abstract")) else None
+
+def errori_tgt(v, W):
+    """Il campo TGT di un ordine di revisione (CR-047, regola 10): tre parti, `object …` ; `claim …` ; `against …`, ciascuna con un contenuto."""
+    parti = (W.get("revisione") or {}).get("parti") or ["object", "claim", "against"]
+    el = [x.strip() for x in v.split(W.get("separatore_elementi", " ; ").strip())]
+    if len(el) != len(parti) or any(not e.startswith(p + " ") or not e[len(p):].strip() for e, p in zip(el, parti)):
+        return ["campo TGT: servono tre parti nell'ordine «%s», ciascuna con un contenuto" % " ; ".join(p + " <…>" for p in parti)]
+    return []
+
 def check(testo, W):
     err = []; righe = testo.rstrip("\n").split("\n")
     m = re.match(W["intestazione"], righe[0]) if righe else None
+    ab = modulo_abstract(m, W)
+    campi = ab["campi"] if ab else W["campi"]
     if not m: err.append("intestazione non valida")
-    elif W.get("mittenti") and m.group("da") not in W["mittenti"]:
+    elif W.get("mittenti") and not ab and m.group("da") not in W["mittenti"]:
         err.append("mittente «%s» non ammesso: %s" % (m.group("da"), " o ".join(W["mittenti"])))
-    if len(testo) > W["limiti"]["messaggio_caratteri"]: err.append(f"messaggio oltre {W['limiti']['messaggio_caratteri']} caratteri")
-    ordine = []
+    tetto_msg = ab.get("messaggio_caratteri", W["limiti"]["messaggio_caratteri"]) if ab else W["limiti"]["messaggio_caratteri"]
+    if len(testo) > tetto_msg: err.append(f"messaggio oltre {tetto_msg} caratteri")
+    ordine = []; valori = {}
     for i, r in enumerate(righe[1:], 2):
         c = re.match(r"^([A-Z]+): (.+)$", r)
         if not c: err.append(f"riga {i}: non è un campo «CHIAVE: valore»"); continue
         k, v = c.groups()
-        if k not in W["campi"]: err.append(f"riga {i}: campo «{k}» non ammesso"); continue
-        ordine.append(k)
+        if k not in campi: err.append(f"riga {i}: campo «{k}» non ammesso"); continue
+        ordine.append(k); valori.setdefault(k, v)
         lim = W["limiti"].get("campo_caratteri_" + k, W["limiti"]["campo_caratteri"])     # IN può essere più lungo: tutti i file che servono al ruolo (CR-037)
         if len(v) > lim: err.append(f"riga {i}: campo {k} oltre {lim} caratteri")
         if k == "VRD" and v.split()[0] not in W["verdetti"]: err.append(f"riga {i}: verdetto «{v.split()[0]}» non ammesso")
         if k == "DX" and v.split()[0] not in W["diagnosi"]: err.append(f"riga {i}: diagnosi «{v.split()[0]}» non ammessa")
+        if k == "TGT": err += [f"riga {i}: " + x for x in errori_tgt(v, W)]
         senza = libero(v)
         for s in sorted(W["simboli_vietati"], key=len, reverse=True):
             if s in ("!", "!!"):
                 if re.search(r"!{1,2}(?=\s|\w|$)", senza) and "!=" not in senza: err.append(f"riga {i}: simbolo «!» o «!!» vietato: scrivi obblighi e divieti nei campi MUST e NEVER"); break
             elif s in senza: err.append(f"riga {i}: simbolo «{s}» vietato"); break
-    if ordine != sorted(ordine, key=W["campi"].index): err.append("campi fuori ordine: " + " ".join(W["campi"]))
+    if ordine != sorted(ordine, key=campi.index): err.append("campi fuori ordine: " + " ".join(campi))
     if len(ordine) != len(set(ordine)): err.append("campo ripetuto: un campo una sola volta, più elementi separati da « ; » e numerati")
+    if ab:      # abstract (CR-047, regola 3): tutti i campi fissi, ciascuno una volta e non vuoto, non solo il file
+        vuoti = {x.lower() for x in ab.get("segnaposto_vuoti", [])}
+        for k in campi:
+            if k not in valori: err.append("abstract: manca il campo %s (%s)" % (k, ab.get("significato", {}).get(k, "")))
+            elif valori[k].strip().lower() in vuoti or len(valori[k].strip()) < 2: err.append("abstract: il campo %s è vuoto: scrivi il contenuto, o «none» se non c'è nulla" % k)
     return err
 
 def main(a):

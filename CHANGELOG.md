@@ -23,6 +23,34 @@ the version.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-05
+
+Scope: Change Request CR-047 of the method project (twelve rules: handover abstracts that reach the agents that continue, project memory, converging build and review loop, time of the Human Manager), approved by the Human Manager on 5 December 2026. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Version bump: MINOR (new obligations in the AI Coordinator profile and its tools; a field and a message form in the dialect). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+
+### Added
+- Rules 1 to 8, 10 and 11 of CR-047 in `controllore/` 0.22.0 (`passo.py` 0.9.0, `registra_agente.py` 0.5.0, `valida_wire.py` 0.7.0): abstracts in the order and checked for fixed fields, declared dependencies, abstract at every phase closure, lessons register for executors only, review criteria before construction, regression set and correction-round limit, proof of test isolation, object of a review order, staffing list at Design closure. Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
+- `_dialetto/` 0.6.0: the abstract message with eight fixed fields and the review field `TGT` (CR-047, rules 3, 4 and 10). Details: [_dialetto/CHANGELOG.md](_dialetto/CHANGELOG.md).
+
+### Changed
+- Rule 9 (documents only) in the cards of `controllore/`: a use judgment of the Human Manager is delivered first as a short trial.
+- Rule 12 (documents only) in `governo/manager-ai` 0.6.0: the AI Manager writes to the Human Manager only on a reserved decision, at a phase closure or on an incident.
+
+### Profile versions
+Only the profiles below change; every other profile keeps the version and the qualification state of 0.12.1.
+
+| Profile | 0.12.1 | 0.13.0 | Level of the role |
+|---|---|---|---|
+| `controllore` (AI Coordinator) | 0.21.6 | 0.22.0 | SD1 |
+| `governo/manager-ai` | 0.5.3 | 0.6.0 | SD4 |
+
+### Compatibility
+A project state written for 0.12.1 does not stop the tools. Packages without `dipende`, without review criteria or without a valid abstract are reported with the command that adds what is missing (`Da aggiornare (CR-047)`). A construction package already closed under 0.12.1 reopens until its abstract has the fixed fields (rule 3); a phase already past (Discovery past R1, POC past the start of Design, Design past R2) only gets a notice (rule 4).
+
+### Known limits
+- Rule 8 is enforced as a recorded proof: the tool and the hook refuse the start without the file, and check its two sections, but they cannot run the proof or tell a real trial build from one that was not declared (`prova=si`).
+- Rules 9 and 12 are instructions: no tool checks them.
+
+
 ## [0.12.1] - 2026-11-28
 
 Scope: Change Request CR-041 of the method project (work package WP-41H). Version bump: PATCH (compliance only; VERSIONING.md, section 1, notes: a change outside the versioned texts is a PATCH of the repository). The CI job "REUSE lint" failed on `v0.12.0` because 24 files added in 0.12.0 had no copyright and licence information: `_dialetto/wire.json`, `controllore/claude-settings.json` and the 22 files of `controllore/schede/`.

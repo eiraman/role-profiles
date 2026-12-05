@@ -7,6 +7,18 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-05
+
+Bump: MINOR (a field and a message form are added, and the allowed set of fields changes; VERSIONING.md 2.2). Change Request CR-047. **Local candidate, not released.**
+
+### Added
+- The handover abstract as a Wire message (CR-047, rules 3 and 4): task `abstract`, file `eiraman/abstract/<work-package>.md`, eight fixed fields, each once and non-empty: `RCV` (what was received), `DEC` (decisions and micro-decisions), `ASM` (assumptions), `ART` (artefacts and versions), `NEG` (negative review outcomes with their cause), `OPN` (open points), `KNW` (what whoever continues must know), `EXC` (what whoever continues must not receive). `wire.json` carries the module `abstract` (fields, meaning, 6,400 characters per message, empty placeholders); the sender is the role id.
+- The field `TGT` of a review order (CR-047, rule 10), after `OBJ`: `TGT: object <…> ; claim <…> ; against <file>`. `valida_wire.py` 0.7.0 checks the three parts.
+
+### Changed
+- `wire.json`: `campi` gains `TGT` (second place); the new keys `revisione` and `abstract`; `versione` and `data`.
+
+
 ## [0.5.2] - 2026-11-28
 
 Bump: PATCH (0.5.1 to 0.5.2): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**
