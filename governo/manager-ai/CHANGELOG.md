@@ -20,6 +20,7 @@ Bump: MINOR (a rule of communication is added). Change Request CR-047. **Local c
 
 ### Changed
 - Method reference (CR-047, cross-check with the Guide): The Eiraman Guide 1.0.0-rc.8 in the header, the table of sources and `profilo.json` (`metodo`, `fonte`).
+- Dialect reference (CR-047): the table of sources and `profilo.json` cite Eiraman Wire 0.6.0, the version released with this profile (they still said 0.4.0).
 
 
 ## [0.5.3] - 2026-11-28

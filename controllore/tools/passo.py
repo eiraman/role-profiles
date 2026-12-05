@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Passo successivo del Coordinatore AI · Eiraman
 
-Calcola, dal registro del progetto, che cosa fare adesso (Guida 1.0.0-rc.7 §4: il coordinamento è «a procedure that the
+Calcola, dal registro del progetto, che cosa fare adesso (Guida 1.0.0-rc.8 §4: il coordinamento è «a procedure that the
 Tools compute and the agent carries out»; D13). Il calcolo non scrive nulla; i comandi `--evento`, `--criteri`, `--domanda`,
 `--risposta` scrivono nel registro del progetto e rigenerano la Vista.
 

@@ -6,7 +6,7 @@
 Hook PreToolUse di Claude Code per gli strumenti Agent e Task (configurato in `.claude/settings.json` del kit).
 
 Prima che un agente parta (PreToolUse):
-  1. l'ordine di lavoro è un messaggio Eiraman Wire valido (Guida 1.0.0-rc.7, §12, «Messages between agents»): stesso
+  1. l'ordine di lavoro è un messaggio Eiraman Wire valido (Guida 1.0.0-rc.8, §12, «Messages between agents»): stesso
      controllo di `valida_wire.py`, stessa `role-profiles/_dialetto/wire.json` (intestazione, un solo campo per tipo,
      ordine dei campi, nessuna prosa, tetti, nessun `!` fuori da codice e parole citate);
   2. il destinatario è l'id di un Role Profile del registro (o `giudice-k1`, che non ha ancora un profilo), il mittente
