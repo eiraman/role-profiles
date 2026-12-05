@@ -108,7 +108,7 @@ EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the 
 EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_scopo_invariato", "esito_giudice",
           "esito_poc", "controllo_fasi", "consegna")
 EVENTO_MANAGER_AI = "decisione_manager_ai"
-PUNTI = ("visione", "iterazione_scoperta", "iterazione_poc", "iterazione_design", "giri_correzione", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
+PUNTI = ("visione", "iterazione_scoperta", "iterazione_poc", "iterazione_design", "giri_correzione", "criteri", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
 LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice", "mandato": "mandato_approvato",
           "poc": "poc_decisione", "design": "approvazione_design"}      # nomi dei kit precedenti, ancora letti
 # Controlli obbligatori della Guida (MUST): una deroga non li salta né li rinvia oltre la chiusura (CR-038, revisione). Ruolo «di costruzione»: sviluppatori, engineer, operations, tester e simili.
@@ -216,7 +216,7 @@ def cmd_pacchetto(root, pid, campi):
     nuovo = p is None
     if nuovo: p = {"id": pid, "avanzamento": "da fare"}
     if campi.get("dipende") is None and "dipende" not in p and not nuovo and fase(p) in (0, 1, 2):
-        print(f"avviso: {pid} è un pacchetto di fase aperto prima di CR-047, senza `dipende`: l'aggiornamento prosegue e la dipendenza resta quella di fase (Scoperta, POC, Design); dichiarala con dipende=… quando puoi")
+        print(f"avviso: {pid} è un pacchetto di fase senza `dipende` (CR-047, regola 2): l'aggiornamento prosegue e la dipendenza resta quella di fase (Scoperta, POC, Design); dichiarala con dipende=… se vuoi un'altra")
     elif campi.get("dipende") is None and "dipende" not in p:
         sys.exit(f"manca dipende=<id,id…|nessuna> (CR-047, regola 2): il pacchetto dice da quali pacchetti dipende, così `--ordine` porta i loro abstract; senza dipendenze scrivi dipende=nessuna")
     if campi.get("dipende") is not None:
@@ -476,7 +476,7 @@ def isolamento_errori(root, wp):
         if corpo is None: err.append(f"{rel}: manca la sezione «{nome}»")
         else:
             if not re.search(r"^\W*Comando:\s*\S", corpo, re.M | re.I): err.append(f"{rel}: «{nome}» senza la riga `Comando:` con un contenuto")
-            if not re.search(r"^\W*Esito:\s*(superata|superato|passed)\b", corpo, re.M | re.I): err.append(f"{rel}: «{nome}» senza `Esito: superata` (la prova è registrata ma non superata)")
+            if not re.search(r"^\W*Esito:\s*superata\.?\s*$", corpo, re.M | re.I): err.append(f"{rel}: «{nome}» senza `Esito: superata` (la prova è registrata ma non superata)")
     return err
 
 
@@ -488,10 +488,12 @@ def giri_base(st):
     return int(v), None
 
 
-def criteri_riregistrabili(st, wp):
-    """Dopo l'ultima registrazione dei criteri c'è una `decisione_manager_ai` su una scelta aperta di questo pacchetto: l'impronta si registra di nuovo (regola 6)."""
+def criteri_riregistrabili(st, wp, c=None):
+    """Dopo l'ultima registrazione dei criteri c'è una `decisione_manager_ai` su una scelta aperta di questo pacchetto che riguarda i criteri (`punto=criteri`, oppure
+    `allegato` = il file dei criteri `c`): l'impronta si registra di nuovo (regola 6). Una decisione su un altro punto (per esempio `giri_correzione`) non li fissa di nuovo."""
     idx = max((i for i, e in enumerate(st.reg) if e.get("evento") == "criteri_fissati" and e.get("wp") == wp), default=-1)
-    ids = {x.get("id") for x in st.reg if x.get("evento") == "scelta_aperta" and x.get("wp") == wp}
+    ids = {x.get("id") for x in st.reg if x.get("evento") == "scelta_aperta" and x.get("wp") == wp
+           and (x.get("punto") == "criteri" or (c and str(x.get("allegato") or "") == c))}
     return any(e.get("evento") == EVENTO_MANAGER_AI and e.get("id") in ids and j > idx for j, e in enumerate(st.reg))
 
 
@@ -501,7 +503,7 @@ def criteri_da_registrare(st, pkg):
     if not c: return None
     imp = impronta_file(st.root, c)
     fis = [x for x in st.ev("criteri_fissati") if x.get("wp") == wp]
-    if not fis or (fis[-1].get("impronta") != imp and criteri_riregistrabili(st, wp)): return {"wp": wp, "file": c, "impronta": imp}
+    if not fis or (fis[-1].get("impronta") != imp and criteri_riregistrabili(st, wp, c)): return {"wp": wp, "file": c, "impronta": imp}
     return None
 
 
@@ -521,8 +523,9 @@ def controlli_pacchetto(st, pkg, ruolo, prompt=None):
             e = criteri_errori(r, c); err += e
             if not e:
                 fis = [x for x in st.ev("criteri_fissati") if x.get("wp") == wp]
-                if fis and fis[-1].get("impronta") != impronta_file(r, c) and not criteri_riregistrabili(st, wp):
-                    err.append(f"{wp}: i criteri di revisione {c} sono cambiati dopo l'inizio della costruzione (impronta diversa): sono fissati prima; una modifica è una modifica di scopo, per il Manager AI (`--scelta … wp={wp}`)")
+                if fis and fis[-1].get("impronta") != impronta_file(r, c) and not criteri_riregistrabili(st, wp, c):
+                    err.append(f"{wp}: i criteri di revisione {c} sono cambiati dopo l'inizio della costruzione (impronta diversa): sono fissati prima; una modifica è una modifica di scopo, per il Manager AI. "
+                               f"Apri la scelta: `python3 tools/passo.py --scelta \"<perché cambiano i criteri>\" <file del messaggio> punto=criteri wp={wp} allegato={c} alternative=\"A: …| B: …\" stima=\"<stima>\"`; dopo la sua decisione (`decisione_manager_ai id=<S-…>`) l'impronta si registra di nuovo")
                 if prompt is not None and c not in [x.strip() for x in next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "").split(";")]: err.append(f"l'ordine non porta i criteri di revisione: aggiungi {c} in IN (regola 6)")
         if pkg.get("prova"): err += isolamento_errori(r, wp)
         _, eg = giri_base(st)
@@ -557,27 +560,67 @@ def cita_lezioni(root, voci, indice=True):
     return None
 
 
+ABBREVIAZIONI = re.compile(r"\b(?:e\.g|i\.e|es|ecc|etc|vs|cfr|ad es)\.", re.I)
+ETICHETTA_CASO = re.compile(r"^\W*(?:[-*]\s*)?cas(?:e|o)\s*(?:#?\d+\s*)?[:.)-]?\s*", re.I)
+
+
+def token_causa(s):
+    return {t for t in re.findall(r"\w+", s.lower()) if len(t) >= 3}
+
+
 def causa_errori(root, causa, reg):
-    """La causa di un rifiuto (regola 6) è una frase: l'esecutore riceve la causa, non l'elenco dei casi né il file di regressione."""
+    """La causa di un rifiuto (regola 6) è una frase: l'esecutore riceve la causa, non l'elenco dei casi né il file di regressione. «case»/«caso» conta solo come etichetta
+    («case:», «caso 1», voci numerate), non come parola di una frase; le abbreviazioni (e.g., i.e., es., ecc.) non contano come fine frase. Il confronto con il file di regressione
+    va nei due sensi: la causa contiene una sua riga, è contenuta in una riga (tolta l'etichetta), o ne condivide la maggior parte delle parole."""
     c, err = str(causa).strip(), []
     if len(c) > 200: err.append("più di 200 caratteri")
-    if ";" in c or "\n" in c or re.search(r"[.!?]\s+\S", c): err.append("una sola frase, senza elenchi né «;»")
-    if re.search(r"\bcas(?:e|es|o|i)\b|(?:^|\s)\d+[.)]\s", c, re.I): err.append("niente casi di prova (parole «case»/«caso» o voci numerate)")
+    senza_abbr = ABBREVIAZIONI.sub(lambda m: m.group(0).replace(".", ""), c)
+    if ";" in c or "\n" in c or re.search(r"[.!?]\s+\S", senza_abbr): err.append("una sola frase, senza elenchi né «;»")
+    if re.search(r"(?:^|[\s,(])cas(?:e|o)\s*(?::|#?\d)|(?:^|\s)\d+[.)]\s", c, re.I): err.append("niente casi di prova (etichette «case:»/«caso 1» o voci numerate)")
     try: testo = open(os.path.join(root, reg), encoding="utf-8", errors="replace").read()
     except OSError: testo = ""
-    if reg in c or os.path.basename(reg) in c or any(len(l.strip()) >= 20 and l.strip().lower() in c.lower() for l in testo.splitlines()): err.append("cita il file di regressione")
+    cn = ETICHETTA_CASO.sub("", c.lower()).strip().rstrip(".")
+    tc = token_causa(cn)
+    for l in testo.splitlines():
+        ln = ETICHETTA_CASO.sub("", l.strip().lower()).strip().rstrip(".")
+        if len(ln) < 12: continue
+        tl = token_causa(ln)
+        if ln in c.lower() or (len(cn) >= 12 and cn in ln) or (len(tc) >= 4 and len(tc & tl) / len(tc) >= 0.6):
+            err.append("cita o ricalca il file di regressione (una riga di caso non è una causa)"); break
+    if (reg in c or os.path.basename(reg) in c) and not any(e.startswith("cita") for e in err): err.append("cita il file di regressione")
     return err
 
 
+RISERVATE = ("eiraman/abstract", "eiraman/evidenze", "eiraman/regressione", "eiraman/casi")
+
+
+def sotto_riservate(root, voce):
+    """True se la voce (percorso risolto, senza distinzione di maiuscole) sta dentro una delle cartelle di lavoro dell'esecutore (abstract, evidenze, regressione, casi) (CR-047, D1)."""
+    n = os.path.realpath(os.path.join(root, str(voce).strip().strip("`"))).casefold()
+    return any(n == b or n.startswith(b + os.sep) for b in (os.path.realpath(os.path.join(root, d)).casefold() for d in RISERVATE))
+
+
+def cita_abstract(root, voci):
+    """La prima voce di `IN` che è un abstract, la cartella `eiraman/abstract/` o una cartella che la contiene: un ruolo non esecutore non riceve gli abstract (CR-047, D1, regola 1)."""
+    ab = os.path.realpath(os.path.join(root, DIR_ABSTRACT)).casefold()
+    for v in voci:
+        v = str(v).strip().strip("`")
+        if not v: continue
+        n = os.path.realpath(os.path.join(root, v)).casefold().rstrip(os.sep)
+        if n == ab or n.startswith(ab + os.sep) or ab.startswith(n + os.sep): return v
+    return None
+
+
 def file_citati(root, rel):
-    """I file che il campo ART di un abstract cita (primo elemento di ogni voce), se esistono: sono ciò che un ruolo non esecutore riceve della dipendenza (CR-047, D1)."""
+    """I file di prodotto che il campo ART di un abstract cita (primo elemento di ogni voce), se esistono: sono ciò che un ruolo non esecutore riceve della dipendenza
+    (CR-047, D1). Solo file regolari: niente cartelle, né abstract, evidenze del lavoro, file di regressione e casi (percorsi risolti, senza distinzione di maiuscole)."""
     try: m = re.search(r"^ART: (.+)$", open(os.path.join(root, rel), encoding="utf-8").read(), re.M)
     except OSError: return []
     out = []
     for el in (m.group(1).split(" ; ") if m else []):
         w = el.strip().split()
         tok = w[0].strip("`,.") if w else ""
-        if tok and ".." not in tok.split("/") and os.path.exists(os.path.join(root, tok)) and cita_lezioni(root, [tok], False) is None: out.append(tok)
+        if tok and ".." not in tok.split("/") and os.path.isfile(os.path.join(root, tok)) and not sotto_riservate(root, tok) and cita_lezioni(root, [tok], False) is None: out.append(tok)
     return out
 
 
@@ -1466,6 +1509,8 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
     if not esecutore(root, ruolo):      # regola 5: hard blinding e independent context non ricevono mai il registro delle lezioni (nemmeno da una cartella o da un indice)
         x = cita_lezioni(root, ins)
         if x: sys.exit(f"ordine non valido (regola 5): «{x}» porta a {LEZIONI}, che {ruolo} non riceve (hard blinding, independent context). Il blinding è dell'ordine: nessun hook limita le letture")
+        x = cita_abstract(root, ins)
+        if x: sys.exit(f"ordine non valido (regola 1, D1): «{x}» è un abstract di lavoro, che {ruolo} non riceve: un ruolo non esecutore riceve solo i file di prodotto citati nel campo ART della dipendenza")
     ins = list(dict.fromkeys(ins))
     if len("IN: " + " ; ".join(ins)) > 2300:      # oltre il tetto del campo IN: un file indice con tutti gli ingressi (CR-038)
         fisse = [i for i in ins if i.startswith("role-profiles/") or i == "richiesta.md" or i in fissi]

@@ -18,7 +18,7 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [0.22.0] - 2026-12-05
 
-Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_agente.py` 0.5.0, `valida_wire.py` 0.7.0, Wire 0.6.0). Change Request CR-047: the context a closing agent leaves must reach the agents that continue, and the build and review loop must converge. **Local candidate, not released.** A project state written by 0.21.6 does not crash: what is missing is reported with the command that adds it (`Da aggiornare (CR-047)` in the output of `passo.py` and in `agenti.avvisi_pacchetti`).
+Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_agente.py` 0.5.0, `valida_wire.py` 0.7.0, Wire 0.6.0). Change Request CR-047: the context a closing agent leaves must reach the agents that continue, and the build and review loop must converge. **Local candidate, not released.** A project state written by 0.21.6 does not crash: what is missing is reported with the command that adds it (`Da completare` in the output of `passo.py` and in `agenti.avvisi_pacchetti`).
 
 ### Added
 - Rule 1 (CR-047): `passo.py --ordine` adds to `IN` the abstract of every package the new package depends on; a declared dependency without a valid abstract makes the order refused. For the POC and Design packages that the environment opens, the dependency is the one of the phase (Discovery, then Discovery and POC).
@@ -33,11 +33,11 @@ Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_age
 - Rule 11 (CR-047): Design closes with the staffing list (`eiraman/evidenze/<package>-scrum-master-ai-T09-staffing<k>.md`): per role «nel registro» or «mancante; copertura: profilo vicino … con limite … | nuovo profilo … | passo saltato …»; `passo.py` checks it (a role declared present must exist, a missing one needs its coverage) before the choice of the AI Manager and attaches it.
 
 ### Review fixes of the candidate (CR-047, same version)
-- Rule 1 (CR-047, decision D1): `--ordine` adds the dependency abstracts to `IN` for executors only; for non-executor roles (reviewers, verifier testers, K1 judge, AI Reviewer, Security Officer) it adds only the files cited in the field `ART` of those abstracts (`file_citati`). `RIFERIMENTO.md` box 1 and §3, `QUALIFICAZIONE.md` CX-05, cards `contesto` and `ordine` aligned.
+- Rule 1 (CR-047, decision D1): `--ordine` adds the dependency abstracts to `IN` for executors only; for non-executor roles (reviewers, verifier testers, K1 judge, AI Reviewer, Security Officer) it adds only the product files cited in the field `ART` of those abstracts (`file_citati`): regular files, never folders, and nothing under `eiraman/abstract/`, `eiraman/evidenze/`, `eiraman/regressione/` or `eiraman/casi/` (real paths, case-folded). `RIFERIMENTO.md` box 1 and §3, `QUALIFICAZIONE.md` CX-05, cards `contesto` and `ordine` aligned.
 - Rules 3 and 4 (CR-047): the abstract order has exactly one OUT path (its own abstract) and the hook skips the checks of rules 2, 6, 7, 8 and 10 only when every OUT path is that abstract.
 - Rule 5 (CR-047): paths in `IN` are resolved (realpath, case-insensitive); a folder that contains `LEZIONI.md` or an index file (`…-ingressi-…`) that lists it is refused for blinded roles, by `--ordine` and by the hook. The cards say blinding is by order: no hook restricts reads.
 - Rule 6 (CR-047): `--rifiuto` refuses a cause that is more than one sentence, lists cases (`case`, `caso`, numbered items, `;`) or quotes the regression file; the executor's `NEVER` adds `eiraman/regressione/` and `eiraman/casi/` (reviewer's cases); the verifier order carries the criteria file in `IN`; after a `decisione_manager_ai` on the package the criteria fingerprint is recorded again, and the hook records it for hand-written orders; the three criteria sections need three distinct headings. Texts say «l'ordine non consegna mai i casi all'esecutore».
-- Rule 3 (CR-047): placeholders are compared without punctuation (`n.a.`, `??`, `---`, `nil`, `tba`, `null`, `tbd`, `todo`); `none` is refused for `RCV` and `ART`, for `KNW` in a construction package and for `NEG` when the package has `rifiuto_revisione` events (`valida_wire.py` `check(…, ctx)`, Wire 0.6.0).
+- Rule 3 (CR-047): placeholders are compared without punctuation (`n.a.`, `??`, `---`, `nil`, `tba`, `null`, `tbd`, `todo`, `xx`, `ok`, `no`, `nothing`, `niente`); `none` is refused for `RCV` and `ART`, for `KNW` in a construction package and for `NEG` when the package has `rifiuto_revisione` events (`valida_wire.py` `check(…, ctx)`, Wire 0.6.0).
 - Rule 3 (CR-047, decision D2): a construction package closed before the first CR-047 event (no `dipende`, no `criteri_fissati`) gets a notice, not a reopening; only new closures are blocked.
 - Rule 5 (CR-047): `LEZIONI.md` lines are written only for packages that are closed (or phases that are past), `none` is no lesson, and a rewritten abstract replaces its line.
 - Rule 7 (CR-047, decision D5): an executor order is refused (tool and hook) on a package with an open `giri_correzione` choice; `limiti.giri_correzione` must be an integer >= 0, otherwise `--rifiuto` and executor orders report the error; the mandate value is the default of the «tentativi consentiti» of the Work Package (one counter).
@@ -45,9 +45,18 @@ Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_age
 - Rule 10 (CR-047, decision D4): the hook checks that the file after `against` exists; the box in `RIFERIMENTO.md` says the orders the tool builds around a fixed object already name it.
 - Rule 2 (CR-047): `--pacchetto` rejects dependency cycles; an update of a Discovery, POC or Design package opened before CR-047 proceeds with a notice instead of requiring `dipende`; the hint of step 8 and card `costruzione` include `dipende=`.
 - Notices (CR-047): `passo.py` prints every notice «Da completare» (up to six, then the count of the hidden ones); the label no longer says CR-047.
-- Rule 11 (CR-047): `scrum-master-ai` 0.4.2, task T08 lists the eight fields of the abstract.
+- Rules 3 and 4 (CR-047): `scrum-master-ai` 0.4.2, task T08 lists the eight fields of the abstract.
 - Documents: events `criteri_fissati` and `rifiuto_revisione` described in `RIFERIMENTO.md` and `STATO.md`.
 - Fixed (not CR-047 rules): `file_con_prefisso` no longer lets `WP-1` match `WP-10` (the next character must not be alphanumeric); CR-047 listed here because the new abstract and closure checks rely on it.
+- B1-bis (CR-047, rule 1, decision D1): `file_citati` returns only regular files cited in `ART`, never folders, and nothing under `eiraman/abstract/`, `eiraman/evidenze/`, `eiraman/regressione/` or `eiraman/casi/` (real paths, case-folded); `--ordine` and the hook refuse any `eiraman/abstract/` path (or a folder that contains it) in the `IN` of a non-executor (`cita_abstract`).
+- Rule 5 (CR-047): the hook again refuses an order of a blinded role that names `eiraman/abstract/LEZIONI.md` anywhere in its text (case-folded substring), not only in `IN`.
+- Rule 6 (CR-047): `causa_errori` compares with the regression file in both directions (the cause contains a line, is contained in a line after the `caso:`/`case:` label, or shares at least 60% of its words with a line); `case`/`caso` count only as a label (`case:`, `caso 1`) or numbered items, so «upper case e-mail …» and «in ogni caso …» pass; abbreviations (`e.g.`, `i.e.`, `es.`, `ecc.`) do not end a sentence.
+- Rule 6 (CR-047): the criteria fingerprint is recorded again only after a `decisione_manager_ai` on a choice about the criteria (`punto=criteri`, or `allegato` = the criteria file); a decision on `giri_correzione` does not fix edited criteria. New `punto` `criteri`; the refusal message names the command that opens the choice.
+- Rule 2 (CR-047): the hook refuses an order to a construction role on a package that is not in `stato.json` (it no longer creates it with `fase: None`) and prints the `--pacchetto` command; Discovery, POC and Design orders are unaffected (checked by running the phase flow).
+- Rule 8 (CR-047, decision D3): only a line that is exactly `Esito: superata` (optional final period) counts.
+- Rule 3 (CR-047): placeholders `xx`, `ok`, `no`, `nothing`, `niente` are refused too (`_dialetto/wire.json`).
+- Notices (CR-047): the update notice of a phase package without `dipende` no longer says «aperto prima di CR-047».
+- Registry CHANGELOG: `Da aggiornare (CR-047)` replaced by `Da completare`; the `scrum-master-ai` line cites rules 3 and 4.
 
 ### Known limits
 - Qualification cases for the CR-047 rules are not added to `QUALIFICAZIONE.md`; they are to be written before qualification.
@@ -55,7 +64,7 @@ Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_age
 
 ### Changed
 - Rule 9 (CR-047), documents only: when an acceptance criterion is a use judgment of the Human Manager, the first delivery is a short trial for the Human Manager; a substitute indicator may support it, never replace it (`costruzione.md`, `design.md`, `mandato.md`).
-- Rule 12 (CR-047), documents only, in `governo/manager-ai` 0.6.0: see its changelog.
+- Rule 12 (CR-047), documents only, in `governo/manager-ai` 0.6.0: see its changelog; decision D6 of the AI Coordinator (the three approved reasons only; a critical question counts as a reserved decision, the restart gesture as an incident) is in the registry CHANGELOG.
 - `CONTROLLORE.md`, `RIFERIMENTO.md` (new box «CR-047, regole 1–12»), `STATO.md` (new package fields, `limiti.giri_correzione`, `rifiuti_revisione`), cards `contesto`, `ordine`, `costruzione`, `revisione`, `design`, `scoperta`, `poc`, `revisore-ai`, `mandato`: aligned to the rules above.
 - `registra_agente.py` 0.5.0: the hook applies the checks of rules 2, 5, 6, 8 and 10 to every order on a construction package.
 

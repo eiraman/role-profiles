@@ -14,7 +14,7 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 Bump: MINOR (a rule of communication is added). Change Request CR-047. **Local candidate, not released.**
 
 ### Added
-- Rule 12 (CR-047): section 6, «Quando scrivi alla persona»: an application of law 2 and an explicit decision of the Human Manager; the AI Manager writes to the Human Manager only on a decision reserved to them, at a phase closure, on an incident (the restart gesture counts) or on a critical question it cannot assume; everything else goes to the Manager View. Documents only: no tool enforces it.
+- Rule 12 (CR-047): section 6, «Quando scrivi alla persona»: an application of law 2 and an explicit decision of the Human Manager; the AI Manager writes to the Human Manager only on a decision reserved to them, at a phase closure or on an incident (the three approved reasons, no fourth); a critical question it cannot assume counts as a decision reserved to the Human Manager and the restart gesture counts as an incident (decision D6 of the AI Coordinator); everything else goes to the Manager View. No existing case is removed. Documents only: no tool enforces it.
 - Rule 7 (CR-047): case 17 names the correction rounds exhausted as a choice the AI Manager decides, and the field `giri=<n>` to grant more rounds.
 
 

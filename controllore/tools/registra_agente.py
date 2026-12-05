@@ -165,6 +165,8 @@ def pre(ev, base, eir):
             w = str(pk.get("wave") or "W1")
             if not a["st"].fatto(passo.calc_out("security-officer", "WP-G-" + w, "T02", "wave-" + w)):
                 err.append(f"gate di sicurezza della Wave {w} non chiuso: nessun ruolo di costruzione sui pacchetti della Wave prima del gate (Guida §14)")
+        if passo.ruolo_costruzione(base, ruolo) and passo.fase_per_id(wp) is None and not any(x.get("id") == wp for x in a["st"].pk):      # CR-047: niente pacchetto di costruzione creato dall'ambiente con fase None
+            err.append(f"il pacchetto {wp} non è registrato in stato.json: aprilo con `python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna> titolo=\"…\"` prima di avviare un ruolo di costruzione")
         solo_abstract = bool(outs) and all(o == f"{passo.DIR_ABSTRACT}/{wp}.md" for o in outs)      # l'ordine dell'abstract scrive solo l'abstract del pacchetto
         if pk and not solo_abstract:      # CR-047, regole 2, 6, 7, 8 e 10 (stessi controlli di `passo.py --ordine`)
             err += passo.controlli_pacchetto(a["st"], pk, ruolo, prompt)
@@ -172,6 +174,10 @@ def pre(ev, base, eir):
             ing = next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "")
             x = passo.cita_lezioni(base, [v for v in ing.split(";")])
             if x: err.append(f"«{x}» porta a {passo.LEZIONI}, che {ruolo} non riceve: hard blinding e independent context (CR-047, regola 5; Context Consistency and Independence). Il blinding è dell'ordine: nessun hook limita le letture")
+            elif passo.LEZIONI.casefold() in prompt.casefold():      # anche una menzione nel testo dell'ordine (MUST, CRIT…) porta al registro
+                err.append(f"l'ordine nomina {passo.LEZIONI}, che {ruolo} non riceve: hard blinding e independent context (CR-047, regola 5). Togli la menzione")
+            x = passo.cita_abstract(base, [v for v in ing.split(";")])
+            if x: err.append(f"«{x}» è un abstract di lavoro, che {ruolo} non riceve (CR-047, D1, regola 1): un ruolo non esecutore riceve solo i file di prodotto citati nel campo ART della dipendenza")
         for d in a["st"].anticipate():
             if d.get("ruolo") == ruolo and d.get("task") == task and d.get("wp") == wp and not passo.anticipo_ammesso(a["st"], ruolo, wp)[0]:
                 err.append("deroga `anticipa` fuori dal perimetro: " + passo.anticipo_ammesso(a["st"], ruolo, wp)[1])
