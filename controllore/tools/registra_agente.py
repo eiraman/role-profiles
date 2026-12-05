@@ -170,14 +170,14 @@ def pre(ev, base, eir):
         solo_abstract = bool(outs) and all(o == f"{passo.DIR_ABSTRACT}/{wp}.md" for o in outs)      # l'ordine dell'abstract scrive solo l'abstract del pacchetto
         if pk and not solo_abstract:      # CR-047, regole 2, 6, 7, 8 e 10 (stessi controlli di `passo.py --ordine`)
             err += passo.controlli_pacchetto(a["st"], pk, ruolo, prompt)
-        if not passo.esecutore(base, ruolo):      # regola 5: percorsi risolti; una cartella che contiene il registro o un file indice che lo elenca contano
+        if not passo.senza_blinding(base, ruolo, wp):      # regola 5: percorsi risolti; una cartella che contiene il registro o un file indice che lo elenca contano
             ing = next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "")
             x = passo.cita_lezioni(base, [v for v in ing.split(";")])
             if x: err.append(f"«{x}» porta a {passo.LEZIONI}, che {ruolo} non riceve: hard blinding e independent context (CR-047, regola 5; Context Consistency and Independence). Il blinding è dell'ordine: nessun hook limita le letture")
             elif passo.LEZIONI.casefold() in prompt.casefold():      # anche una menzione nel testo dell'ordine (MUST, CRIT…) porta al registro
                 err.append(f"l'ordine nomina {passo.LEZIONI}, che {ruolo} non riceve: hard blinding e independent context (CR-047, regola 5). Togli la menzione")
             x = passo.cita_abstract(base, [v for v in ing.split(";")])
-            if x: err.append(f"«{x}» è un abstract di lavoro, che {ruolo} non riceve (CR-047, D1, regola 1): un ruolo non esecutore riceve solo i file di prodotto citati nel campo ART della dipendenza")
+            if x: err.append(f"«{x}» è un abstract di lavoro, che {ruolo} non riceve (CR-047, D1, regola 1): un ruolo sotto hard blinding o independent context riceve solo i file di prodotto citati nel campo ART della dipendenza")
         for d in a["st"].anticipate():
             if d.get("ruolo") == ruolo and d.get("task") == task and d.get("wp") == wp and not passo.anticipo_ammesso(a["st"], ruolo, wp)[0]:
                 err.append("deroga `anticipa` fuori dal perimetro: " + passo.anticipo_ammesso(a["st"], ruolo, wp)[1])

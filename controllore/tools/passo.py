@@ -15,7 +15,7 @@ Uso:
   python3 tools/passo.py --ordine <ruolo> <work-package> [<task>] [--giro G] [--in PERCORSO]... [--evento R1|R2|R3|R4]
                          [--oggetto X --affermazione "…" --contro FILE]
       Compone l'ordine di lavoro in Eiraman Wire per quel ruolo (controllato con valida_wire.py prima della stampa). CR-047: aggiunge a `IN` gli
-      abstract dei pacchetti da cui dipende il pacchetto (regola 1: agli esecutori; agli altri ruoli solo i file citati dal campo ART) e, solo agli esecutori, `eiraman/abstract/LEZIONI.md` (regola 5); l'ordine a un
+      abstract dei pacchetti da cui dipende il pacchetto (regola 1: a ogni ruolo tranne quelli sotto hard blinding o independent context, che ricevono solo i file di prodotto citati dal campo ART) e, agli stessi ruoli, `eiraman/abstract/LEZIONI.md` (regola 5); l'ordine a un
       esecutore di costruzione porta i criteri di revisione (regola 6) e, se il pacchetto è una prova di costruzione, richiede la prova di isolamento
       (regola 8); l'ordine a un verificatore di un pacchetto di costruzione porta il campo `TGT` (`--oggetto`, `--affermazione`, `--contro`; regola 10) e
       l'insieme di regressione. `--giro abstract` compone l'ordine dell'abstract di consegna (`eiraman/abstract/<pacchetto>.md`).
@@ -378,6 +378,15 @@ def esecutore(root, ruolo):
     return ruolo_costruzione(root, ruolo) and not VERIFICATORE_RE.search(str(ruolo or "")) and ruolo not in PROTETTI
 
 
+def senza_blinding(root, ruolo, wp):
+    """Ruolo che può ricevere gli abstract delle dipendenze e `LEZIONI.md` (CR-047, regole 1 e 5): tutti tranne chi lavora sotto hard blinding o independent context,
+    cioè revisori, tester che verificano (`VERIFICATORE_RE`), ruoli protetti (`PROTETTI`: giudice K1, Revisore AI, Security Officer) e i membri del gruppo della Scoperta
+    (i pacchetti di fase Scoperta: contesto indipendente). Gli esclusi ricevono solo i file di prodotto citati in `ART`."""
+    r = str(ruolo or "")
+    if VERIFICATORE_RE.search(r) or r in PROTETTI: return False
+    return fase_per_id(wp) != FASI_CANONICHE[0]
+
+
 def verificatore_costruzione(ruolo):
     """Verificatore di un pacchetto di costruzione (tester, revisori di dominio): il suo ordine porta il campo TGT (regola 10)."""
     r = str(ruolo or "")
@@ -490,11 +499,11 @@ def giri_base(st):
 
 def criteri_riregistrabili(st, wp, c=None):
     """Dopo l'ultima registrazione dei criteri c'è una `decisione_manager_ai` su una scelta aperta di questo pacchetto che riguarda i criteri (`punto=criteri`, oppure
-    `allegato` = il file dei criteri `c`): l'impronta si registra di nuovo (regola 6). Una decisione su un altro punto (per esempio `giri_correzione`) non li fissa di nuovo."""
+    `allegato` = il file dei criteri `c`): l'impronta si registra di nuovo (regola 6). Una decisione su un altro punto (per esempio `giri_correzione`) non li fissa di nuovo, né una decisione che non approva la modifica: serve `criteri=approvati` nella decisione."""
     idx = max((i for i, e in enumerate(st.reg) if e.get("evento") == "criteri_fissati" and e.get("wp") == wp), default=-1)
     ids = {x.get("id") for x in st.reg if x.get("evento") == "scelta_aperta" and x.get("wp") == wp
            and (x.get("punto") == "criteri" or (c and str(x.get("allegato") or "") == c))}
-    return any(e.get("evento") == EVENTO_MANAGER_AI and e.get("id") in ids and j > idx for j, e in enumerate(st.reg))
+    return any(e.get("evento") == EVENTO_MANAGER_AI and e.get("id") in ids and j > idx and str(e.get("criteri") or "").lower() == "approvati" for j, e in enumerate(st.reg))
 
 
 def criteri_da_registrare(st, pkg):
@@ -525,7 +534,7 @@ def controlli_pacchetto(st, pkg, ruolo, prompt=None):
                 fis = [x for x in st.ev("criteri_fissati") if x.get("wp") == wp]
                 if fis and fis[-1].get("impronta") != impronta_file(r, c) and not criteri_riregistrabili(st, wp, c):
                     err.append(f"{wp}: i criteri di revisione {c} sono cambiati dopo l'inizio della costruzione (impronta diversa): sono fissati prima; una modifica è una modifica di scopo, per il Manager AI. "
-                               f"Apri la scelta: `python3 tools/passo.py --scelta \"<perché cambiano i criteri>\" <file del messaggio> punto=criteri wp={wp} allegato={c} alternative=\"A: …| B: …\" stima=\"<stima>\"`; dopo la sua decisione (`decisione_manager_ai id=<S-…>`) l'impronta si registra di nuovo")
+                               f"Apri la scelta: `python3 tools/passo.py --scelta \"<perché cambiano i criteri>\" <file del messaggio> punto=criteri wp={wp} allegato={c} alternative=\"A: …| B: …\" stima=\"<stima>\"`; se il Manager AI approva, la sua decisione porta `criteri=approvati` (`--evento decisione_manager_ai id=<S-…> scelta=\"…\" legge=<N> criteri=approvati`) e l'impronta si registra di nuovo; se non approva, o non porta `criteri=approvati`, ripristina il file dei criteri come era alla registrazione")
                 if prompt is not None and c not in [x.strip() for x in next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "").split(";")]: err.append(f"l'ordine non porta i criteri di revisione: aggiungi {c} in IN (regola 6)")
         if pkg.get("prova"): err += isolamento_errori(r, wp)
         _, eg = giri_base(st)
@@ -1477,7 +1486,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         manca = []
         for d in dip:      # regola 1: l'abstract di ogni pacchetto da cui dipende il nuovo pacchetto entra in IN da solo
             e_, f_ = abstract_errori(root, d), file_abstract(root, d)
-            if f_ and not e_: ins += [f_] if esecutore(root, ruolo) else file_citati(root, f_)      # regola 1: gli esecutori ricevono l'abstract; gli altri solo i file che il suo campo ART cita
+            if f_ and not e_: ins += [f_] if senza_blinding(root, ruolo, wp) else file_citati(root, f_)      # regola 1: chi non è sotto hard blinding o independent context riceve l'abstract; gli altri solo i file di prodotto citati in ART
             elif dichiarate: manca.append(f"{d}: {e_[0]}")
         if manca: sys.exit("ordine non pronto (regola 1): la dipendenza non ha un abstract valido: " + " ; ".join(manca))
     if ab_giro: outs = [out]      # l'ordine dell'abstract scrive solo l'abstract del pacchetto (regole 3 e 4)
@@ -1491,8 +1500,8 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         if pkg.get("prova"): ins.append(isolamento_file(wp))
         rif = rifiuti(st, wp)
         if rif: crit += " ; fix the cause of the last rejection: " + pulisci(rif[-1].get("causa"))[:150]      # l'esecutore riceve la causa, non l'elenco dei casi (regola 6)
-        if os.path.isfile(os.path.join(root, LEZIONI)) and os.path.getsize(os.path.join(root, LEZIONI)) > 0:
-            ins.append(LEZIONI); crit += f" ; apply the lessons in {LEZIONI}"      # regola 5: solo agli esecutori
+    if not ab_giro and not da_evento and senza_blinding(root, ruolo, wp) and os.path.isfile(os.path.join(root, LEZIONI)) and os.path.getsize(os.path.join(root, LEZIONI)) > 0:
+        ins.append(LEZIONI); crit += f" ; apply the lessons in {LEZIONI}"      # regola 5: a ogni ruolo che non è sotto hard blinding o independent context
     if verificatore_costruzione(ruolo) and pkg is not None and fase(pkg) == 3 and not ab_giro and not da_evento:
         tg = tgt or {}
         falt = [k for k in ("oggetto", "affermazione", "contro") if not tg.get(k)]
@@ -1506,11 +1515,11 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         crit += " ; add undisclosed cases of your own ; run at least one negative control" + (" ; run every regression check listed in IN" if reg_ else "")
         never += " ; do not give the builder the list of test cases, only the cause of a rejection"
     ins += list(extra_in)
-    if not esecutore(root, ruolo):      # regola 5: hard blinding e independent context non ricevono mai il registro delle lezioni (nemmeno da una cartella o da un indice)
+    if not senza_blinding(root, ruolo, wp):      # regola 5: hard blinding e independent context non ricevono mai il registro delle lezioni (nemmeno da una cartella o da un indice)
         x = cita_lezioni(root, ins)
         if x: sys.exit(f"ordine non valido (regola 5): «{x}» porta a {LEZIONI}, che {ruolo} non riceve (hard blinding, independent context). Il blinding è dell'ordine: nessun hook limita le letture")
         x = cita_abstract(root, ins)
-        if x: sys.exit(f"ordine non valido (regola 1, D1): «{x}» è un abstract di lavoro, che {ruolo} non riceve: un ruolo non esecutore riceve solo i file di prodotto citati nel campo ART della dipendenza")
+        if x: sys.exit(f"ordine non valido (regola 1, D1): «{x}» è un abstract di lavoro, che {ruolo} non riceve: un ruolo sotto hard blinding o independent context riceve solo i file di prodotto citati nel campo ART della dipendenza")
     ins = list(dict.fromkeys(ins))
     if len("IN: " + " ; ".join(ins)) > 2300:      # oltre il tetto del campo IN: un file indice con tutti gli ingressi (CR-038)
         fisse = [i for i in ins if i.startswith("role-profiles/") or i == "richiesta.md" or i in fissi]

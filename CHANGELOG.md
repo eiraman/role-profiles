@@ -36,12 +36,12 @@ Scope: Change Request CR-047 of the method project (twelve rules: handover abstr
 - Rule 12 (documents only) in `governo/manager-ai` 0.6.0: the AI Manager writes to the Human Manager only on a reserved decision, at a phase closure or on an incident.
 
 ### Decisions of the AI Coordinator's review of the candidate (CR-047)
-- D1: rule 1 applies to executors only; for non-executor roles the order compiler adds only the product files cited in the field `ART` of the dependency abstracts: regular files, never folders, other abstracts, work evidence (`eiraman/evidenze/`), regression files or cases (rule 5 prevails for blinded roles). The hook refuses any `eiraman/abstract/` path in the `IN` of a non-executor.
+- D1: rule 1 applies to every role except those under hard blinding or independent context (reviewers, verifier testers, K1 judge, AI Reviewer, Security Officer, Discovery group members), so POC and Design roles receive the abstracts; for the excluded roles the order compiler adds only the product files cited in the field `ART` of the dependency abstracts: regular files, never folders, other abstracts, work evidence (`eiraman/evidenze/`), regression files or cases (rule 5 prevails for blinded roles). The hook refuses any `eiraman/abstract/` path in the `IN` of an excluded role.
 - D2: packages closed before the first CR-047 event get a notice, not a reopening; only new closures are blocked.
 - D3: rule 8 is a recorded proof whose two sections each carry an explicit passed outcome (`Esito: superata`); the tool checks it, never runs it.
 - D4: `TGT` is mandatory for verifiers of construction packages; orders the tool builds around a fixed object already name it.
-- D6: rule 12 keeps exactly the three approved reasons (a decision reserved to the Human Manager, a phase closure, an incident); a critical question the Manager AI cannot assume counts as a decision reserved to the Human Manager, and the restart gesture counts as an incident.
 - D5: the mandate value `giri_correzione` (default 2) is the default of the «tentativi consentiti» of the Work Package: one counter.
+- D6: rule 12 keeps exactly the three approved reasons (a decision reserved to the Human Manager, a phase closure, an incident); a critical question the Manager AI cannot assume counts as a decision reserved to the Human Manager, and the restart gesture counts as an incident.
 
 ### Profile versions
 Only the profiles below change; every other profile keeps the version and the qualification state of 0.12.1.
