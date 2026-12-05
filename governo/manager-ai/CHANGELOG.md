@@ -18,6 +18,9 @@ Bump: MINOR (a rule of communication is added). Change Request CR-047. **Local c
 - Rule 7 (CR-047): case 17 names the correction rounds exhausted as a choice the AI Manager decides, and the field `giri=<n>` to grant more rounds.
 - Rule 6 (CR-047): case 17 names the field `criteri=approvati` that approves a change of the review criteria (`punto=criteri`); without it the change is not approved. The registered choice carries the syntax (field `decisione`).
 
+### Changed
+- Method reference (CR-047, cross-check with the Guide): The Eiraman Guide 1.0.0-rc.8 in the header, the table of sources and `profilo.json` (`metodo`, `fonte`).
+
 
 ## [0.5.3] - 2026-11-28
 

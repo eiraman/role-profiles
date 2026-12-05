@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Eiraman Wire
 
-Versione 0.6.0 · 5 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§12 «Messages between agents») · Stato: **bozza, da qualificare**
+Versione 0.6.0 · 5 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.8 (§12 «Messages between agents») · Stato: **bozza, da qualificare**
 
 Wire è il dialetto con cui gli agenti si scrivono: ordini di lavoro, rapporti, verdetti, abstract di consegna. **Non si usa mai in un testo che legge una persona.** Quello lo scrive il Manager AI, in italiano semplice (CR-035). La versione leggibile dagli strumenti è in `wire.json`. `valida_wire.py` (tools) controlla il formato prima della consegna: un messaggio respinto non si consegna. L'hook `registra_agente.py` usa lo stesso controllo e la stessa `wire.json`: la forma è una sola.
 

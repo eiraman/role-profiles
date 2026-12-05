@@ -15,6 +15,7 @@ Bump: PATCH (0.4.1 to 0.4.2). Change Request CR-047, rules 3 and 4. **Local cand
 
 ### Changed
 - Task T08: the deliverable is the abstract as a Wire message `T:abstract` with the eight fixed fields (RCV, DEC, ASM, ART, NEG, OPN, KNW, EXC), each non-empty (Wire 0.6.0).
+- Method reference (CR-047, cross-check with the Guide): The Eiraman Guide 1.0.0-rc.8 in the header, the citations, the table of sources and `profilo.json` (`metodo`, `fonte`).
 
 ## [0.4.1] - 2026-11-28
 

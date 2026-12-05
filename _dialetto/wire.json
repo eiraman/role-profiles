@@ -3,7 +3,7 @@
   "data": "2026-12-05",
   "nome": "Eiraman Wire",
   "alias": {"interprete": "manager-ai"},
-  "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.7, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",
+  "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.8, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",
   "intestazione": "^@(?P<a>[a-z0-9-]+) (?P<da>[a-z0-9-]+) #(?P<wp>\\S+) T:(?P<task>\\S+) W0\\.2$",
   "campi": ["OBJ", "TGT", "IN", "OUT", "CRIT", "MUST", "NEVER", "RES", "EV", "VRD", "DX", "ISS", "Q", "NEXT", "REF"],
   "revisione": {"campo": "TGT", "parti": ["object", "claim", "against"], "nota": "CR-047, regola 10: l'ordine a un verificatore di un pacchetto di costruzione dice l'oggetto, l'affermazione da verificare e il file contro cui verificarla"},

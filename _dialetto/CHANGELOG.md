@@ -20,6 +20,7 @@ Bump: MINOR (a field and a message form are added, and the allowed set of fields
 
 ### Changed
 - `wire.json`: `campi` gains `TGT` (second place); the new keys `revisione` and `abstract`; `versione` and `data`.
+- Method reference (CR-047, cross-check with the Guide): The Eiraman Guide 1.0.0-rc.8 in the header of `WIRE.md` and in the `nota` of `wire.json`.
 
 
 ## [0.5.2] - 2026-11-28

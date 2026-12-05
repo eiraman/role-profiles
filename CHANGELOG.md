@@ -25,7 +25,7 @@ the version.
 
 ## [0.13.0] - 2026-12-05
 
-Scope: Change Request CR-047 of the method project (twelve rules: handover abstracts that reach the agents that continue, project memory, converging build and review loop, time of the Human Manager), approved by the Human Manager on 5 December 2026. Written against: The Eiraman Guide 1.0.0-rc.7 (not measured). Version bump: MINOR (new obligations in the AI Coordinator profile and its tools; a field and a message form in the dialect). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+Scope: Change Request CR-047 of the method project (twelve rules: handover abstracts that reach the agents that continue, project memory, converging build and review loop, time of the Human Manager), approved by the Human Manager on 5 December 2026. Written against: The Eiraman Guide 1.0.0-rc.8 (not measured). Version bump: MINOR (new obligations in the AI Coordinator profile and its tools; a field and a message form in the dialect). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
 
 ### Added
 - Rules 1 to 8, 10 and 11 of CR-047 in `controllore/` 0.22.0 (`passo.py` 0.9.0, `registra_agente.py` 0.5.0, `valida_wire.py` 0.7.0): abstracts in the order and checked for fixed fields, declared dependencies, abstract at every phase closure, lessons register for every role except those under hard blinding or independent context, review criteria before construction, regression set and correction-round limit, proof of test isolation, object of a review order, staffing list at Design closure. Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
@@ -34,13 +34,14 @@ Scope: Change Request CR-047 of the method project (twelve rules: handover abstr
 ### Changed
 - Rule 9 (documents only) in the cards of `controllore/`: a use judgment of the Human Manager is delivered first as a short trial.
 - Rule 12 (documents only) in `governo/manager-ai` 0.6.0: the AI Manager writes to the Human Manager only on a reserved decision, at a phase closure or on an incident.
+- Method reference (CR-047, cross-check with the Guide): the profiles and texts changed by this release cite The Eiraman Guide 1.0.0-rc.8 (Italian translation 1.0.0-rc.8+it.1): `controllore/` 0.22.0, `governo/manager-ai` 0.6.0, `analisi-funzionale/scrum-master-ai` 0.4.2, `_dialetto/` 0.6.0. Profiles outside this release keep their reference.
 
 ### Decisions of the AI Coordinator's review of the candidate (CR-047)
 - D1: rule 1 applies to every role except those under hard blinding or independent context (reviewers, verifier testers, K1 judge, AI Reviewer, Security Officer, the Design Thinking Facilitator on every package, Discovery group members on Discovery packages), so POC and Design roles receive the abstracts; the phase of a package is the one registered in `stato.json`, never an id prefix, and tool and hook share the test; for the excluded roles the order compiler adds only the product files cited in the field `ART` of the dependency abstracts: regular files, never folders, other abstracts, work evidence (`eiraman/evidenze/`), regression files or cases (rule 5 prevails for blinded roles). The hook refuses any `eiraman/abstract/` path in the `IN` of an excluded role.
 - D2: packages closed before the first CR-047 event get a notice, not a reopening; only new closures are blocked.
 - D3: rule 8 is a recorded proof whose two sections each carry an explicit passed outcome (`Esito: superata`); the tool checks it, never runs it.
 - D4: `TGT` is mandatory for verifiers of construction packages; orders the tool builds around a fixed object already name it.
-- D5: the mandate value `giri_correzione` (default 2) is the default of the «tentativi consentiti» of the Work Package: one counter.
+- D5, reworded after the cross-check with the Guide: two counters. The mandate value `giri_correzione` (default 2) is the maximum correction rounds of the Work Package record, a counter separate from the «tentativi consentiti» that promotion uses (Guide §7.1, §9); when exhausted, open choice for the AI Manager. The «tentativi consentiti» keep their rc.7 outcome: a decision point.
 - D6: rule 12 keeps exactly the three approved reasons (a decision reserved to the Human Manager, a phase closure, an incident); a critical question the Manager AI cannot assume counts as a decision reserved to the Human Manager, and the restart gesture counts as an incident.
 
 ### Profile versions
