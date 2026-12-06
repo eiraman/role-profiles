@@ -268,7 +268,6 @@ def file_sovrapposti(a, b):
                 if px.startswith(py) or py.startswith(px): out.append(f"{x} e {y} (schemi che possono coprire lo stesso file)")
             else:      # uno schema e un percorso letterale (che può essere una cartella): si toccano se lo schema copre il percorso o un file dentro di esso
                 pat, lit, suf = (xl, yl, sx) if gx else (yl, xl, sy)
-                if "." in posixpath.basename(lit): continue      # ha un'estensione: è un file, e lo schema non lo copre (già controllato sopra)
                 if "/" in suf:
                     pp = re.split(r"[*?\[]", pat)[0]
                     if pp.startswith(lit) or lit.startswith(pp): out.append(f"{x} e {y} (lo schema può coprire la cartella)")
