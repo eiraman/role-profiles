@@ -25,7 +25,7 @@ the version.
 
 ## [0.14.0] - 2026-12-06
 
-Scope: Change Request CR-052 of the method project (executive Manager View: at most four items in evidence, a summary of at most 300 words, the complete list moved to a history page), requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged: the order of value is the one the Guide gives in §4 and in the glossary «Manager View»). Version bump: MINOR (new form of a document and new tool behaviour). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+Scope: Change Request CR-052 of the method project (executive Manager View: at most four items in evidence, a summary of at most 300 words, the complete list moved to a history page), requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged: the order of value is the one the Guide gives in §4 and in the glossary «Manager View»; the full list of the AI Manager's initiatives and the Human Manager's decisions is one click away from the View, in the history page that the tool always links). Version bump: MINOR (new form of a document and new tool behaviour). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
 
 ### Added
 - `governo/manager-ai` 0.7.0: executive form of the Manager View (`## In evidenza`, one to four entries; `## Il resto in breve`, at most 300 words), priority by value then recency, and the history page `eiraman/vista/storico.md` (CR-052, D-052-1 to D-052-3). Details: [governo/manager-ai/CHANGELOG.md](governo/manager-ai/CHANGELOG.md).

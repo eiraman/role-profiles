@@ -18,11 +18,11 @@ Forma executive (CR-052, D-052-1 e D-052-4). Il testo ha due sole sezioni: `## I
 poche frasi) e `## Il resto in breve` (al massimo 300 parole; c'è solo se c'è altro da dire). Sopra le sezioni restano il titolo `#` e la riga dei
 collegamenti `[Documenti di progetto](documenti.html) · [Storico delle decisioni](storico.html)`. Lo strumento controlla i limiti e, se non sono
 rispettati, **non scrive nulla** ed esce con 1, con un messaggio che dice che cosa correggere: zero o più di quattro voci, riassunto oltre 300 parole,
-una terza sezione `##`, «Il resto in breve» doppio o prima di «In evidenza», testo prima della prima sezione oltre al titolo e alla riga dei
-collegamenti, titoli `####` o più profondi, `###` senza spazio o senza testo, titoli `###` fuori da «In evidenza». I titoli di sezione si confrontano senza
+una terza sezione `##`, «Il resto in breve» doppio o prima di «In evidenza», testo prima della prima sezione oltre al titolo e a una o due righe di
+collegamenti, un secondo titolo `#`, un blocco di codice non chiuso, titoli `####` o più profondi, `###` senza spazio o senza testo, titoli `###` fuori da «In evidenza». I titoli di sezione si confrontano senza
 ornamenti (`**In evidenza**`, `In evidenza:`). Le parole del riassunto non contano segni di elenco, tabelle, citazioni, enfasi e URL. Un testo nella forma
 precedente (nessuno dei due titoli) viene impaginato comunque, con un avviso su stderr. Se `manager.md` o `storico.md` sono collegamenti simbolici o non
-file ordinari, lo strumento rifiuta; a ogni rifiuto dice che la pagina che si vede resta quella precedente. I collegamenti a `documenti.html` e
+file ordinari, o se sono collegamenti simbolici `eiraman`, `eiraman/vista`, `index.html`, `storico.html`, `documenti.html`, `doc/` o i file in `doc/`, lo strumento rifiuta; a ogni rifiuto dice che la pagina che si vede resta quella precedente. I collegamenti a `documenti.html` e
 `storico.html` mancanti nel testo li aggiunge lo strumento nella navigazione.
 L'elenco completo (ogni iniziativa del Manager AI e le decisioni del Manager umano con le sue parole) sta nella pagina dello storico: il Manager AI
 scrive `eiraman/vista/storico.md` (la più recente per prima) e lo strumento la impagina in `eiraman/vista/storico.html`, con il collegamento di
@@ -459,13 +459,13 @@ def controlla_forma(src):
             if n >= 4:
                 err.append("ci sono titoli di quarto livello o più profondi (`####`): le voci hanno solo il titolo `###`; il resto è testo.")
                 continue
-            if n == 1 and not cur:
+            if n == 1 and re.match(r"^\s+\S", resto):
                 h1 += 1
-                if h1 > 1: err.append("c'è più di un titolo `#` prima delle sezioni: ne serve uno solo.")
+                if h1 == 2: err.append("c'è più di un titolo `#`: ne serve uno solo, in cima. Per dividere il testo usa le voci `###` di «In evidenza».")
                 continue
         if cur: cur[1].append(line); continue
         if line.strip():
-            if not re.sub(r"\[[^\]]*\]\([^)]*\)|[\s·|]", "", line) and not nav: nav = 1
+            if not re.sub(r"\[[^\]]*\]\([^)]*\)|[\s·|\-–—,/]", "", line) and nav < 2: nav += 1
             else: prima.append(line)
     nomi = [_titolo(t[0]) for t in sezioni]
     if "in evidenza" not in nomi and "il resto in breve" not in nomi:
@@ -477,7 +477,8 @@ def controlla_forma(src):
     if nomi.count("il resto in breve") > 1: err.append("«Il resto in breve» compare più di una volta: tienine una sola.")
     if "in evidenza" in nomi and "il resto in breve" in nomi and nomi.index("il resto in breve") < nomi.index("in evidenza"):
         err.append("«Il resto in breve» sta prima di «In evidenza»: l'ordine è «In evidenza», poi «Il resto in breve».")
-    if prima: err.append("c'è testo tra il titolo e la prima sezione: sopra le sezioni stanno solo il titolo `#` e la riga dei collegamenti.")
+    if prima: err.append("c'è testo tra il titolo e la prima sezione: sopra le sezioni sono ammessi solo il titolo `#` e una o due righe fatte soltanto di collegamenti. Sposta quel testo nella prima voce di «In evidenza».")
+    if fence: err.append("c'è un blocco di codice (```) non chiuso: chiudilo con ``` oppure toglilo.")
     for t in sezioni:
         if _titolo(t[0]) in ("in evidenza", "il resto in breve"): continue
         err.append(f"c'è una sezione `## {t[0]}` che la forma executive non prevede: le sezioni sono solo «In evidenza» e «Il resto in breve».")
@@ -509,6 +510,12 @@ def main():
         for x in righe: print(x, file=sys.stderr)
         if os.path.exists(os.path.join(out_dir, "index.html")): print("La pagina che si vede resta quella precedente.", file=sys.stderr)
         return 1
+    ddoc = os.path.join(out_dir, "doc")
+    cand = [reg, out_dir, os.path.join(out_dir, "index.html"), os.path.join(out_dir, "storico.html"), os.path.join(out_dir, "documenti.html"), ddoc]
+    if os.path.isdir(ddoc) and not os.path.islink(ddoc): cand += [os.path.join(ddoc, f) for f in os.listdir(ddoc)]
+    for c in cand:
+        if os.path.islink(c):
+            return rifiuta([f"{c} è un collegamento simbolico: lo strumento non scrive attraverso i collegamenti. Sostituiscilo con una cartella o un file veri. Non ho scritto nessuna pagina."])
     if os.path.lexists(src) and not _file_ordinario(src):
         return rifiuta([f"{src} non è un file ordinario (è un collegamento o altro): scrivi la Vista in un file vero. Non ho scritto nessuna pagina."])
     sto = os.path.join(out_dir, "storico.md")

@@ -119,12 +119,12 @@ Il testo ha solo due sezioni. Sopra, il titolo (`#`) e la riga dei collegamenti:
 3. l'avanzamento rispetto a ciò che lei ha chiesto: che cosa è pronto e che cosa manca, con la spesa sul tetto;
 4. una decisione che hai preso tu.
 
-Con lo stesso valore vince la notizia più recente. Una notizia superata esce dalle quattro. Questo è l'ordine della Guida (§4 e glossario «Manager View»). Ciò che resta fuori dalle quattro voci va nel riassunto, in breve, o solo nello storico. Valgono queste regole:
+Con lo stesso valore vince la notizia più recente. Una notizia superata esce dalle quattro. Questo è l'ordine della Guida (§4 e glossario «Manager View»). Valgono queste regole:
 - La spesa sul tetto è sempre dichiarata: nella voce di avanzamento, se è tra le quattro; altrimenti nella prima riga di «Il resto in breve».
-- Una cattiva notizia non resta mai solo nello storico: se non è tra le quattro, apre «Il resto in breve».
+- Una cattiva notizia ancora attuale non resta mai solo nello storico: se non è fra le quattro, sta in «Il resto in breve», subito dopo la riga della spesa. Poi viene il resto.
 - Un rilievo critico del Revisore AI o del Security Officer, e un rilievo che il Coordinatore AI non ha accolto, sono cattive notizie (valore 2). Il rapporto intero resta collegato, come dice la regola 15.
 - Una quinta notizia rilevante va in «Il resto in breve». Lo storico contiene comunque tutto.
-- Una notizia superata esce dalle quattro e resta solo nello storico.
+- Una notizia superata, cattiva notizia compresa, esce dalle quattro e dal riassunto e resta solo nello storico.
 - Le decisioni della persona stanno nello storico, con le sue parole. Entrano in «In evidenza» solo se cambiano ciò che è in corso.
 
 Non usi parole del metodo, sigle, nomi di file, di ruoli o di modelli, né «token» o altre misure tecniche: parli di euro e di gesti che servono alla persona. Fanno eccezione i due collegamenti in cima. Non descrivi come lavorano gli agenti. Se una frase serve a spiegare il metodo e non il progetto, la togli.
