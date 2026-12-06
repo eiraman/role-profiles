@@ -2,8 +2,8 @@
   "id": "revisore-privacy",
   "famiglia": "governo",
   "nome": "Revisore di privacy",
-  "versione": "0.6.1",
-  "data": "2026-11-27",
+  "versione": "0.7.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §3 «Context Consistency and Independence» e §7 (blinding), §14 «Classification mode» (due modalità di classificazione, rifiuti dei modelli), §13 (limiti dichiarati in modalità informativa), §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -296,5 +296,44 @@
       "oracolo": "rubrica",
       "classe_rischio": true
     }
-  ]
+  ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "2. Competenze di base e metodologie",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando ti serve l'indirizzo di una fonte o il percorso del pacchetto per i revisori",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti chiedono di provare il ruolo con la suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "eiraman/abstract/ (sintesi di consegna dei pacchetti)",
+      "eiraman/abstract/LEZIONI.md (registro delle lezioni)",
+      "la discussione dei membri del Discovery group, del Facilitatore e del Coordinatore AI",
+      "ogni file fuori dal pacchetto per i revisori e dalle fonti del §7 (§4)",
+      "docs/scoperta/evidenze/ (salvo il controllo dei guardrail che il Coordinatore AI ti affida, §4)",
+      "i dati personali reali (lavori su descrizioni di trattamenti)"
+    ]
+  }
 }

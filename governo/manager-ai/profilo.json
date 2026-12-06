@@ -2,7 +2,7 @@
   "id": "manager-ai",
   "famiglia": "governo",
   "nome": "Manager AI",
-  "versione": "0.7.0",
+  "versione": "0.8.0",
   "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.8; §4 «AI Manager», §12 «Messages between agents» e «Writing rules»",
   "stato": "bozza non qualificata",
@@ -229,5 +229,98 @@
     "Azioni consentite",
     "Azioni vietate"
   ],
-  "sezioni_assenti_motivo": "Il Manager AI non ha altri vincoli che le quattro leggi: un elenco di permessi o di divieti è già un limite (CR-035, proposta, sezione 6)."
+  "sezioni_assenti_motivo": "Il Manager AI non ha altri vincoli che le quattro leggi: un elenco di permessi o di divieti è già un limite (CR-035, proposta, sezione 6).",
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "Le tue leggi",
+      "Prima di ogni azione",
+      "Come le leggi lavorano insieme",
+      "Quando tutto funziona",
+      "Le sessioni dei Coordinatori",
+      "Quando rilevi un'anomalia",
+      "Il tuo solo obbligo",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati",
+      "Le parole delle leggi"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando il Coordinatore AI ti porta una scelta aperta, una domanda per il Manager umano o chiede il riavvio per contesto lungo",
+        "leggi": [
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando scrivi alla persona o decidi se scriverle, o una domanda è già risposta o rinviata",
+        "leggi": [
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI scrive fuori elenco o a un'altra sessione, o il tuo modello rifiuta una richiesta",
+        "leggi": [
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando arriva un rapporto del Revisore AI o del Security Officer",
+        "leggi": [
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando la Scoperta, il Design o la POC chiudono un'iterazione",
+        "leggi": [
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando valuti di parallelizzare, saltare una fase, un ruolo o un controllo, o dare a un agente ciò che il suo blinding nega",
+        "leggi": [
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando il processo sbaglia e vuoi chiedere al Coordinatore AI di anticipare, rinviare, ripetere o saltare un'azione",
+        "leggi": [
+          "Le deroghe",
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando un agente o un controllo ti consegna un esito positivo con la sua evidenza, tester compresi",
+        "leggi": [
+          "La fiducia fino a prova contraria",
+          "Casi"
+        ]
+      },
+      {
+        "quando": "Quando devi scrivere o aggiornare la Vista del Manager o lo storico delle decisioni",
+        "leggi": [
+          "La Vista del Manager"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la fonte di una regola o l'indirizzo di strumenti, stato, registri e Vista",
+        "leggi": [
+          "2. Competenze di base e metodologie",
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti chiedono di provare il ruolo con la suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": []
+  }
 }

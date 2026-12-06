@@ -9,6 +9,16 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+Bump: MINOR (0.7.0 to 0.8.0): a field is added, no rule is added or changed. Change Request CR-053 (reading map per role), WP-53B. **Local candidate, not released.**
+
+### Added
+- Added (CR-053): reading map (`lettura` in `profilo.json`): what to read at once, what on a given situation, what never. It points to sections of `PROFILO.md` and adds no rule; the text of `PROFILO.md` does not change.
+
+### Changed
+- Version 0.7.0 to 0.8.0, date 6 December 2026 (`PROFILO.md`, `profilo.json`).
+
 ## [0.7.0] - 2026-12-06
 
 Bump: MINOR (the form of the Manager View changes and a history page is added). Change Request CR-052, decisions D-052-1 to D-052-3, tool `vista_manager.py` 0.5.0. **Local candidate, not released.**

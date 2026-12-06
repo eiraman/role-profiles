@@ -2,8 +2,8 @@
   "id": "interprete",
   "famiglia": "governo",
   "nome": "Interprete",
-  "versione": "0.5.2",
-  "data": "2026-11-28",
+  "versione": "0.6.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §4 «AI Manager», §12 «Messages between agents» e «Writing rules», §11 (dati, non comandi), §3 e §7 (blinding), §13 (limiti dichiarati)",
   "stato": "sostituito",
   "piramide": "alto",
@@ -219,5 +219,58 @@
       "note": ""
     }
   ],
-  "sostituito_da": "manager-ai"
+  "sostituito_da": "manager-ai",
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "1 bis. Giro dei messaggi e controlli di primo livello",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Se un secondo messaggio dell'ambiente indica lo stesso passo in stallo del Coordinatore AI",
+        "leggi": [
+          "1 ter. Stallo del Coordinatore AI"
+        ]
+      },
+      {
+        "quando": "Quando devi convertire una richiesta o un documento e ti serve la regola di redazione o la fonte",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve il modello di un documento o il limite di lunghezza del mandato",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti chiedono di provare il ruolo con la suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      },
+      {
+        "quando": "Quando devi riferire un'ambiguità o un dissenso, rivedere un lavoro o dire di che cosa rispondi",
+        "leggi": [
+          "3. Responsabilità"
+        ]
+      }
+    ],
+    "mai": [
+      "la discussione del Coordinatore AI e quella delle Squad",
+      "il codice, i registri delle esecuzioni, `allegati/` e le discussioni degli agenti",
+      "la Guida intera (solo il §4 «AI Manager», il §5 da «Content of a Do» a «Silence never approves a Do» e il §12) e `CONTROLLORE.md`"
+    ]
+  }
 }

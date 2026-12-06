@@ -1,6 +1,6 @@
 # Role Profile · Facilitatore di Design Thinking
 
-Versione 0.10.1 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0005) · Stato: **bozza non qualificata**
+Versione 0.11.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0005) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 

@@ -1,6 +1,6 @@
 # Role Profile · Technical writer
 
-Versione 0.4.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (ripiego della Seniority Digitale; documenti e Security Report nella modalità informativa, §9, §12, §14) · Stato: **bozza non qualificata**
+Versione 0.5.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (ripiego della Seniority Digitale; documenti e Security Report nella modalità informativa, §9, §12, §14) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 

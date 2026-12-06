@@ -2,8 +2,8 @@
   "id": "scrum-master-ai",
   "famiglia": "analisi-funzionale",
   "nome": "Scrum Master AI",
-  "versione": "0.4.2",
-  "data": "2026-12-05",
+  "versione": "0.5.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.8; §3 e §7 (regole di squadra e di contesto), §14 «Classification mode» (modalità di classificazione, rifiuti dei modelli), §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -274,5 +274,46 @@
       "oracolo": "rubrica",
       "classe_rischio": false
     }
-  ]
+  ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando assegni un task dentro la squadra, un agente chiede un cambio di parte o un modello rifiuta un'azione",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti servono la Guida Eiraman, lo Scrum Guide o il profilo del Coordinatore AI per una regola di coordinamento",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI chiede di qualificare il profilo o di provare un caso della suite",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "discussione del tester indipendente",
+      "discussioni del Discovery group",
+      "artefatti di altre squadre in concorrenza"
+    ]
+  }
 }

@@ -2,8 +2,8 @@
   "id": "web-designer",
   "nome": "Web designer",
   "nome_en": "Web designer",
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -281,5 +281,78 @@
     "data": null,
     "scadenza": null,
     "suite": "PROFILO.md §9"
+  },
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando progetti o modifichi un colore, un componente o una schermata",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando scegli o cambi un colore, uno sfondo o un contrasto del testo o del controllo",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando un colore è l'unico modo per indicare uno stato",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando disegni una schermata per il telefono o per una larghezza di 320 px",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando disegni un controllo, un bersaglio o il focus visibile",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando scegli la gerarchia tipografica, la spaziatura o la larghezza delle righe",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la fonte di un criterio di contrasto, ridisposizione o preferenza utente",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      },
+      {
+        "quando": "Quando devi ricalcolare i contrasti dopo un cambio di variabile di colore",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI chiede di qualificare il profilo o di provare un caso della suite",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      }
+    ],
+    "mai": []
   }
 }

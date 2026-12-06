@@ -2,8 +2,8 @@
   "id": "frontend-developer",
   "nome": "Frontend developer",
   "nome_en": "Frontend developer",
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -293,5 +293,66 @@
     "data": null,
     "scadenza": null,
     "suite": "PROFILO.md §9"
+  },
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando scrivi o modifichi un componente o una schermata",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando scrivi un componente o un elemento interattivo con tastiera, ruolo o focus",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando un colore, una misura o un testo non viene dalle variabili o dal catalogo",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando un'azione asincrona o un salvataggio aggiorna la schermata",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando misuri le prestazioni percepite o un elemento su telefono",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la fonte di WCAG, WAI-ARIA APG, Core Web Vitals o Media Queries",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI chiede di qualificare il profilo o di provare un caso della suite",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      }
+    ],
+    "mai": []
   }
 }

@@ -2,8 +2,8 @@
   "id": "security-officer",
   "famiglia": "governo",
   "nome": "Security Officer",
-  "versione": "0.5.2",
-  "data": "2026-11-28",
+  "versione": "0.6.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §3 «Context Consistency and Independence» e §7 (blinding), §14 «Applicability gate» nelle due modalità di classificazione, «Risk profile», §14.2 «Running above the qualified level», §12 «Security Report», §14 «Local engines in the informative mode» (motori locali, rifiuti dei modelli), §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -425,5 +425,59 @@
       "oracolo": "rubrica",
       "classe_rischio": true
     }
-  ]
+  ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando il mandato registra la modalità bloccante e devi eseguire il gate o preparare proposte",
+        "leggi": [
+          "Modalità bloccante"
+        ]
+      },
+      {
+        "quando": "Quando il mandato registra la modalità informativa e devi classificare in silenzio e aggiornare il Security Report",
+        "leggi": [
+          "Modalità informativa"
+        ]
+      },
+      {
+        "quando": "Quando valuti un rischio, prepari una proposta o citi la fonte di una risposta",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve un riferimento normativo o il pacchetto d'ingresso del gate",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti chiedono di provare il ruolo con la suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "la discussione del Coordinatore AI, delle Squad e del Discovery group",
+      "i dati personali reali",
+      "ogni file fuori dal §4 e dal pacchetto d'ingresso del gate",
+      "eiraman/abstract/",
+      "eiraman/abstract/LEZIONI.md"
+    ]
+  }
 }

@@ -1,8 +1,8 @@
 {
   "id": "azure-release-engineer",
   "nome": "Release engineer Azure",
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -284,5 +284,42 @@
       "oracolo": "rubrica",
       "classe_rischio": false
     }
-  ]
+  ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando scegli identità, storage, calcolo, rete o backup per un'infrastruttura da rilasciare",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la documentazione Bicep, Azure Backup o Azure Monitor per un rilascio",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti viene assegnata la suite di qualificazione del profilo",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": []
+  }
 }

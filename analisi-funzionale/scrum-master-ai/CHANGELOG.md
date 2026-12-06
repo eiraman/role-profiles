@@ -9,6 +9,14 @@ All notable changes to the Role Profile `scrum-master-ai`, «Scrum Master AI» a
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+Bump: MINOR (0.4.2 to 0.5.0): a field is added to `profilo.json` (VERSIONING.md, section 2.2). Change Request CR-053, reading map per role. The body of `PROFILO.md` does not change. **Local candidate, not released.**
+
+### Added
+
+- Reading map (`lettura` in `profilo.json`, CR-053): what to read at once, what on a given situation, what never.
+
 ## [0.4.2] - 2026-12-05
 
 Bump: PATCH (0.4.1 to 0.4.2). Change Request CR-047, rules 3 and 4. **Local candidate, not released.**

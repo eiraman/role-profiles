@@ -9,6 +9,15 @@ All notable changes to the Role Profile template (`_modello/PROFILO.md` and `_mo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+Reading map per role (Change Request CR-053, work package WP-53A). Bump: MINOR (0.2.2 to 0.3.0): a JSON field is added (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Added (CR-053)
+- `profilo.json`: field `lettura` (reading map: `subito`, `su_evento`, `mai`) with a filled example that is valid for this `PROFILO.md`, checked by `controllore/tools/lettura.py` 0.1.0 (rules R1-R6).
+- `PROFILO.md`: a comment at the end of the file (inside section 10, so that it is not part of the preamble that is always read) explains the map and its rules R1-R7 in a few lines. No section, heading or rule changes.
+- `versione` of `profilo.json` 0.3.0; `data` is 2026-12-06.
+
 ## [0.2.2] - 2026-11-28
 
 Realignment of the template to The Eiraman Guide 1.0.0-rc.7 (candidate; Change Request CR-041, work package WP-41B). Bump: PATCH (0.2.1 to 0.2.2): corrected source references with the same meaning (VERSIONING.md, section 2.2). **Local candidate, not released.**

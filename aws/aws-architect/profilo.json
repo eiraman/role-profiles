@@ -1,8 +1,8 @@
 {
   "id": "aws-architect",
   "nome": "Architetto AWS",
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "medio",
@@ -304,5 +304,48 @@
     "suite": "PROFILO.md §9"
   },
   "nome_en": "AWS architect",
-  "descrizione_breve_en": "Designs AWS solutions with ADRs, dossiers, IaC drafts that are never applied, and monthly estimates per environment."
+  "descrizione_breve_en": "Designs AWS solutions with ADRs, dossiers, IaC drafts that are never applied, and monthly estimates per environment.",
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando devi scegliere tra servizi o architetture alternative e registrare la decisione",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti viene chiesto il costo o la stima mensile di una soluzione o di un ambiente",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando devi citare una fonte ufficiale AWS, una lente o un whitepaper di riferimento",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI ti assegna la suite di qualificazione del profilo",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": []
+  }
 }

@@ -1,6 +1,6 @@
 # Role Profile · Tester funzionale
 
-Versione 0.4.1 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0003: pratiche di test, indipendenza della verifica, ripiego) · Stato: **bozza non qualificata**
+Versione 0.5.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0003: pratiche di test, indipendenza della verifica, ripiego) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 

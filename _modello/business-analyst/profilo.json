@@ -3,8 +3,8 @@
   "famiglia": "_modello",
   "modello_di_istanza": true,
   "nome": "Business Analyst (modello)",
-  "versione": "0.4.1",
-  "data": "2026-11-27",
+  "versione": "0.5.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §3 «Context Consistency and Independence» e §7 (blinding), §8 «Question round», §14 «Classification mode», §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -174,6 +174,45 @@
     "cambi di scopo, Principi o criteri di successo",
     "nuove fonti con dati di terzi (in modalità informativa non per questo solo motivo: vanno nel Security Report, salvo servizi esterni, fornitori, dati fuori dall'organizzazione, accessi o spesa)"
   ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando devi scegliere un metodo di analisi di business o citare la fonte di una competenza",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando cerchi una fonte di settore o un riferimento documentale da consultare",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando devi controllare il tuo comportamento su un caso a risposta nota della suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ti assegnano un task e devi sapere a quale livello di Seniority e con quale deliverable lavori",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "le parti del contesto che la context RACI ti indica come I"
+    ]
+  },
   "qualificazione": {
     "curatore": "Coordinatore AI, Wave DT-01, pacchetto DT-PROFILES",
     "revisore": "da assegnare",

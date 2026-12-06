@@ -2,7 +2,7 @@
 
 > **Sostituito.** Dal 28 novembre 2026 il ruolo è il Manager AI (`../manager-ai/PROFILO.md`, CR-035, proposta del 28/11/2026): onnisciente, vincolato solo da quattro leggi, con la Vista del Manager scritta da lui. Questo profilo resta per la storia dei piloti 1–5 e non si attiva più. `interprete` è alias di `manager-ai` nel dialetto Wire.
 
-Versione 0.5.2 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§4 «AI Manager», §12 «Messages between agents» e «Writing rules») · Stato: **sostituito** dal Manager AI (`../manager-ai/`, CR-035)
+Versione 0.6.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§4 «AI Manager», §12 «Messages between agents» e «Writing rules») · Stato: **sostituito** dal Manager AI (`../manager-ai/`, CR-035)
 
 ## 1. Identità e scopo
 

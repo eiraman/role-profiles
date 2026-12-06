@@ -9,6 +9,16 @@ All notable changes to the Role Profile `revisore-privacy`, «Revisore di privac
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+Bump: MINOR (0.6.1 to 0.7.0): a field is added, no rule is added or changed. Change Request CR-053 (reading map per role), WP-53B. **Local candidate, not released.**
+
+### Added
+- Added (CR-053): reading map (`lettura` in `profilo.json`): what to read at once, what on a given situation, what never. It points to sections of `PROFILO.md` and adds no rule; the text of `PROFILO.md` does not change.
+
+### Changed
+- Version 0.6.1 to 0.7.0, date 6 December 2026 (`PROFILO.md`, `profilo.json`).
+
 ## [0.6.1] - 2026-11-28
 
 Bump: PATCH (0.6.0 to 0.6.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

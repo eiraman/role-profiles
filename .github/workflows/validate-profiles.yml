@@ -8,6 +8,8 @@
 #      tools expect (<registry>/_strumenti/ next to <registry>/_seniority/); _strumenti/ is git-ignored;
 #   3. runs the validator on the profile folders touched by the pull request. A change to _seniority/,
 #      _modello/ or a FAMIGLIA.md file validates every profile it can affect.
+# After the validator, the step "Reading maps (CR-053)" runs controllore/tools/lettura.py (this checkout, standard library
+# only) on every profile folder: the `lettura` field of profilo.json must be valid (rules R1-R6 of CR-053).
 # The organisation deny-list comes from the optional secret EIRAMAN_DENY_PATTERNS (never committed).
 # Updating TOOLS_REF is a reviewed change to this file (CODEOWNERS: devsecops-tooling).
 name: validate-profiles
@@ -113,3 +115,6 @@ jobs:
           PY
           rm -f "$RUNNER_TEMP/deny.local"
           exit $status
+      - name: Reading maps (CR-053)
+        if: always()
+        run: python3 -I controllore/tools/lettura.py --tutti .

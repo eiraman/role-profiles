@@ -2,8 +2,8 @@
   "id": "databricks-ml-engineer",
   "nome": "ML Engineer Databricks",
   "nome_en": "Databricks ML engineer",
-  "versione": "0.4.1",
-  "data": "2026-11-27",
+  "versione": "0.5.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "famiglia": "databricks",
@@ -345,5 +345,42 @@
       "oracolo": "rubrica",
       "classe_rischio": false
     }
-  ]
+  ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando scegli metrica, baseline, insieme di test o giudice per valutare un modello o un agente",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la documentazione Databricks su MLflow, model serving o Lakehouse Monitoring",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI chiede di qualificare il profilo o di provare un caso della suite",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": []
+  }
 }

@@ -4,8 +4,8 @@
   "modello_di_istanza": true,
   "deriva_da": "analisi-funzionale/utente-simulato",
   "nome": "User Persona (modello)",
-  "versione": "0.5.1",
-  "data": "2026-11-27",
+  "versione": "0.6.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §3 «Context Consistency and Independence» e §7 (blinding), §8 «Question round», §14 «Classification mode» e «Local engines in the informative mode» (motori locali, rifiuti dei modelli), §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -195,6 +195,46 @@
     "uso di un ambiente diverso da quello di prova autorizzato",
     "azioni irreversibili su sistemi esterni"
   ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando devi scegliere un metodo per simulare la persona o provare l'applicazione, o citarne la fonte",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando cerchi una fonte o uno scenario da consultare per la persona o per il test",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando devi controllare il tuo comportamento su un caso a risposta nota della suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ti assegnano un task e devi sapere a quale livello di Seniority e con quale deliverable lavori",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "la discussione della Squad",
+      "le parti del contesto che la context RACI ti indica come I"
+    ]
+  },
   "qualificazione": {
     "curatore": "Coordinatore AI, Wave DT-01, pacchetto DT-PROFILES",
     "revisore": "da assegnare",

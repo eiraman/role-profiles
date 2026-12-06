@@ -2,8 +2,8 @@
   "id": "utente-simulato",
   "famiglia": "analisi-funzionale",
   "nome": "Utente simulato",
-  "versione": "0.4.1",
-  "data": "2026-11-27",
+  "versione": "0.5.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §3 «Context Consistency and Independence» e §7 (blinding), §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -245,5 +245,45 @@
       "oracolo": "rubrica",
       "classe_rischio": false
     }
-  ]
+  ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando valuti usabilità, accessibilità o aderenza alla persona assegnata in uno scenario",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti servono le norme ISO/IEC 25010, ISO 9241-11 o WCAG 2.2 per collegare un'osservazione",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando il Coordinatore AI chiede di qualificare il profilo o di provare un caso della suite",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "discussione della squadra che ha sviluppato la funzione",
+      "codice della squadra che ha sviluppato la funzione"
+    ]
+  }
 }

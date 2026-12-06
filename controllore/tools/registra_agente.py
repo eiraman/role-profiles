@@ -25,8 +25,13 @@ Prima che un agente parta (PreToolUse):
      `out`: finché il file di uscita manca l'agente è «in corso»), aggiorna `eiraman/stato.json` (pacchetto con `fase` e
      `avanzamento`, un ruolo una voce di squad, `profili_attivi`) con un blocco esclusivo. Non genera più la Vista (CR-035).
 Un avvio respinto si registra in `eiraman/ambiente.jsonl` (evento `avvio_respinto`, con il motivo): è nello stato per gli agenti.
-La chiusura non si registra: lo strumento Agent ritorna subito («Async agent launched»), l'evento di fine arriverebbe all'avvio.
-Costi e durata li misura `tools/consumi.py` dalle trascrizioni (B3, review del pilota 4).
+La fine di un agente (CR-054, D-054-6) la registra l'hook SubagentStop (stesso script, `claude-settings.json`): scrive in `eiraman/ambiente.jsonl`, accanto all'avvio,
+un evento `fine_agente` con lo stesso `id` dell'esecuzione (`run`), profilo, pacchetto e task, la data e la durata in secondi, così lavoro e attesa si misurano. Non si
+registra al ritorno dello strumento Agent: ritorna subito («Async agent launched»). L'abbinamento alla `run` usa l'intestazione dell'ordine letta dalla trascrizione
+dell'agente (`agent_transcript_path`), altrimenti `agent_type`, e prende la `run` più vecchia senza fine; il campo `abbinamento` dice come è avvenuto. Limiti: dipende dai
+campi che Claude Code passa a SubagentStop (se mancano, l'evento resta senza `id`, con `abbinamento: nessuno`); due run uguali (stesso ruolo, pacchetto e task) insieme si
+abbinano per ordine di avvio; un agente fermato senza che l'hook parta non ha fine registrata. Per ogni evento che si dichiara SubagentStop l'hook non respinge mai e esce con 0; un evento illeggibile che non lo nomina è trattato come un avvio e respinto.
+Costi e durata li misura anche `tools/consumi.py` dalle trascrizioni (B3, review del pilota 4).
 
 Se la cartella `eiraman/` non esiste (progetto non ancora aperto) il controllo non interviene.
 Codici di uscita: 0 consente, 2 respinge (il messaggio su stderr torna all'agente che avvia). Un controllo che si rompe
@@ -34,10 +39,10 @@ respinge: non lascia partire un agente senza registrazione.
 Limiti: non controlla il lavoro che il Coordinatore AI fa da sé né altri modi di avviare agenti (li segnala la Vista,
 dopo); lo strumento Agent non espone lo sforzo di ragionamento: per distinguerlo, il kit genera `.claude/agents/<id>.md`.
 """
-import glob, json, os, re, subprocess, sys
+import collections, glob, json, os, re, subprocess, sys, uuid
 from datetime import datetime, timezone
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # con python3 -I la cartella dello script non è nel percorso
 RUOLI_MODELLO_DIVERSO = ("security-officer", "revisore-ai")      # mai sul motore del Coordinatore AI
 RUOLI_SENZA_PROFILO = {"giudice-k1": None}                       # modello: il primo della scala che nessun membro ha usato (passo.py)
@@ -63,16 +68,38 @@ def registra_respinto(motivi, ruolo, wp, task):
         pass
 
 
-def respingi(motivi, W=None, ruolo="<role-id>", wp="<work-package>", task="<task>"):
+def comando_ordine(prompt, ruolo, wp, task):
+    """Il comando esatto che produce un ordine valido (CR-054, D-054-4). Ruolo, pacchetto e task si leggono dall'ordine respinto, anche se l'intestazione è sbagliata."""
+    p = str(prompt or "")
+    if ruolo == "<role-id>":
+        m = re.search(r"@([a-z0-9-]+)", p)
+        ruolo = m.group(1) if m else ruolo
+    if wp == "<work-package>":
+        m = re.search(r"#(WP-[A-Za-z0-9-]+)", p) or re.search(r"#([A-Za-z0-9][A-Za-z0-9._-]*)", p) or re.search(r"\b(WP-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)", p)
+        wp = m.group(1) if m else wp
+    if task == "<task>":
+        m = re.search(r"\bT:(\S+)", p) or re.search(r"\b(T\d{2})\b", p)
+        task = m.group(1).rstrip(".,;") if m else task
+    extra = ""
+    if re.search(r"(tester|revisore|reviewer)", ruolo) and ruolo not in ("revisore-ai",):
+        extra = " --oggetto <che cosa si rivede> --affermazione \"<che cosa si verifica>\" --contro <file di riferimento>"      # solo per i verificatori di un pacchetto di costruzione (regola 10)
+    return f"python3 tools/passo.py --ordine {ruolo} {wp}" + (f" {task}" if task != "<task>" else "") + extra
+
+
+def respingi(motivi, W=None, ruolo="<role-id>", wp="<work-package>", task="<task>", prompt=""):
     registra_respinto(motivi, ruolo, wp, task)
+    cmd = comando_ordine(prompt, ruolo, wp, task)
     schema = (W or {}).get("schema") or ["@<role-id> coordinator #<work-package> T:<catalog-task-id> W0.2", "OBJ: <goal>", "IN: <role-profile path> ; <other paths>", "OUT: <output paths>", "CRIT: <criteria>", "MUST: <obligation> ; <obligation>", "NEVER: <prohibition> ; <prohibition>"]
     schema = [x.replace("<role-id>", ruolo).replace("<work-package>", wp).replace("<catalog-task-id>", task) for x in schema]
     sys.stderr.write(
         "Avvio dell'agente respinto dal controllo dell'ambiente (Guida §12, «Messages between agents»):\n- "
         + "\n- ".join(motivi) + "\n"
         "Riscrivi l'ordine in Eiraman Wire (role-profiles/_dialetto/WIRE.md): una riga per campo, ogni campo una volta,\n"
-        "in quest'ordine, istruzioni in inglese telegrafico. Schema (python3 tools/passo.py --ordine <ruolo> <work-package> lo compone):\n"
-        + "\n".join(schema) + "\n")
+        "in quest'ordine, istruzioni in inglese telegrafico. Schema:\n"
+        + "\n".join(schema) + "\n"
+        "L'ordine non si scrive a mano (CR-054, D-054-4): lo compone lo strumento, già valido. Esegui questo comando e passa al prompt di Agent il suo output, copiato così com'è,\n"
+        "come prima riga l'intestazione e senza testo prima né dopo:\n    " + cmd + "\n"
+        "(se il pacchetto non è registrato, o la fase non è quella giusta, il comando ti dice che cosa aprire prima.)\n")
     sys.exit(2)
 
 
@@ -124,7 +151,8 @@ def pre(ev, base, eir):
     m = VW.intestazione(prompt, W)
     err = VW.check(prompt, W)
     if m is None:
-        respingi(err, W)
+        prima = prompt.strip("\n").split("\n")[0][:120] if prompt.strip() else "(vuota)"
+        respingi([f"intestazione non valida: la prima riga dell'ordine è «{prima}»; deve essere `@<ruolo> coordinator #<work-package> T:<task> W0.2`, sola sulla riga, senza testo prima"] + [e for e in err if e != "intestazione non valida"], W, prompt=prompt)
     ruolo, wp, task = m.group("a"), m.group("wp"), m.group("task")
     prof, cartella = profilo_del_ruolo(base, ruolo)
     modello = ti.get("model") or ""
@@ -195,7 +223,7 @@ def pre(ev, base, eir):
                 err.append(f"modello «{modello}» già usato da un membro del gruppo: il giudice usa «{scelto}»" if scelto else
                            "nessun modello libero per il giudice: la scelta è un Do del Manager AI (scheda do.md)")
     if err:
-        respingi(err, W, ruolo, wp, task)
+        respingi(err, W, ruolo, wp, task, prompt)
     import passo
     pk2 = passo.pacchetto_costruzione(passo.Stato(base), wp)
     if pk2 and passo.esecutore(base, ruolo):      # regola 6: anche l'ordine scritto a mano fissa l'impronta dei criteri
@@ -203,7 +231,7 @@ def pre(ev, base, eir):
         if cr: passo.scrivi_evento(base, "criteri_fissati", cr, "ambiente")
     t = ora()
     with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
-        f.write(json.dumps({"tipo": "run", "evento": "run", "fonte": "ambiente", "id": ev.get("tool_use_id") or t,
+        f.write(json.dumps({"tipo": "run", "evento": "run", "fonte": "ambiente", "id": ev.get("tool_use_id") or f"{t}-{uuid.uuid4().hex[:8]}",      # senza tool_use_id l'id è unico: due avvii nello stesso secondo non si confondono (CR-054, D-054-6)
                             "data": t, "profilo": ruolo, "versione": (prof or {}).get("versione"), "wp": wp, "task": task,
                             "fuori_catalogo": fuori_catalogo, "modello": modello, "promozione": promozione,
                             "descrizione": ti.get("description") or "", "out": out, "esito": "avviato"}, ensure_ascii=False) + "\n")
@@ -249,15 +277,96 @@ def pre(ev, base, eir):
     return 0
 
 
+def intestazione_della_trascrizione(path):
+    """(ruolo, pacchetto, task) dalla prima riga dell'ordine, primo messaggio utente della trascrizione dell'agente; None se non si legge."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    m = (json.loads(line).get("message") or {})
+                except Exception:
+                    continue
+                if m.get("role") != "user":
+                    continue
+                c = m.get("content")
+                t = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict))
+                h = re.search(r"^@([a-z0-9-]+) [a-z0-9-]+ #(\S+) T:(\S+) W0\.2\s*$", t, re.M)
+                if h:
+                    return h.group(1), h.group(2), h.group(3)
+                if t.strip():
+                    return None
+    except Exception:
+        return None
+    return None
+
+
+def fine(ev, base, eir):
+    """SubagentStop (CR-054, D-054-6): scrive `fine_agente` accanto alla `run` dell'avvio. Non respinge mai."""
+    ap = os.path.join(eir, "ambiente.jsonl")
+    righe = []
+    try:
+        with open(ap, encoding="utf-8") as f:
+            for l in f:
+                try:
+                    righe.append(json.loads(l))
+                except Exception:
+                    pass
+    except OSError:
+        return 0
+    finite = collections.Counter(e.get("id") for e in righe if e.get("evento") == "fine_agente" and e.get("id"))
+    visti, aperte = collections.Counter(), []
+    for e in righe:      # una fine chiude una sola run, anche se due run hanno lo stesso id (registrazioni di versioni precedenti)
+        if e.get("tipo") != "run": continue
+        visti[e.get("id")] += 1
+        if visti[e.get("id")] > finite[e.get("id")]: aperte.append(e)
+    h = intestazione_della_trascrizione(ev.get("agent_transcript_path") or "")
+    tipo = str(ev.get("agent_type") or "")
+    run, come = None, "nessuno"
+    if h:
+        c = [e for e in aperte if (e.get("profilo"), e.get("wp"), e.get("task")) == h]
+        if c:
+            run, come = c[0], "intestazione"
+    if run is None and tipo:
+        c = [e for e in aperte if e.get("profilo") == tipo]
+        if c:
+            run, come = c[0], "tipo_agente"
+    t = ora()
+    d = {"evento": "fine_agente", "fonte": "ambiente", "data": t, "id": (run or {}).get("id"), "profilo": (run or {}).get("profilo") or (h[0] if h else tipo or None),
+         "wp": (run or {}).get("wp") or (h[1] if h else None), "task": (run or {}).get("task") or (h[2] if h else None), "agent_id": ev.get("agent_id"), "abbinamento": come}
+    if run:
+        try:
+            d["durata_s"] = int((datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ") - datetime.strptime(run.get("data"), "%Y-%m-%dT%H:%M:%SZ")).total_seconds())
+        except Exception:
+            pass
+    with open(ap, "a", encoding="utf-8") as f:
+        f.write(json.dumps(d, ensure_ascii=False) + "\n")
+    return 0
+
+
 def main():
     if sys.argv[1:] == ["--version"]:
         print(f"registra_agente.py {__version__}")
         return 0
+    grezzo = sys.stdin.read()
     try:
-        ev = json.load(sys.stdin)
+        ev = json.loads(grezzo)
     except Exception:
+        if "SubagentStop" in grezzo:      # un evento illeggibile che si dichiara SubagentStop non respinge: il codice 2 impedirebbe all'agente di fermarsi
+            sys.stderr.write("fine dell'agente non registrata: evento non leggibile\n")
+            return 0
         sys.stderr.write("Controllo dell'ambiente: evento non leggibile; avvio non consentito.\n")
         return 2
+    if not isinstance(ev, dict):
+        sys.stderr.write("Controllo dell'ambiente: evento non leggibile; avvio non consentito.\n")
+        return 2
+    if ev.get("hook_event_name") == "SubagentStop":      # CR-054, D-054-6: la fine non respinge mai (il codice 2 impedirebbe all'agente di fermarsi)
+        try:
+            base = root()
+            eir = os.path.join(base, "eiraman")
+            return fine(ev, base, eir) if os.path.isdir(eir) else 0
+        except Exception as ex:
+            sys.stderr.write(f"fine dell'agente non registrata ({ex.__class__.__name__}: {ex})\n")
+            return 0
     if ev.get("tool_name") not in ("Agent", "Task"):
         return 0
     base = root()

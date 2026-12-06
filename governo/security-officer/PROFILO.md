@@ -1,6 +1,6 @@
 # Role Profile · Security Officer
 
-Versione 0.5.2 · 28 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0004, RFC 0005) · Stato: **bozza non qualificata**
+Versione 0.6.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0004, RFC 0005) · Stato: **bozza non qualificata**
 
 > **In modalità bloccante: che cosa può fare questo profilo, oggi, al livello 0.** Assegna la classe del progetto. Uno strumento per uso personale, senza dati di altre persone, parte. Uno strumento per colleghi è un livello sopra: può partire solo con una decisione esplicita e registrata del Manager umano, presa sul profilo di rischio di questo ruolo, e lavora su dati di prova o mascherati finché non ci sono tutte le protezioni del livello superiore e l'incarico scritto dell'organizzazione (Guida §14.2, «Running above the qualified level»). Uno strumento per clienti o per il pubblico, e ogni caso escluso dal metodo a qualsiasi livello, non partono, nemmeno per decisione.
 >

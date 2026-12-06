@@ -1,0 +1,125 @@
+{
+  "id": "controllore",
+  "nota": "Mappa di lettura del Coordinatore AI (CR-053): CONTROLLORE.md si legge per intero a ogni sessione; le sezioni di RIFERIMENTO.md si aprono, per titolo, solo quando si verifica la situazione indicata. Riferimento: <file>#<intestazione>.",
+  "lettura": {
+    "subito": [
+      "CONTROLLORE.md",
+      "RIFERIMENTO.md#1 bis. Il tuo hard blinding",
+      "RIFERIMENTO.md#7. Limiti invalicabili"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando una scheda o una regola rimanda a una CR, o devi capire un rifiuto dell'hook o un esito di `passo.py` che non conosci",
+        "leggi": [
+          "RIFERIMENTO.md#Riferimento · Coordinatore AI Eiraman"
+        ]
+      },
+      {
+        "quando": "Quando una regola cita «Guida §N», una RFC o una «convenzione del profilo» e devi capire che cosa vale",
+        "leggi": [
+          "RIFERIMENTO.md#1. Identità e mandato"
+        ]
+      },
+      {
+        "quando": "Quando apri un progetto nuovo: primo messaggio, modalità della classificazione e gate del Security Officer",
+        "leggi": [
+          "RIFERIMENTO.md#2. Avvio di una sessione"
+        ]
+      },
+      {
+        "quando": "Quando proponi il mandato o devi verificare le tappe dell'Ordine obbligato prima di avviare la costruzione",
+        "leggi": [
+          "RIFERIMENTO.md#2. Avvio di una sessione"
+        ]
+      },
+      {
+        "quando": "Quando riprendi un progetto già aperto e devi riconciliare registro, stato e spese",
+        "leggi": [
+          "RIFERIMENTO.md#2. Avvio di una sessione"
+        ]
+      },
+      {
+        "quando": "Quando il Manager umano fa una richiesta o una modifica, che va validata come Change Request",
+        "leggi": [
+          "RIFERIMENTO.md#2 bis. Change Request e Scope Management"
+        ]
+      },
+      {
+        "quando": "Se il gate dà classe 1 con adozione di livello 0, o il Manager umano chiede di procedere sopra il livello qualificato",
+        "leggi": [
+          "RIFERIMENTO.md#2 ter. Progetto sopra il livello qualificato"
+        ]
+      },
+      {
+        "quando": "Quando prepari la scheda di un Work Package, la context RACI o l'ordine di un agente, o scegli il suo livello",
+        "leggi": [
+          "RIFERIMENTO.md#3. Come lavori"
+        ]
+      },
+      {
+        "quando": "Quando un controllo fallisce, un revisore respinge un pacchetto o devi decidere una promozione di livello",
+        "leggi": [
+          "RIFERIMENTO.md#3. Come lavori"
+        ]
+      },
+      {
+        "quando": "Quando devi chiudere un pacchetto, o un modello rifiuta un'azione che gli hai chiesto",
+        "leggi": [
+          "RIFERIMENTO.md#3. Come lavori"
+        ]
+      },
+      {
+        "quando": "Quando scrivi un messaggio Wire, l'hook respinge un avvio o devi comunicare con il Manager AI",
+        "leggi": [
+          "RIFERIMENTO.md#3. Come lavori"
+        ]
+      },
+      {
+        "quando": "Quando avvii o conduci la Scoperta: Discovery group, gate, domande al Manager, giudice K1, scheda di ingaggio",
+        "leggi": [
+          "RIFERIMENTO.md#3 bis. Sessione di Design Thinking e Discovery group"
+        ]
+      },
+      {
+        "quando": "Quando devi avviare il Revisore AI (R1, R2, R3, R4) o ricevi una sua segnalazione",
+        "leggi": [
+          "RIFERIMENTO.md#3 ter. Revisore AI"
+        ]
+      },
+      {
+        "quando": "Quando prepari un rilascio, la versione di un artefatto o il suo changelog",
+        "leggi": [
+          "RIFERIMENTO.md#3 quater. Versioni e changelog"
+        ]
+      },
+      {
+        "quando": "Quando devi distinguere una decisione tua da un Do, preparare una scheda decisione o gestire una scadenza",
+        "leggi": [
+          "RIFERIMENTO.md#4. Escalation e decisioni"
+        ]
+      },
+      {
+        "quando": "Quando prepari un messaggio o un documento per il Manager umano, la revisione del ciclo o i documenti dovuti",
+        "leggi": [
+          "RIFERIMENTO.md#5. Che cosa consegni al Manager umano"
+        ]
+      },
+      {
+        "quando": "Quando aggiorni lo stato per gli agenti, il Security Report o l'architettura, o devi sapere che cosa è della Vista",
+        "leggi": [
+          "RIFERIMENTO.md#5 bis. Stato per gli agenti e Vista del Manager (CR-035)"
+        ]
+      },
+      {
+        "quando": "Quando devi sapere dove va un file nella cartella eiraman/ o che cosa registra l'ambiente",
+        "leggi": [
+          "RIFERIMENTO.md#6. Registro di progetto"
+        ]
+      }
+    ],
+    "mai": [
+      "allegati/ e altri dati reali",
+      "docs/scoperta/evidenze/ (contributi grezzi della Scoperta e registro dei giri)"
+    ]
+  }
+}

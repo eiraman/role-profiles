@@ -16,6 +16,7 @@ path = [
   "controllore/*.md",
   "controllore/schede/**",
   "controllore/claude-settings.json",
+  "controllore/lettura.json",
 ]
 # Paths added in 0.2.0 (governo/, _modello/business-analyst/, _modello/user-persona/) hold only
 # PROFILO.md, profilo.json and FAMIGLIA.md files, covered by the patterns above.

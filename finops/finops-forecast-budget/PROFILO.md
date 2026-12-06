@@ -1,6 +1,6 @@
 # Role Profile · Forecast e budget (FinOps)
 
-Versione 0.4.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (budget di deriva E5 nelle due modalità di classificazione, revisione del ciclo, ripiego) · Stato: **bozza non qualificata**
+Versione 0.5.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (budget di deriva E5 nelle due modalità di classificazione, revisione del ciclo, ripiego) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 

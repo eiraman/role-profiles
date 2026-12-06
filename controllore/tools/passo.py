@@ -51,16 +51,22 @@ Uso:
       evento_revisore]); `posticipa` la rinvia fino a una condizione (`fino_a=<data>` | `finche_manca=<file>` | `finche_non=<evento>`); `ripeti` rifà un task, un ruolo o
       una fase (3, 6, 7 aprono un'altra iterazione; 8 rifà le revisioni) con gli ingressi indicati; `salta` toglie un'azione superflua (ruolo o task, mai un passo).
       `passo.py` la applica a ogni calcolo e scrive il Wire `deroga` per il Coordinatore.
-  python3 tools/passo.py --pacchetto <id> fase=<apertura|scoperta|poc|design|costruzione|consegna> dipende=<id,id…|nessuna> [titolo=…] [avanzamento=…] [wave=…]
-                         [criteri=<file>] [area=<nome>] [prova=si|no]
+  python3 tools/passo.py --pacchetto <id> fase=<apertura|scoperta|poc|design|costruzione|consegna> dipende=<id,id…|nessuna> [file=<percorsi|nessuno>] [titolo=…]
+                         [avanzamento=…] [wave=…] [criteri=<file>] [area=<nome>] [prova=si|no]
       Apre o aggiorna un pacchetto in stato.json con la fase normalizzata (CR-040): la fase non si scrive a mano. I sinonimi comuni (scale, build…) si
       accettano; un nome fuori elenco è rifiutato. Un pacchetto senza fase riconosciuta compare in `agenti.avvisi_pacchetti`. CR-047: `dipende` è obbligatorio
       (regola 2: «nessuna» si dichiara); `criteri` è il file dei criteri di revisione fissato prima della costruzione (regola 6); `area` raggruppa i pacchetti
       per l'insieme di regressione (default: l'id); `prova=si` dichiara una prova di costruzione, che parte solo con la prova di isolamento (regola 8).
-  python3 tools/passo.py --rifiuto <pacchetto> causa="…" regressione=<file in eiraman/regressione/>
+      CR-054 (D-054-1): `file` dichiara i file che il pacchetto scrive (percorsi, cartelle o schemi separati da virgola; `nessuno` è esplicito) ed è obbligatorio quando si
+      apre un pacchetto di costruzione; un pacchetto aperto prima, senza `file`, resta valido («file non dichiarati»: la sovrapposizione non si controlla). Due agenti non
+      scrivono mai sugli stessi file: l'ordine a un esecutore è rifiutato se i suoi file toccano quelli di un pacchetto in corso.
+  python3 tools/passo.py --rifiuto <pacchetto> causa="…" classe="<classe del difetto>" regressione=<file in eiraman/regressione/>
       Registra un difetto respinto dalla revisione (CR-047, regola 7): il difetto diventa una verifica permanente del progetto (il file della regressione è
       obbligatorio) e conta un giro di correzione. Oltre il limite (`limiti.giri_correzione` di stato.json, dal mandato; default 2) il pacchetto è sospeso e `passo.py`
       registra una scelta aperta (`punto=giri_correzione`) per il Manager AI, che può concedere altri giri con `giri=<n>`.
+      CR-054 (D-054-3): `classe` è obbligatoria: la classe del difetto (una frase breve, lo stesso nome per lo stesso difetto), non un caso. Al secondo rifiuto dello stesso
+      pacchetto sulla stessa classe lo strumento dice che l'esecutore cambia approccio e chiede di registrarlo con `--evento approccio_cambiato wp=<id> classe="…" approccio="…"`;
+      senza, l'ordine all'esecutore è rifiutato.
   python3 tools/passo.py --sessione
       Stampa l'identificativo della sessione in corso (da scrivere in eiraman/.sessione-coordinatore: anche dopo un riavvio, come
       primo comando del nuovo Coordinatore; rifiuta l'identificativo del Manager AI).
@@ -82,10 +88,10 @@ consegna. Le scelte riservate (CR-036, D26) non le chiude il Coordinatore: le ch
 (`punto` = scoperta, modello_giudice, mandato, poc, design, tetto…). Si leggono ancora, per i progetti già aperti, i nomi
 precedenti: decisione_scoperta, modello_giudice, mandato_approvato, poc_decisione, approvazione_design. I rapporti del Revisore AI stanno in eiraman/revisore/.
 Il piano della Scoperta è una convenzione del kit, da qualificare."""
-import collections, glob, hashlib, json, math, os, re, subprocess, sys, time
+import collections, fnmatch, glob, hashlib, json, math, os, posixpath, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -108,7 +114,7 @@ EVENTO_REVISORE = {"R1": ("T11", "end of Discovery"), "R2": ("T02", "before the 
 # Punti di controllo che il Coordinatore AI può scrivere (comando `--evento`); nessun altro nome è accettato.
 # Nessun nome di approvazione: le scelte riservate le chiude il Manager AI con `decisione_manager_ai` (CR-036, D26).
 EVENTI = ("avvio_progetto", "modalita_classificazione", "tetto_scoperta", "gate_applicabilita", "gate_scopo_invariato", "esito_giudice",
-          "esito_poc", "controllo_fasi", "consegna")
+          "esito_poc", "controllo_fasi", "consegna", "approccio_cambiato")
 EVENTO_MANAGER_AI = "decisione_manager_ai"
 PUNTI = ("visione", "iterazione_scoperta", "iterazione_poc", "iterazione_design", "giri_correzione", "criteri", "modello_giudice", "mandato", "do", "promozione", "livello", "sopra_livello", "tetto", "tetto_scoperta", "altro")
 LEGACY = {"scoperta": "decisione_scoperta", "modello_giudice": "modello_giudice", "mandato": "mandato_approvato",
@@ -231,6 +237,89 @@ def fase_pacchetto(root, wp, pk=None):
     return FASI_CANONICHE.index(f) if f else None
 
 
+# ---- CR-054: file posseduti da ogni pacchetto, parallelismo come regola, classe del difetto ----
+def _norm_file(x):
+    """Percorso normalizzato (barre normali, `normpath`, senza `./` iniziale e senza `/` finale). Vuoto se resta solo la cartella del progetto."""
+    x = posixpath.normpath(str(x).strip().replace("\\", "/"))
+    return "" if x in (".", "/") else x
+
+
+def file_pacchetto(p):
+    """I file che il pacchetto scrive (CR-054, D-054-1): lista normalizzata, [] se dichiara `nessuno`, None se non li ha dichiarati (pacchetto aperto prima di CR-054)."""
+    v = p.get("file") if isinstance(p, dict) else None
+    return [n for n in (_norm_file(x) for x in v if str(x).strip()) if n] if isinstance(v, list) else None
+
+
+def file_sovrapposti(a, b):
+    """Le coppie di percorsi di `a` e `b` che si toccano, senza distinguere maiuscole: uguali, uno dentro la cartella dell'altro, uno schema che copre l'altro; e, nel dubbio,
+    due schemi che potrebbero coprire lo stesso file (stessa radice prima del primo carattere speciale `* ? [`)."""
+    out = []
+    for x in a:
+        for y in b:
+            xl, yl = x.lower(), y.lower()
+            if xl == yl or xl.startswith(yl + "/") or yl.startswith(xl + "/") or fnmatch.fnmatchcase(xl, yl) or fnmatch.fnmatchcase(yl, xl):
+                out.append(x if xl == yl else f"{x} e {y}"); continue
+            gx, gy = bool(re.search(r"[*?\[]", xl)), bool(re.search(r"[*?\[]", yl))
+            if not (gx or gy): continue
+            sx, sy = re.split(r"[*?\[\]]", xl)[-1], re.split(r"[*?\[\]]", yl)[-1]      # parte letterale dopo l'ultimo carattere speciale
+            if gx and gy:
+                if sx != sy and not sx.endswith(sy) and not sy.endswith(sx) and "/" not in sx + sy: continue      # estensioni diverse: disgiunti
+                px, py = re.split(r"[*?\[]", xl)[0], re.split(r"[*?\[]", yl)[0]
+                if px.startswith(py) or py.startswith(px): out.append(f"{x} e {y} (schemi che possono coprire lo stesso file)")
+            else:      # uno schema e un percorso letterale (che può essere una cartella): si toccano se lo schema copre il percorso o un file dentro di esso
+                pat, lit, suf = (xl, yl, sx) if gx else (yl, xl, sy)
+                if "." in posixpath.basename(lit): continue      # ha un'estensione: è un file, e lo schema non lo copre (già controllato sopra)
+                if "/" in suf:
+                    pp = re.split(r"[*?\[]", pat)[0]
+                    if pp.startswith(lit) or lit.startswith(pp): out.append(f"{x} e {y} (lo schema può coprire la cartella)")
+                elif fnmatch.fnmatchcase(lit + "/x" + suf, pat): out.append(f"{x} e {y} (lo schema può coprire un file dentro)")
+    return out
+
+
+def norm_classe(x):
+    """Nome di classe del difetto: minuscole, senza punteggiatura, spazi normalizzati (CR-054, D-054-3)."""
+    return " ".join(re.sub(r"[^\w\s]", " ", str(x or "").lower()).split())
+
+
+def pacchetti_in_corso(st):
+    return {e.get("wp") for e in st.in_corso if e.get("wp")}
+
+
+def conflitti_file(st, pkg):
+    """[(pacchetto in corso, coppie)] con cui i file di `pkg` si sovrappongono (CR-054, D-054-1: due agenti non scrivono mai sugli stessi file). Un pacchetto senza file
+    dichiarati (aperto prima di CR-054) non si può confrontare: nessun conflitto, e il Coordinatore AI lo legge fra gli avvisi."""
+    mio = file_pacchetto(pkg)
+    if not mio: return []
+    res, in_c = [], pacchetti_in_corso(st)
+    for q in st.pk:
+        if q["id"] == pkg["id"] or q["id"] not in in_c or fase(q) != 3: continue
+        altri = file_pacchetto(q)
+        if altri:
+            s = file_sovrapposti(mio, altri)
+            if s: res.append((q["id"], s))
+    return res
+
+
+def approccio_dovuto(st, wp):
+    """La classe se il pacchetto è stato respinto due volte sulla stessa classe (CR-054, D-054-3) e dopo l'ultimo rifiuto non c'è un `approccio_cambiato`; altrimenti None."""
+    rif = rifiuti(st, wp)
+    if not rif or not rif[-1].get("classe"): return None
+    c = rif[-1]["classe"]
+    if sum(1 for r in rif if norm_classe(r.get("classe")) == norm_classe(c)) < 2: return None
+    idx = max(i for i, e in enumerate(st.reg) if e.get("evento") == "rifiuto_revisione" and e.get("wp") == wp)
+    if any(e.get("evento") == "approccio_cambiato" and e.get("wp") == wp and e.get("approccio") for e in st.reg[idx + 1:]): return None
+    return c
+
+
+def approccio_registrato(st, wp):
+    """Il nuovo approccio registrato dopo il secondo rifiuto sulla stessa classe, se c'è e se vale ancora (nessun rifiuto più recente)."""
+    rif = rifiuti(st, wp)
+    if not rif or not rif[-1].get("classe") or sum(1 for r in rif if norm_classe(r.get("classe")) == norm_classe(rif[-1]["classe"])) < 2: return None
+    idx = max(i for i, e in enumerate(st.reg) if e.get("evento") == "rifiuto_revisione" and e.get("wp") == wp)
+    ap = [e for e in st.reg[idx + 1:] if e.get("evento") == "approccio_cambiato" and e.get("wp") == wp and e.get("approccio")]
+    return ap[-1]["approccio"] if ap else None
+
+
 def cmd_pacchetto(root, pid, campi):
     """Apre o aggiorna un pacchetto in `eiraman/stato.json` con una fase di un elenco chiuso (CR-040). I sinonimi più comuni si normalizzano.
     CR-047: `dipende` è obbligatorio alla prima apertura e dove manca (regola 2); `criteri`, `area` e `prova` sono facoltativi."""
@@ -244,6 +333,7 @@ def cmd_pacchetto(root, pid, campi):
     pk = s.setdefault("pacchetti", [])
     p = next((x for x in pk if isinstance(x, dict) and x.get("id") == pid), None)
     nuovo = p is None
+    if nuovo and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", pid): sys.exit(f"id «{pid}» non ammesso: lettere, cifre, `.`, `_` e `-`, senza `/` né spazi (finisce nel nome dei file e nel comando `--ordine`)")
     if nuovo: p = {"id": pid, "avanzamento": "da fare"}
     if campi.get("dipende") is None and "dipende" not in p and not nuovo and fase(p) in (0, 1, 2):
         print(f"avviso: {pid} è un pacchetto di fase senza `dipende` (CR-047, regola 2): l'aggiornamento prosegue e la dipendenza resta quella di fase (Scoperta, POC, Design); dichiarala con dipende=… se vuoi un'altra")
@@ -272,13 +362,27 @@ def cmd_pacchetto(root, pid, campi):
     if campi.get("prova"):
         if campi["prova"] not in ("si", "no", "sì"): sys.exit("prova=<si|no>")
         p["prova"] = campi["prova"] != "no"
+    if campi.get("file") is not None:      # CR-054, D-054-1: i file che il pacchetto scrive
+        grezzi = [x for x in re.split(r"[,;]", campi["file"]) if x.strip()]
+        fs = [_norm_file(x) if x.strip() != "nessuno" else "nessuno" for x in grezzi]
+        if not fs: sys.exit("file= è vuoto: scrivi i percorsi che il pacchetto scrive (separati da virgola) o «nessuno» se non scrive file")
+        if "" in fs: sys.exit("file: un percorso è vuoto o è la cartella del progetto intera (`./`, `.`): scrivi i percorsi che il pacchetto scrive (CR-054)")
+        if any("{" in x or "}" in x for x in fs): sys.exit("file: le graffe `{a,b}` non sono ammesse (la virgola separa i percorsi): scrivi un percorso per ogni file o cartella (CR-054)")
+        if "nessuno" in fs and len(fs) > 1: sys.exit("file=nessuno non si mescola con altri percorsi")
+        cattivi = [x for x in fs if x != "nessuno" and (x.startswith("/") or x == ".." or x.startswith("../") or x in ("*", "**"))]
+        if cattivi: sys.exit("file: «" + "», «".join(cattivi) + "» non è ammesso: percorsi relativi alla cartella del progetto, mai l'intera cartella (CR-054)")
+        p["file"] = [] if fs == ["nessuno"] else fs
+    elif "file" not in p and FASE[f] == 3:
+        if nuovo or fase(p) != 3: sys.exit(f"manca file=<percorsi|nessuno> (CR-054, D-054-1): ogni pacchetto di costruzione dichiara i file che scrive, così lo strumento fa partire insieme i pacchetti indipendenti e rifiuta due agenti sugli stessi file; se non scrive file, scrivi file=nessuno")
+        print(f"avviso: {pid} non dichiara i file che scrive (CR-054, D-054-1): resta valido, ma la sovrapposizione con gli altri pacchetti non si controlla; dichiarali con file=<percorsi|nessuno>")
     if nuovo: pk.append(p)
     p["fase"] = FASI_CANONICHE[FASE[f]]
     for k in ("titolo", "avanzamento", "wave", "descrizione", "tecnico"):
         if campi.get(k): p[k] = campi[k]
     with open(sp + ".tmp", "w", encoding="utf-8") as fo: json.dump(s, fo, ensure_ascii=False, indent=2)
     os.replace(sp + ".tmp", sp)
-    print(f"pacchetto {pid}: fase «{p['fase']}», dipende " + (", ".join(p["dipende"]) if p.get("dipende") else ("nessuna" if "dipende" in p else "non dichiarato")) + (f", criteri {p['criteri']}" if p.get("criteri") else "") + (", prova di costruzione" if p.get("prova") else ""))
+    print(f"pacchetto {pid}: fase «{p['fase']}», dipende " + (", ".join(p["dipende"]) if p.get("dipende") else ("nessuna" if "dipende" in p else "non dichiarato")) + (f", criteri {p['criteri']}" if p.get("criteri") else "") + (", prova di costruzione" if p.get("prova") else "")
+          + (", file " + (", ".join(p["file"]) if p["file"] else "nessuno") if "file" in p else ", file non dichiarati"))
     return 0
 
 
@@ -434,7 +538,7 @@ def fase_ordine_errore(st, ruolo, wp):
     di costruzione o di consegna, mai su uno di Scoperta, POC o Design (lì salterebbe criteri e prova di isolamento)."""
     if not ruolo_costruzione(st.root, ruolo): return None
     n = fase_pacchetto(st.root, wp, st.pk)
-    apri = f"`python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna> titolo=\"…\"` (poi i criteri di revisione: regola 6)"
+    apri = f"`python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna> file=<percorsi|nessuno> titolo=\"…\"` (poi i criteri di revisione: regola 6)"
     if n is None:
         if any(p["id"] == wp for p in st.pk):
             return f"il pacchetto {wp} ha in stato.json la fase «{next(p for p in st.pk if p['id'] == wp).get('fase')}», non riconosciuta: aggiornala con {apri} prima di avviare un ruolo di costruzione"
@@ -613,7 +717,7 @@ def controlli_pacchetto(st, pkg, ruolo, prompt=None):
     r, wp, err = st.root, pkg["id"], []
     if esecutore(r, ruolo):
         if "dipende" not in pkg:
-            err.append(f"{wp}: manca `dipende` (regola 2): `python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna>`")
+            err.append(f"{wp}: manca `dipende` (regola 2): `python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna> file=<percorsi|nessuno>`")
         c = pkg.get("criteri")
         if not c:
             err.append(f"{wp}: mancano i criteri di revisione fissati prima della costruzione (regola 6): scrivili in eiraman/criteri/{wp}.md (sezioni «Che cosa si guarda», «Passa o non passa», «Esempi») "
@@ -627,6 +731,13 @@ def controlli_pacchetto(st, pkg, ruolo, prompt=None):
                                f"Apri la scelta: `python3 tools/passo.py --scelta \"<perché cambiano i criteri>\" <file del messaggio> punto=criteri wp={wp} allegato={c} alternative=\"A: …| B: …\" stima=\"<stima>\"`; se il Manager AI approva, la sua decisione porta `criteri=approvati` (`--evento decisione_manager_ai id=<S-…> scelta=\"…\" legge=<N> criteri=approvati`) e l'impronta si registra di nuovo; se non approva, o non porta `criteri=approvati`, ripristina il file dei criteri come era alla registrazione")
                 if prompt is not None and c not in [x.strip() for x in next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "").split(";")]: err.append(f"l'ordine non porta i criteri di revisione: aggiungi {c} in IN (regola 6)")
         if pkg.get("prova"): err += isolamento_errori(r, wp)
+        for q, sv in conflitti_file(st, pkg):      # CR-054, D-054-1: due agenti non scrivono mai sugli stessi file
+            err.append(f"{wp}: i file si sovrappongono a quelli di {q}, in corso ({'; '.join(sv[:3])}): due agenti non scrivono mai sugli stessi file (CR-054, D-054-1). "
+                       f"Avvia {wp} dopo la consegna di {q}, oppure correggi `file=` di uno dei due con `python3 tools/passo.py --pacchetto <id> fase=costruzione file=<percorsi|nessuno>`")
+        cl = approccio_dovuto(st, wp)
+        if cl:      # CR-054, D-054-3: secondo rifiuto sulla stessa classe, l'esecutore cambia approccio
+            err.append(f"{wp}: secondo rifiuto sulla stessa classe di difetto «{cl}»: l'esecutore cambia approccio, non aggiunge un'altra toppa (CR-054, D-054-3). "
+                       f"Registra il nuovo approccio: `python3 tools/passo.py --evento approccio_cambiato wp={wp} classe=\"{cl}\" approccio=\"<il nuovo approccio, una frase>\"`")
         _, eg = giri_base(st)
         if eg: err.append(eg)
         if any(x.get("punto") == "giri_correzione" and x.get("wp") == wp for x in st.scelte_aperte()):
@@ -822,6 +933,7 @@ class Stato:
         self.dom = jl(os.path.join(self.eir, "domande.jsonl"))
         self.pk = [p for p in (self.s.get("pacchetti") or []) if isinstance(p, dict) and p.get("id")]
         self.lavoro_libero = False
+        self.pronte_costr = []  # CR-054: pacchetti di costruzione con un avvio pronto (esecutore o correzione): `analizza` li tratta come avvii pronti (ESEGUI anche con agenti in corso)
         self.auto = []          # azioni di registrazione che `passo.py` esegue da solo (CR-038): scelte aperte, criteri
         self.avvisi = []        # CR-047: ciò che manca ai pacchetti e alle fasi già superate (abstract, dipende, criteri): non ferma il lavoro, dice che cosa aggiungere
         global _ST
@@ -1036,6 +1148,36 @@ class Stato:
         return (m[-1].get("modalita") if m else None) or self.s.get("modalita")
 
 
+def costruzione_pronta(st, aperti, sosp):
+    """(pronti, attese, avanza) dei pacchetti di costruzione non chiusi (CR-054, D-054-1 e D-054-2). `pronti`: [(pacchetto, tipo, nota)] che si possono avviare adesso, tutti
+    nello stesso turno: mai avviato (tipo «costruzione») o respinto dopo l'ultima esecuzione (tipo «correzione»), dipendenze chiuse, controlli di `--ordine` superati, file
+    disgiunti da quelli dei pacchetti in corso e dei pacchetti già scelti. `attese`: [(id, motivo)] che non partono ancora. `avanza`: pacchetti con la candidata consegnata e
+    nessuna verifica avviata, per cui il Coordinatore AI avvia insieme tutti i verificatori (D-054-2); non fanno ESEGUI: la revisione è a campione."""
+    ids_aperti = {p["id"] for p in aperti}
+    in_c = pacchetti_in_corso(st)
+    pronti, attese, avanza, scelti = [], [], [], []
+    for p in aperti:
+        pid = p["id"]
+        if pid in sosp or pid in in_c: continue
+        mie = [e for e in st.runs if e.get("wp") == pid]
+        data_esec = max((str(e.get("data")) for e in mie if esecutore(st.root, e.get("profilo"))), default="")
+        rif = rifiuti(st, pid)
+        correzione = bool(mie) and bool(rif) and str(rif[-1].get("data")) >= data_esec
+        if mie and not correzione:
+            if data_esec and not any(verificatore_costruzione(e.get("profilo")) and str(e.get("data")) > data_esec for e in mie): avanza.append(pid)
+            continue
+        aperte_dip = [d for d in (p.get("dipende") or []) if d in ids_aperti]
+        if aperte_dip: attese.append((pid, "dipende da " + ", ".join(aperte_dip) + " (non chiusi)")); continue
+        err = controlli_pacchetto(st, p, "developer")
+        if err: attese.append((pid, re.sub(r"^" + re.escape(pid) + r":\s*", "", err[0]))); continue
+        mio = file_pacchetto(p)
+        qq = next(((q, file_sovrapposti(mio, file_pacchetto(q) or [])) for q in scelti if mio and file_sovrapposti(mio, file_pacchetto(q) or [])), None)
+        if qq: attese.append((pid, f"file in comune con {qq[0]['id']}, che parte adesso ({'; '.join(qq[1][:2])}): parte dopo la sua consegna")); continue
+        pronti.append((p, "correzione" if correzione else "costruzione", "" if mio is not None else "file non dichiarati: sovrapposizioni non controllabili"))
+        scelti.append(p)
+    return pronti, attese, avanza
+
+
 def passo(st):
     """Ritorna (n, nome, scheda, mancante, avvii, extra) del primo passo non chiuso; n = 10 quando tutto è chiuso.
     avvii: lista di Avvio, i lavori indipendenti pronti (quelli già in corso li toglie `analizza`)."""
@@ -1206,6 +1348,12 @@ def passo(st):
             return 7, "Design e planning", scheda(r, "design.md"), f"abstract del Design ({DIR_ABSTRACT}/{wpd}.md)", \
                 [A("scrum-master-ai", "T08", "handover abstract of the Design", wpd, giro="abstract", ins=["eiraman/mandato.md", calc_out("scrum-master-ai", wpd, "T09", "staffing%d" % kd)] + [calc_out(ru, wpd, ta, "giro%d" % kd) for ru, ta in (("analista-funzionale", "T06"), ("ux-designer", "T02"))])], \
                 ["Abstract del Design mancante o incompleto (regola 4): " + "; ".join(ab_d[:3])]
+    return passo_costruzione(st)
+
+
+def passo_costruzione(st):
+    """Passi 8 e 9 (costruzione, chiusura della Wave, revisione del ciclo, consegna): stessa uscita di `passo`; separata da CR-054 per provarla da sola."""
+    r = st.root
     cos = st.wp_fase(3)
     if not file_con_prefisso(r, "revisore", "R2"):      # il controllo delle fasi 2-7 lo fa il passo stesso: se siamo qui sono chiuse
         return 8, "Costruzione", scheda(r, "costruzione.md"), "rapporto eiraman/revisore/R2-…", [A("revisore-ai", "T02", "R2: before the first construction package", "WP-R2", evento="R2")], []
@@ -1221,7 +1369,8 @@ def passo(st):
         if legacy(p) and (ab_err[p["id"]] or pr_err.get(p["id"])):
             st.avvisi.append(f"{p['id']}: chiuso prima di CR-047 senza " + ("abstract valido" if ab_err[p["id"]] else "prova di isolamento") + " (regole 3 e 8): resta chiuso; " + (ab_err[p["id"]] or pr_err[p["id"]])[0][:110])
     for p in cos:      # pacchetti da aggiornare per CR-047: dicono che cosa aggiungere, non bloccano ciò che è già chiuso
-        if not chiuso(p) and "dipende" not in p: st.avvisi.append(f"{p['id']}: manca `dipende` (regola 2): `python3 tools/passo.py --pacchetto {p['id']} fase=costruzione dipende=<id,id…|nessuna>`")
+        if not chiuso(p) and "dipende" not in p: st.avvisi.append(f"{p['id']}: manca `dipende` (regola 2): `python3 tools/passo.py --pacchetto {p['id']} fase=costruzione dipende=<id,id…|nessuna> file=<percorsi|nessuno>`")
+        if not chiuso(p) and file_pacchetto(p) is None: st.avvisi.append(f"{p['id']}: file non dichiarati (CR-054): `--pacchetto {p['id']} fase=costruzione file=<percorsi|nessuno>`; senza, la sovrapposizione con altri pacchetti non si controlla")
         if not chiuso(p) and not p.get("criteri"): st.avvisi.append(f"{p['id']}: mancano i criteri di revisione (regola 6): `--pacchetto {p['id']} fase=costruzione criteri=eiraman/criteri/{p['id']}.md`")
     sosp = {x.get("wp") for x in st.scelte_aperte() if x.get("wp")}
     st.lavoro_libero = any(p["id"] not in sosp for p in aperti)     # un pacchetto sospeso da una scelta aperta non ferma gli altri (CR-036)
@@ -1233,8 +1382,26 @@ def passo(st):
                       f"abstract {'sì' if not ab_err[p['id']] else 'no: ' + ab_err[p['id']][0][:110]}"
                       + (f", prova di isolamento: {pr_err[p['id']][0][:90]}" if pr_err.get(p["id"]) else "") + f", stato {p.get('tecnico') or '?'}"
                       + (", sospeso: scelta aperta per il Manager AI" if p["id"] in sosp else ""))
-        if not cos: ex.append("Nessun pacchetto di costruzione in stato.json: aprilo con `python3 tools/passo.py --pacchetto <id> fase=costruzione dipende=<id,id…|nessuna> titolo=\"…\"` (poi `wave=W1` se serve).")
-        return 8, "Costruzione, un pacchetto alla volta", scheda(r, "costruzione.md") + ", " + scheda(r, "revisione.md"), \
+        if not cos: ex.append("Nessun pacchetto di costruzione in stato.json: aprilo con `python3 tools/passo.py --pacchetto <id> fase=costruzione dipende=<id,id…|nessuna> file=<percorsi|nessuno> titolo=\"…\"` (poi `wave=W1` se serve).")
+        pronti, attese, avanza = costruzione_pronta(st, [p for p in aperti], sosp)      # CR-054, D-054-1: i pacchetti pronti partono tutti nello stesso turno
+        _, _, frac_t = st.budget()
+        if (frac_t is not None and frac_t >= 1) or any(str(d.get("passo")) == "8" for d in st.posticipate()):
+            pronti, attese, avanza = [], [], []      # tetto raggiunto (Guida §8, «Wave»: nessun avvio) o azione del passo posticipata dal Manager AI (deroga `posticipa`): niente elenco e niente invito
+        st.pronte_costr = [p["id"] for p, _, _ in pronti]
+        pre = []
+        for d in st.posticipate():      # una deroga `posticipa` su un ruolo o un task (senza `passo`) non toglie l'elenco: avvisa quale avvio non va fatto
+            if not d.get("passo") and (d.get("ruolo") or d.get("task")) and pronti:
+                pre.append(f"Deroga {d.get('id')} (posticipa) attiva su " + ", ".join(f"{k} {d[k]}" for k in ("ruolo", "task") if d.get(k)) + ": non avviare quel ruolo o task finché dura")
+        if pronti:
+            pre.append(f"PACCHETTI PRONTI ({len(pronti)}): avviali TUTTI in questo turno, con più chiamate Agent in un solo messaggio (Guida §8, «Parallelism»; capacità e tetto permettendo):")
+            for p, tipo, nota in pronti[:4]:
+                pre.append(f"  {p['id']} · {tipo}" + ("" if file_pacchetto(p) is None else " · file " + (', '.join(file_pacchetto(p)) or 'nessuno')) + (f" · {nota}" if nota else "") + f" → python3 tools/passo.py --ordine <esecutore> {p['id']}")
+            if len(pronti) > 4: pre.append(f"  … e altri {len(pronti) - 4}")
+        for i, m in attese[:4]: pre.append(f"Non pronto {i}: {m}")      # mai tagliato: contiene il comando da eseguire
+        if len(attese) > 4: pre.append(f"… e altri {len(attese) - 4} pacchetti non pronti (stato dei pacchetti sotto)")
+        if avanza: pre.append("Candidata consegnata, nessuna verifica avviata: " + ", ".join(avanza[:4]) + " → avvia insieme tutti i verificatori e i tester di ciascuna candidata, ognuno nel suo contesto; i rilievi tornano all'esecutore in UN solo giro (revisione.md)")
+        ex = pre + ex[:6]
+        return 8, "Costruzione, i pacchetti pronti in parallelo", scheda(r, "costruzione.md") + ", " + scheda(r, "revisione.md"), \
             f"{len(aperti)} pacchetti non chiusi su prova" if cos else "pacchetti di costruzione", [], ex
     av = []
     for w in sorted({str(p.get("wave")) for p in cos}):
@@ -1372,7 +1539,7 @@ def analizza(root):
     avvii = [a for a in avvii if a.out not in in_corso_out]            # già partiti: non si avviano due volte
     tetto, speso, frac = st.budget()
     stop = frac is not None and frac >= 1
-    if stop: avvii = []                                                  # tetto raggiunto: nessun avvio (Guida §8, «Wave»)
+    if stop: avvii = []; st.pronte_costr = []                            # tetto raggiunto: nessun avvio (Guida §8, «Wave»), nemmeno dei pacchetti di costruzione pronti
     ap = st.aperte_valide(n)
     sv = st.scelte_valide(n)
     if n == 10: esito = "FINE"
@@ -1380,7 +1547,7 @@ def analizza(root):
         tt = [x for x in st.scelte_aperte() if x.get("punto") == "tetto"]
         esito = ("ATTESA decisione del Manager AI sul tetto: " + ", ".join(str(x.get("id")) for x in tt) if tt else
                  "ESEGUI: tetto raggiunto, nessun avvio: registra la scelta `--scelta … punto=tetto` (alternative, stima) per il Manager AI; il turno non finisce prima")
-    elif avvii: esito = "ESEGUI"          # lavoro indipendente pronto: una domanda aperta non lo ferma (Guida §5)
+    elif avvii or st.pronte_costr: esito = "ESEGUI"          # lavoro indipendente pronto: una domanda aperta non lo ferma (Guida §5); CR-054: né un agente in corso
     elif st.in_corso: esito = "ATTESA consegna di: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso}))
     elif ap: esito = "ATTESA risposta del Manager a: " + "; ".join(str(d.get("id") or d.get("testo") or "?")[:40] for d in ap[:3])
     elif sv and not st.lavoro_libero: esito = "ATTESA decisione del Manager AI su: " + "; ".join(f"{x.get('id')} {x.get('punto')}" for x in sv[:3])
@@ -1411,7 +1578,7 @@ def stampa(root):
     if s: o.append(f"Stalli su questo passo: {s}")
     if a["manca"]: o.append("Punto di controllo mancante: " + a["manca"])
     if a["avvii"]:
-        o.append("Avvii pronti (indipendenti fra loro: puoi avviarli insieme):")
+        o.append(f"Avvii pronti ({len(a['avvii'])}, indipendenti fra loro): avviali TUTTI in questo turno, con più chiamate Agent in un solo messaggio (CR-054):")
         for i, av in enumerate(a["avvii"][:12], 1):
             prof, _ = trova_profilo(root, av.ruolo)
             liv, mod, eff = modello_del_ruolo(root, prof) if prof else ("?", None, None)
@@ -1419,7 +1586,7 @@ def stampa(root):
             o.append(f"  {i}. {av.ruolo} {av.task} · {av.desc} · {liv} {mod or 'modello da Do'}{('/' + eff) if eff else ''}")
             o.append(f"     {comando_ordine(av)}")
         if len(a["avvii"]) > 12: o.append(f"  … e altri {len(a['avvii']) - 12}")
-    o += a["extra"][:8]
+    o += a["extra"][:18]
     o += [f"Da completare: {x}" for x in a["avvisi"][:6]] + ([f"… e altri {len(a['avvisi']) - 6} avvisi (stato.json, agenti.avvisi_pacchetti)"] if len(a["avvisi"]) > 6 else [])      # CR-047: tutti gli avvisi, o quanti restano nascosti
     ap = st.aperte_valide(a["n"])
     o.append("Domande aperte al Manager: " + (str(len(ap)) if ap else "nessuna"))
@@ -1484,7 +1651,13 @@ def scrivi_motori(root, st, wp, ids):
 
 def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=None):
     import valida_wire as VW
+    for nome_, v_ in (("ruolo", ruolo), ("work-package", wp), ("task", task), ("--giro", giro)):      # finiscono nel nome di un file: niente `/`, `..` né spazi
+        if v_ is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", str(v_)): sys.exit(f"{nome_} «{v_}» non è ammesso: lettere, cifre, `.`, `_` e `-`, senza `/` né spazi")
     st = Stato(root)
+    _, _, frac_ = st.budget()
+    if frac_ is not None and frac_ >= 1 and not (evento or "").startswith("RS"):      # come l'hook: tetto raggiunto, nessun avvio in nessun passo (CR-036)
+        t_, sp_, _ = st.budget()
+        sys.exit(f"ordine non pronto: tetto di spesa raggiunto ({sp_:.2f} su {t_:.2f}): nessun avvio, in nessun passo (Guida §8, «Wave»). Registra `python3 tools/passo.py --scelta … punto=tetto` per il Manager AI")
     prof, cart = trova_profilo(root, ruolo)
     if prof is None and ruolo != JUD:
         sys.exit(f"«{ruolo}» non è l'id di un Role Profile del registro")
@@ -1574,7 +1747,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         if md: must += f" ; classification mode: {md}"
     if not ab_giro and not da_evento:
         if pc is not None and "dipende" not in pc:
-            sys.exit(f"ordine non pronto (regola 2): {wp} non dichiara `dipende`: `python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna>`")
+            sys.exit(f"ordine non pronto (regola 2): {wp} non dichiara `dipende`: `python3 tools/passo.py --pacchetto {wp} fase=costruzione dipende=<id,id…|nessuna> file=<percorsi|nessuno>`")
         dip, dichiarate = dipendenze(st, wp, pkg)
         manca = []
         for d in dip:      # regola 1: l'abstract di ogni pacchetto da cui dipende il nuovo pacchetto entra in IN da solo
@@ -1594,6 +1767,9 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         if pkg.get("prova"): ins.append(isolamento_file(wp))
         rif = rifiuti(st, wp)
         if rif: crit += " ; fix the cause of the last rejection: " + pulisci(rif[-1].get("causa"))[:150]      # l'esecutore riceve la causa, non l'elenco dei casi (regola 6)
+        if rif and rif[-1].get("classe"): crit += " ; fix the whole defect class, not one case: " + pulisci(rif[-1]["classe"])[:80]      # CR-054, D-054-3
+        ap_ = approccio_registrato(st, wp)
+        if ap_: crit += " ; change approach, do not patch again: " + pulisci(ap_)[:200]      # CR-054, D-054-3: secondo rifiuto sulla stessa classe
     if not ab_giro and not da_evento and senza_blinding(root, ruolo, wp, st.pk) and os.path.isfile(os.path.join(root, LEZIONI)) and os.path.getsize(os.path.join(root, LEZIONI)) > 0:
         ins.append(LEZIONI); crit += f" ; apply the lessons in {LEZIONI}"      # regola 5: a ogni ruolo che non è sotto hard blinding o independent context
     if verificatore_costruzione(ruolo) and costr:
@@ -1609,7 +1785,31 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         ins += reg_
         crit += " ; add undisclosed cases of your own ; run at least one negative control" + (" ; run every regression check listed in IN" if reg_ else "")
         never += " ; do not give the builder the list of test cases, only the cause of a rejection"
+        must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
     ins += list(extra_in)
+    rel_let = None      # CR-053: la mappa di lettura del ruolo, dopo gli ingressi. Wire ammette solo righe `CHIAVE: valore` (valida_wire.py): il blocco XML a più righe sta in un file, citato in IN
+    if prof:
+        blocco = ""
+        try:
+            import lettura      # facoltativo: senza il modulo, o per un profilo senza `lettura`, l'ordine è quello di prima
+            blocco = lettura.blocco_lettura(prof, cart) or ""
+        except ImportError:
+            if prof.get("lettura"): sys.stderr.write("ATTENZIONE: manca tools/lettura.py (CR-053): il profilo ha una mappa di lettura ma l'ordine non la porta. Copia lettura.py in tools/ (AVVIO.md, elenco degli strumenti)\n")
+        except Exception as ex_:
+            sys.stderr.write(f"mappa di lettura non aggiunta ({ex_.__class__.__name__}: {ex_})\n")
+        if blocco.strip():
+            rel_let = f"eiraman/lettura/{wp}-{ruolo}-{giro or task}.md"      # non in evidenze/: lì un file col nome del pacchetto conta come ricevuta
+            coda = blocco.rsplit("</lettura>", 1)[-1].strip() if "</lettura>" in blocco else ""
+            try:
+                os.makedirs(os.path.join(root, "eiraman", "lettura"), exist_ok=True)
+                with open(os.path.join(root, rel_let), "w", encoding="utf-8") as f_:
+                    f_.write(blocco.rstrip("\n") + "\n" + ("" if coda else "\nRead now only the sections under subito; open a section under su_evento when its situation occurs; never open what is under mai.\n"))
+            except OSError as ex_:
+                sys.exit(f"ordine non pronto: non riesco a scrivere la mappa di lettura {rel_let} ({ex_.strerror or ex_.__class__.__name__}): controlla i permessi di eiraman/lettura/")
+            ins.append(rel_let)
+            clausola = f"read the reading map {rel_let} first: now only what is under subito"
+            if "read PROFILO.md first" in must: must = must.replace("read PROFILO.md first", clausola, 1)      # la mappa sostituisce la prima clausola: una sola istruzione di lettura
+            elif len(must) + len(clausola) + 3 <= 800: must += " ; " + clausola
     if not senza_blinding(root, ruolo, wp, st.pk):      # regola 5: hard blinding e independent context non ricevono mai il registro delle lezioni (nemmeno da una cartella o da un indice)
         x = cita_lezioni(root, ins)
         if x: sys.exit(f"ordine non valido (regola 5): «{x}» porta a {LEZIONI}, che {ruolo} non riceve (hard blinding, independent context). Il blinding è dell'ordine: nessun hook limita le letture")
@@ -1617,7 +1817,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         if x: sys.exit(f"ordine non valido (regola 1, D1): «{x}» è un abstract di lavoro, che {ruolo} non riceve: un ruolo sotto hard blinding o independent context riceve solo i file di prodotto citati nel campo ART della dipendenza")
     ins = list(dict.fromkeys(ins))
     if len("IN: " + " ; ".join(ins)) > 2300:      # oltre il tetto del campo IN: un file indice con tutti gli ingressi (CR-038)
-        fisse = [i for i in ins if i.startswith("role-profiles/") or i == "richiesta.md" or i in fissi]
+        fisse = [i for i in ins if i.startswith("role-profiles/") or i == "richiesta.md" or i in fissi or i == rel_let]
         idx = f"eiraman/evidenze/{wp}-ingressi-{ruolo}-{giro or task}.md"
         os.makedirs(os.path.join(root, "eiraman", "evidenze"), exist_ok=True)
         with open(os.path.join(root, idx), "w", encoding="utf-8") as f:
@@ -1669,6 +1869,15 @@ def cmd_evento(root, a):
         fonte = decisione_manager_ai(root, campi)
     if a[0] == "tetto_scoperta" and not (campi.get("tetto") and campi.get("stima")):
         sys.exit("tetto_scoperta: serve tetto=<euro e giorni, non inferiore alla stima> stima=<la stima di passo.py>; lo scrivi tu, non è un'approvazione (CR-036)")
+    if a[0] == "approccio_cambiato":      # CR-054, D-054-3
+        st_ = Stato(root)
+        if not (campi.get("wp") and campi.get("classe") and campi.get("approccio")): sys.exit("approccio_cambiato: serve wp=<pacchetto> classe=\"<la classe respinta due volte>\" approccio=\"<il nuovo approccio, una frase>\"")
+        if not rifiuti(st_, campi["wp"]): sys.exit(f"approccio_cambiato: {campi['wp']} non ha rifiuti registrati con `--rifiuto`")
+        if approccio_dovuto(st_, campi["wp"]) is None: sys.exit(f"approccio_cambiato: {campi['wp']} non ha un secondo rifiuto sulla stessa classe senza approccio registrato: non serve")
+        if norm_classe(campi["classe"]) != norm_classe(approccio_dovuto(st_, campi["wp"])): sys.exit(f"approccio_cambiato: la classe è «{approccio_dovuto(st_, campi['wp'])}»")
+        ea = causa_errori(root, campi["approccio"], "eiraman/regressione/.nessuno")
+        if ea: sys.exit("approccio non ammesso (una frase, senza casi di prova): " + "; ".join(ea))
+        campi["classe"] = norm_classe(campi["classe"])
     if a[0] == "esito_giudice" and campi.get("esito") not in ESITI_GIUDICE + ("superato", "non_superato"): sys.exit("esito_giudice: serve esito=<" + "|".join(ESITI_GIUDICE) + ">")
     scrivi_evento(root, a[0], campi, fonte)
     print(f"evento {a[0]} scritto in eiraman/registro.jsonl")
@@ -1863,6 +2072,12 @@ def cmd_rifiuto(root, wp, campi):
     pkg = next((p for p in st.pk if p["id"] == wp), None)
     if pkg is None: sys.exit(f"{wp} non è un pacchetto di stato.json")
     if not campi.get("causa"): sys.exit("serve causa=\"…\": la causa del rifiuto; l'esecutore riceve la causa, non l'elenco dei casi di prova (regola 6)")
+    classe_grezza = str(campi.get("classe") or "")
+    classe = norm_classe(classe_grezza)      # CR-054, D-054-3: la classe del difetto, non un caso; minuscole, senza punteggiatura
+    if not classe: sys.exit("serve classe=\"<classe del difetto>\" (CR-054, D-054-3): il rifiuto dice la classe del difetto e ogni variante che il revisore ha trovato, non un caso solo. "
+                            "Una frase breve; lo stesso nome per lo stesso difetto (lo strumento confronta i nomi alla lettera). Classi già respinte su questo pacchetto: "
+                            + (", ".join(sorted({f'«{r["classe"]}»' for r in rifiuti(st, wp) if r.get("classe")})) or "nessuna"))
+    if len(classe) > 80 or re.search(r"[;!~^\n]", classe_grezza): sys.exit("classe: una frase breve (al massimo 80 caratteri, senza «;» né «!»)")
     reg = str(campi.get("regressione") or "").replace(os.sep, "/")
     if not (reg.startswith(DIR_REGRESSIONE + "/") and ".." not in reg.split("/") and os.path.isfile(os.path.join(root, reg)) and os.path.getsize(os.path.join(root, reg)) > 0):
         sys.exit(f"serve regressione=<file non vuoto in {DIR_REGRESSIONE}/>: ogni difetto respinto diventa una verifica permanente del progetto (regola 7), che il verificatore esegue a ogni revisione della stessa area")
@@ -1871,10 +2086,18 @@ def cmd_rifiuto(root, wp, campi):
     eg = giri_base(st)[1]
     if eg: sys.exit(eg)
     n = len(rifiuti(st, wp)) + 1
-    scrivi_evento(root, "rifiuto_revisione", {"wp": wp, "giro": n, "causa": campi["causa"], "regressione": reg, "area": pkg.get("area") or wp})
+    stessa = sum(1 for r in rifiuti(st, wp) if norm_classe(r.get("classe")) == classe)      # rifiuti precedenti sulla stessa classe
+    note_classi = sorted({norm_classe(r["classe"]) for r in rifiuti(st, wp) if r.get("classe")})
+    if note_classi and classe not in note_classi:
+        print(f"Nuova classe «{classe}» su {wp}, che ha già respinto: " + ", ".join(f"«{c}»" for c in note_classi) + ". Se è lo stesso difetto, riusa il nome già registrato: il secondo rifiuto sulla stessa classe fa cambiare approccio all'esecutore")
+    scrivi_evento(root, "rifiuto_revisione", {"wp": wp, "giro": n, "causa": campi["causa"], "classe": classe, "regressione": reg, "area": pkg.get("area") or wp})
     lim = limite_giri(st, wp)
+    if stessa >= 1:      # CR-054, D-054-3: al secondo rifiuto sulla stessa classe l'esecutore cambia approccio
+        print(f"ATTENZIONE: {stessa + 1}° rifiuto di {wp} sulla stessa classe di difetto «{classe}»: l'esecutore deve cambiare approccio, non aggiungere un'altra toppa. "
+              f"Registra il nuovo approccio prima di riavviarlo: `python3 tools/passo.py --evento approccio_cambiato wp={wp} classe=\"{classe}\" approccio=\"<il nuovo approccio, una frase>\"` "
+              "(senza, l'ordine all'esecutore è rifiutato). Il suo ordine porta la classe da correggere per intero")
     if n <= lim:
-        print(f"rifiuto {n} del pacchetto {wp} registrato: giro di correzione {n} di {lim}; assegna la correzione alla Squad (`revisione.md`, punto 4). La verifica {reg} resta nell'insieme di regressione")
+        print(f"rifiuto {n} del pacchetto {wp} registrato (classe «{classe}»): giro di correzione {n} di {lim}; assegna la correzione alla Squad (`revisione.md`, punto 4). La verifica {reg} resta nell'insieme di regressione")
         return 0
     if not any(x.get("punto") == "giri_correzione" and x.get("wp") == wp for x in st.scelte_aperte()):
         d = _scrivi_scelta(root, st, f"Pacchetto {wp}: {lim} giri di correzione esauriti e la revisione respinge ancora (causa: {campi['causa'][:120]})", prossimo_wire(root),

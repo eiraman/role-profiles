@@ -33,3 +33,10 @@ Casi a risposta nota che il profilo deve superare. Per ogni caso: situazione, co
 <!-- catalogo:inizio -->
 Tabella generata da `_strumenti/attiva_profilo.py --scrivi-catalogo` a partire dal campo `catalogo` di profilo.json e dalla mappa `_seniority/seniority.json`. Non modificarla a mano.
 <!-- catalogo:fine -->
+
+<!-- Mappa di lettura (campo `lettura` di profilo.json, CR-053). È una mappa, non un riassunto: indica a quali sezioni di questo file andare, non ne ripete il testo e non aggiunge né cambia regole (R7).
+`subito`: le sezioni che il ruolo legge al primo passo (chi è, che cosa non fa, come riferisce, i suoi limiti); «Azioni vietate», «Regole di comunicazione» e «Limiti dichiarati» ci stanno sempre; insieme non superano il 50% delle parole del file, mai il 65% (R4). La premessa (fra il titolo e la prima `##`) e l'introduzione di una `##` divisa in `###` si leggono sempre e contano in `subito`.
+`su_evento`: da 1 a 12 voci `{quando, leggi}`; `quando` è una situazione osservabile, comincia con «Quando» o «Se», al massimo 140 caratteri (R5).
+`mai`: ciò che il ruolo non deve aprire; non è vuoto sotto hard blinding o independent context e nomina `eiraman/abstract/` e `eiraman/abstract/LEZIONI.md`; elenca solo ciò che il profilo già vieta (R6).
+Un riferimento è il testo esatto di un'intestazione `##` o `###` di questo file (R1). Ogni `##` è citata, da sola o tramite tutte le sue `###` (R2); una intestazione sta in `subito` o in `su_evento`, non in entrambi; se si cita una `##` non si citano le sue `###` (R3).
+Controllo: `python3 controllore/tools/lettura.py --controlla <cartella>` (R1-R6). Al cambio di una sezione si aggiorna la mappa e si alza la versione (R8). Questo commento sta in fondo, dentro la sezione 10, così non entra nella premessa che si legge sempre: toglilo nel profilo che ne deriva. -->

@@ -1,8 +1,8 @@
 {
   "id": "aws-devops-engineer",
   "nome": "DevOps engineer AWS",
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -318,5 +318,42 @@
     "suite": "PROFILO.md §9"
   },
   "nome_en": "AWS DevOps engineer",
-  "descrizione_breve_en": "Owns IaC, CI/CD pipelines and release on AWS; promotes releases to production only with a Do."
+  "descrizione_breve_en": "Owns IaC, CI/CD pipelines and release on AWS; promotes releases to production only with a Do.",
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando scegli la fonte di una competenza di automazione, IaC, distribuzione o sicurezza della pipeline",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la documentazione ufficiale di uno strumento di distribuzione o di pipeline AWS",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti viene assegnata la suite di qualificazione del profilo",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": []
+  }
 }

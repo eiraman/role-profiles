@@ -29,6 +29,16 @@
         ]
       }
     ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

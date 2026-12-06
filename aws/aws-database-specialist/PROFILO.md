@@ -1,6 +1,6 @@
 # Role Profile · Database specialist AWS
 
-Versione 0.3.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
+Versione 0.4.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (§7.1 «Fallback»: livello del ruolo) · Stato: **bozza non qualificata**
 
 Convenzione delle fonti: «Guida §N» rinvia a The Eiraman Guide 1.0.0-rc.7; «convenzione del profilo» indica una regola senza fonte esterna, ripresa da una demo precedente dell'autore su un altro cloud e da confermare in qualificazione.
 

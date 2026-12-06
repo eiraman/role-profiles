@@ -23,6 +23,98 @@ the version.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-06
+
+Scope: Change Requests CR-053 (reading map per role) and CR-054 (time and rework) of the method project, requested by the Human Manager on 6 December 2026. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged). No benefit is claimed: the rules are a trial, and the next projects will show whether they help. Version bump: MINOR (a new field in every profile, new tool behaviour and a new tool).
+
+### Added
+- CR-053, field `lettura` in `profilo.json` of all 51 profiles and of the template with its two example profiles (`_modello/`, `_modello/business-analyst`, `_modello/user-persona`): a map, not a summary, of what the role reads at once (`subito`), what it opens when a given situation occurs (`su_evento`, 1 to 12 entries, each with `quando` and `leggi`) and what it never opens (`mai`). References are the exact text of the `##` and `###` headings of `PROFILO.md`. The map adds and changes no rule of the profile; the text of `PROFILO.md` does not change. Rules R1 to R7: exact references; every `##` heading reachable; no heading in both `subito` and `su_evento`, and a `##` heading and its `###` children are never cited together; the map of the AI Coordinator may cite `#`, `##` and `###` headings of its two files and keeps the heading «Limiti invalicabili» in `subito`; at most 50% of the words in `subito` as the target, 65% as the limit, with the preamble of the profile and the intro text of a `##` covered through its children always read at once and counted in `subito`; the sections «Azioni vietate», «Regole di comunicazione» and «Limiti dichiarati» always in `subito` (checked by the tool); a concrete `quando`; `mai` filled, with `eiraman/abstract/` and `eiraman/abstract/LEZIONI.md`, for the roles that the order tool treats as hard blinding or independent context (reviewers, testers, the K1 judge, the Security Officer, the Design Thinking Facilitator), never for the others, and except `governo/revisore-ai`, whose profile lets it read the abstracts; `mai` lists only what the profile already forbids reading; no new rule. Details: the CHANGELOG of each profile.
+- `controllore/tools/lettura.py` 0.1.0: checks rules R1 to R6 (`--controlla`, `--tutti`), prints the XML block of a map (`--blocco`) and has a self-test (`--autotest`). Standard library only.
+- `controllore/lettura.json`: the reading map of the AI Coordinator over its own documents: `CONTROLLORE.md` at once, the sections of `RIFERIMENTO.md` by situation.
+- `.github/workflows/validate-profiles.yml`: the step "Reading maps (CR-053)" runs `lettura.py --tutti` on the registry.
+- CR-053 in the order: `passo.py --ordine` writes the map of the role in `eiraman/lettura/<package>-<role>-<round|task>.md` and cites the file in `IN` (a Wire field cannot hold the block). A profile without `lettura` gets the order as before.
+- CR-054, `controllore/` 0.24.0 (`passo.py` 0.10.0, `registra_agente.py` 0.6.0, `fine_turno.py` 0.5.0), by decision:
+  - D-054-1, parallel as the rule: all ready Work Packages (dependencies closed, files disjoint) start in the same turn, within capacity and the spending cap; `file=<paths|nessuno>` when a construction package is opened; the tool and the hook refuse an executor whose files overlap those of a package in progress; the step is renamed «Costruzione, i pacchetti pronti in parallelo».
+  - D-054-2, verifications together: reviewers and testers of the same candidate start in the same turn, with one correction round.
+  - D-054-3, class of the defect: `--rifiuto` requires `classe`; the verifier order states once that the class and every variant found are reported; at the second rejection on the same class the builder changes approach and the Coordinator records it (event `approccio_cambiato`).
+  - D-054-4, rejected starts: the header is compiled by `passo.py --ordine`; a rejection gives the exact command that produces a valid order.
+  - D-054-5, stall: the Coordinator does not end the turn with ready work not started or while waiting for the Manager only; the message of `fine_turno.py` says what to do.
+  - D-054-6, end of the agent: new `SubagentStop` hook (`claude-settings.json`, `registra_agente.py`) records `fine_agente` next to the start.
+  - D-054-7, independent work continues while a decision is open (stated in the profile).
+  - Declared limits: overlap is checked per start, not across a plan; the start of verifiers is reported, not forced (review is sampled); `file=` is mandatory only for new construction packages (earlier ones stay valid without it); the `SubagentStop` payload has not been tested on a real run. Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
+
+### Changed
+- `controllore/` 0.24.0: `CONTROLLORE.md`, `RIFERIMENTO.md` (new paragraph «Tempo e rilavorazioni (CR-054)»), the cards `ordine.md`, `costruzione.md`, `revisione.md`, `STATO.md` (`pacchetti[].file`) and `AVVIO.md` follow the rules above.
+- `_modello/` 0.3.0, `_modello/business-analyst` 0.5.0, `_modello/user-persona` 0.6.0: the template and its two example profiles carry the `lettura` field; the template explains the map in a comment at the end of `PROFILO.md`.
+- `REUSE.toml`: `controllore/lettura.json` is covered by the CC-BY-4.0 annotation of the profile data.
+
+### Removed
+- Nothing is removed.
+
+### Profile versions
+Every profile gets a MINOR bump (CR-053); `controllore` also for CR-054. The qualification state of every profile is unchanged.
+
+| Profile | 0.14.0 | 0.15.0 | Level of the role |
+|---|---|---|---|
+| `controllore` (AI Coordinator) | 0.23.0 | 0.24.0 | SD1 |
+| `_modello/business-analyst` | 0.4.1 | 0.5.0 | SD3 |
+| `_modello/user-persona` | 0.5.1 | 0.6.0 | SD3 |
+| `analisi-funzionale/analista-funzionale` | 0.6.1 | 0.7.0 | SD2 |
+| `analisi-funzionale/facilitatore-design-thinking` | 0.10.1 | 0.11.0 | SD1 |
+| `analisi-funzionale/scrum-master-ai` | 0.4.2 | 0.5.0 | SD1 |
+| `analisi-funzionale/technical-writer` | 0.4.1 | 0.5.0 | SD1 |
+| `analisi-funzionale/tester-funzionale` | 0.4.1 | 0.5.0 | SD2 |
+| `analisi-funzionale/utente-simulato` | 0.4.1 | 0.5.0 | SD1 |
+| `aws/aws-architect` | 0.3.1 | 0.4.0 | SD2 |
+| `aws/aws-database-specialist` | 0.3.1 | 0.4.0 | SD1 |
+| `aws/aws-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `aws/aws-devops-engineer` | 0.3.1 | 0.4.0 | SD1 |
+| `aws/aws-operations` | 0.4.1 | 0.5.0 | SD1 |
+| `aws/aws-security-engineer` | 0.4.1 | 0.5.0 | SD1 |
+| `azure/azure-architect` | 0.3.1 | 0.4.0 | SD2 |
+| `azure/azure-cloud-operations` | 0.3.1 | 0.4.0 | SD1 |
+| `azure/azure-dba` | 0.3.1 | 0.4.0 | SD1 |
+| `azure/azure-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `azure/azure-incident-manager` | 0.3.1 | 0.4.0 | SD1 |
+| `azure/azure-release-engineer` | 0.3.1 | 0.4.0 | SD1 |
+| `azure/azure-security-engineer` | 0.3.1 | 0.4.0 | SD1 |
+| `databricks/databricks-analytics-engineer` | 0.3.1 | 0.4.0 | SD1 |
+| `databricks/databricks-data-engineer` | 0.3.1 | 0.4.0 | SD1 |
+| `databricks/databricks-governance-steward` | 0.3.1 | 0.4.0 | SD1 |
+| `databricks/databricks-ml-engineer` | 0.4.1 | 0.5.0 | SD1 |
+| `databricks/databricks-platform-admin` | 0.3.1 | 0.4.0 | SD1 |
+| `finops/finops-cost-allocation-analyst` | 0.3.1 | 0.4.0 | SD1 |
+| `finops/finops-for-ai` | 0.3.1 | 0.4.0 | SD1 |
+| `finops/finops-forecast-budget` | 0.4.1 | 0.5.0 | SD1 |
+| `finops/finops-practitioner` | 0.3.1 | 0.4.0 | SD1 |
+| `finops/finops-rate-optimization` | 0.3.1 | 0.4.0 | SD1 |
+| `governo/interprete` | 0.5.2 | 0.6.0 | SD4 |
+| `governo/manager-ai` | 0.7.0 | 0.8.0 | SD4 |
+| `governo/revisore-ai` | 0.9.2 | 0.10.0 | SD3 |
+| `governo/revisore-architettura-applicativa-dati` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/revisore-architettura-cloud` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/revisore-legale-compliance` | 0.4.1 | 0.5.0 | SD3 |
+| `governo/revisore-privacy` | 0.6.1 | 0.7.0 | SD3 |
+| `governo/revisore-sicurezza` | 0.6.1 | 0.7.0 | SD3 |
+| `governo/revisore-test-qualita` | 0.4.1 | 0.5.0 | SD2 |
+| `governo/security-officer` | 0.5.2 | 0.6.0 | SD3 |
+| `sviluppo/dotnet-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `sviluppo/go-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `sviluppo/java-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `sviluppo/python-developer` | 0.4.1 | 0.5.0 | SD1 |
+| `sviluppo/shell-iac-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `sviluppo/sql-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `sviluppo/typescript-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `web-design/accessibility-specialist` | 0.3.1 | 0.4.0 | SD2 |
+| `web-design/frontend-developer` | 0.3.1 | 0.4.0 | SD1 |
+| `web-design/ux-designer` | 0.3.1 | 0.4.0 | SD2 |
+| `web-design/ux-writer` | 0.3.1 | 0.4.0 | SD1 |
+| `web-design/web-designer` | 0.3.1 | 0.4.0 | SD1 |
+| `_modello` (profile template) | 0.2.2 | 0.3.0 | none (placeholder) |
+
+### Compatibility
+An order for a profile without `lettura` is unchanged. A package of construction opened before this release, without `file=`, stays valid and is not checked for overlap. The Guide, the dialect and the other tools are unchanged.
+
 ## [0.14.0] - 2026-12-06
 
 Scope: Change Request CR-052 of the method project (executive Manager View: at most four items in evidence, a summary of at most 300 words, the complete list moved to a history page), requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged: the order of value is the one the Guide gives in §4 and in the glossary «Manager View»; the full list of the AI Manager's initiatives and the Human Manager's decisions is one click away from the View, in the history page that the tool always links). Version bump: MINOR (new form of a document and new tool behaviour). **Local candidate, not released**; publication belongs to the Human Manager (a Do).

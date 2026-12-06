@@ -9,6 +9,14 @@ All notable changes to the Role Profile `user-persona`, «User Persona (modello)
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+Reading map per role (Change Request CR-053, work package WP-53A). Bump: MINOR (0.5.1 to 0.6.0): a JSON field is added (VERSIONING.md, section 2.2). **Local candidate, not released.**
+
+### Added (CR-053)
+- Reading map (`lettura` in `profilo.json`): what to read at once, what on a given situation, what never. `PROFILO.md` text is unchanged except the version line; the map adds and changes no rule.
+- `versione` of `profilo.json` and the header of `PROFILO.md` 0.6.0; `data` is 2026-12-06.
+
 ## [0.5.1] - 2026-11-28
 
 Bump: PATCH (0.5.0 to 0.5.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

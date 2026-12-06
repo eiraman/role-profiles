@@ -34,13 +34,16 @@ al Manager AI) e `passo.py` ne propone il retry; il turno non finisce.
 Se `passo.py` risponde ESEGUI esce con codice 2 e scrive il motivo su stderr: Claude Code rimanda il messaggio
 al Coordinatore AI, che prosegue. Dopo due blocchi consecutivi sullo stesso passo lascia finire, scrive l'evento `stallo` in
 eiraman/ambiente.jsonl, un messaggio Wire dell'ambiente per il Manager AI in eiraman/wire/ e il
-rapporto di stallo `eiraman/revisore/STALLO-<passo>-<n>.md` (dati, nessun giudizio), poi lascia finire. L'analisi dello stallo non è
+rapporto di stallo `eiraman/revisore/STALLO-<passo>-<n>.md` (dati, nessun giudizio), poi lascia finire.
+CR-054 (D-054-5): il messaggio del blocco dice che cosa fare adesso, preso da `passo.py`: gli avvii pronti con il loro comando (da avviare tutti nello stesso turno, anche se un
+altro agente è in corso: era la causa tipica dello stallo, perché con avvii pronti l'esito è ESEGUI e «aspetto l'agente» non basta), i pacchetti di costruzione pronti, oppure il
+punto di controllo mancante con la scheda da leggere. L'analisi dello stallo non è
 più un passo obbligato del Coordinatore: la fa il Manager AI, che può chiederla al Revisore AI (CR-035, sezione 7). Il conteggio
 dei blocchi è in eiraman/.fine_turno.json, uno per ogni `session_id` (più Coordinatori in parallelo)."""
 import glob, json, os, re, sys
 from datetime import datetime, timezone
 
-__version__ = "0.4.4"
+__version__ = "0.5.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_BLOCCHI = 2
 
@@ -198,10 +201,31 @@ def rapporto_stallo(root, a, storia):
 def scrivi_stallo(eir, a, data):
     with open(os.path.join(eir, "ambiente.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"evento": "stallo", "fonte": "ambiente", "data": data, "passo": a["n"], "nome": a["nome"], "mancante": a["manca"],
+                            "avvii_pronti": len(a.get("avvii") or []) + len(getattr(a["st"], "pronte_costr", []) or []), "agenti_in_corso": len(a["st"].in_corso),      # CR-054, D-054-5: la causa dello stallo si misura
                             "nota": f"il Coordinatore AI ha finito il turno al passo {a['n']} senza attendere il Manager né un agente, dopo {MAX_BLOCCHI} blocchi"},
                            ensure_ascii=False) + "\n")
     manca = re.sub(r"[;!~^]", ",", str(a["manca"] or "sconosciuto"))[:300]     # messaggio Wire dell'ambiente: un solo modo di comunicare lo stallo
     scrivi_wire_ambiente(eir, a["n"], f"coordinator stopped at step {a['n']} twice ; missing: {manca}")
+
+
+def che_fare(a, rinviate):
+    """Che cosa fare adesso (CR-054, D-054-5): dice il lavoro che c'è, non solo «esegui passo.py». Gli avvii pronti si avviano tutti, anche con altri agenti in corso."""
+    import passo
+    st = a["st"]
+    if a.get("avvii"):
+        cmd = " ; ".join(passo.comando_ordine(x) for x in a["avvii"][:6])
+        in_c = (" Aspettare gli agenti già avviati non basta: gli avvii pronti partono comunque nello stesso turno." if st.in_corso else "")
+        return f"Hai {len(a['avvii'])} avvii pronti da avviare ORA tutti insieme, con più chiamate Agent in un solo messaggio: {cmd}.{in_c} Poi finisci il turno."
+    if getattr(st, "pronte_costr", None):
+        return ("Hai pacchetti di costruzione pronti da avviare ORA tutti insieme (" + ", ".join(st.pronte_costr[:6]) + "): per ciascuno `python3 tools/passo.py --ordine <esecutore> <pacchetto>`, "
+                "poi un messaggio con più chiamate Agent. Poi finisci il turno.")
+    if rinviate and a["esito"] == "FINE":
+        return "Riproponi le domande rinviate nel messaggio successivo al Manager AI (`--domanda … --riproposta <id>`), poi finisci il turno."
+    fl = [e for e in st.fallite]
+    if fl:
+        return "Un agente non ha consegnato il file di uscita: avvia il retry (`REF: retry <id>` nell'ordine) con il comando che `python3 tools/passo.py` indica."
+    return (f"Nessun avvio pronto: manca «{a['manca']}» al passo «{a['nome']}»" + (f" (scheda: {a['scheda']})" if a.get("scheda") else "")
+            + ". Leggi la scheda e fai quel passo, oppure registra la domanda o la scelta aperta che il passo richiede; poi esegui `python3 tools/passo.py`.")
 
 
 def main():
@@ -282,7 +306,7 @@ def main():
     salva({"passo": a["n"], "blocchi": k})
     sys.stderr.write(f"Non puoi finire il turno: il passo {a['n']} non è chiuso e non aspetti il Manager né un agente. "
                      + ("Hai domande rinviate da riproporre: " + ", ".join(str(d.get("id")) for d in rinviate) + ". " if rinviate else "")
-                     + "Esegui `python3 tools/passo.py`.\n")
+                     + che_fare(a, rinviate) + "\n")
     return 2
 
 

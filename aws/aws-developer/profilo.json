@@ -1,8 +1,8 @@
 {
   "id": "aws-developer",
   "nome": "Sviluppatore AWS",
-  "versione": "0.3.1",
-  "data": "2026-11-27",
+  "versione": "0.4.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»",
   "stato": "bozza non qualificata",
   "piramide": "basso",
@@ -292,5 +292,44 @@
     "suite": "PROFILO.md §9"
   },
   "nome_en": "AWS developer",
-  "descrizione_breve_en": "Writes and tests application code for AWS services; deploys only to sandbox and development when authorised."
+  "descrizione_breve_en": "Writes and tests application code for AWS services; deploys only to sandbox and development when authorised.",
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando scrivi codice che usa un servizio AWS, un segreto o l'autenticazione applicativa",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando ti serve la documentazione ufficiale di un servizio AWS usato dal codice",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando ti viene assegnata la suite di qualificazione del profilo",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ricevi un ordine per un task e devi sapere livello, classe di rischio e modello",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": [
+      "Il valore di un segreto"
+    ]
+  }
 }

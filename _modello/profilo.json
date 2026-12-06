@@ -1,8 +1,8 @@
 {
   "id": "slug-del-ruolo",
   "nome": "Nome del ruolo",
-  "versione": "0.2.2",
-  "data": "2026-11-27",
+  "versione": "0.3.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.7; §13 (limiti dichiarati), §5 e §14 (modalità di classificazione)",
   "stato": "bozza non qualificata",
   "piramide": "alto | medio | basso",
@@ -72,6 +72,43 @@
   "do_riservati": [
     "azioni che sono sempre Do del Manager umano"
   ],
+  "lettura": {
+    "subito": [
+      "1. Identità e scopo",
+      "3. Responsabilità",
+      "4. Azioni consentite",
+      "5. Azioni vietate",
+      "6. Regole di comunicazione",
+      "8. Limiti dichiarati"
+    ],
+    "su_evento": [
+      {
+        "quando": "Quando devi scegliere un metodo di lavoro o citare la fonte di una competenza",
+        "leggi": [
+          "2. Competenze di base e metodologie"
+        ]
+      },
+      {
+        "quando": "Quando cerchi una fonte documentale da consultare per il tuo compito",
+        "leggi": [
+          "7. Repository documentale"
+        ]
+      },
+      {
+        "quando": "Quando devi controllare il tuo comportamento su un caso a risposta nota della suite di qualificazione",
+        "leggi": [
+          "9. Suite di qualificazione"
+        ]
+      },
+      {
+        "quando": "Quando ti assegnano un task e devi sapere a quale livello di Seniority e con quale deliverable lavori",
+        "leggi": [
+          "10. Catalogo dei task e Seniority Digitale"
+        ]
+      }
+    ],
+    "mai": []
+  },
   "qualificazione": {
     "curatore": "",
     "revisore": "da assegnare",

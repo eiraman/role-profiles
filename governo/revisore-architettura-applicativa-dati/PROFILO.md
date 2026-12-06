@@ -1,6 +1,6 @@
 # Role Profile · Revisore di architettura applicativa e dei dati
 
-Versione 0.4.1 · 27 novembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0005: le due modalità di classificazione e i rifiuti dei modelli) · Stato: **bozza non qualificata**
+Versione 0.5.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0005: le due modalità di classificazione e i rifiuti dei modelli) · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 
