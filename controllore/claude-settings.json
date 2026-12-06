@@ -1,4 +1,5 @@
 {
+  "autoCompactWindow": 200000,
   "hooks": {
     "PreToolUse": [
       {
@@ -34,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\""
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/registra_agente.py\"; [ -f \"$f\" ] || exit 0; exec python3 -I \"$f\""
           }
         ]
       }
@@ -45,6 +46,27 @@
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/fine_turno.py\""
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/memoria.py\"; [ -f \"$f\" ] || exit 0; exec python3 -I \"$f\" --pre-compact"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/memoria.py\"; [ -f \"$f\" ] || exit 0; exec python3 -I \"$f\" --session-start"
           }
         ]
       }
@@ -64,6 +86,8 @@
       "Write(./.claude/**)",
       "Edit(./eiraman/ambiente.jsonl)",
       "Write(./eiraman/ambiente.jsonl)",
+      "Edit(./eiraman/memoria/**)",
+      "Write(./eiraman/memoria/**)",
       "Edit(./tools/**)",
       "Write(./tools/**)",
       "Edit(./schede/**)",

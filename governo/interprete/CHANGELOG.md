@@ -17,6 +17,7 @@ Bump: MINOR (0.5.2 to 0.6.0): a field is added, no rule is added or changed. Cha
 - Added (CR-053): reading map (`lettura` in `profilo.json`): what to read at once, what on a given situation, what never. It points to sections of `PROFILO.md` and adds no rule; the text of `PROFILO.md` does not change.
 
 ### Changed
+- Restart wording (CR-055): sections «1 bis» and «4. Azioni consentite» now say a restart of the Coordinatore AI is only for a lost or broken session; for a long context the environment summarises the session and it continues.
 - Version 0.5.2 to 0.6.0, date 6 December 2026 (`PROFILO.md`, `profilo.json`).
 
 ## [0.5.2] - 2026-11-28

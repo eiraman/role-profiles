@@ -13,7 +13,7 @@ Per un messaggio del Coordinatore:
   - deve passare `valida_wire.py` e avere nell'intestazione un task dell'elenco chiuso delle voci di «Quando scrivi al Manager»
     (`TASK`): first-message, group-questions, decision (scelta aperta per il Manager AI: mandato, Design e planning, Do, tetto…;
     nessuna richiesta di approvazione), bad-news, delivery, answer (risposta a una domanda del Manager AI) e restart (richiesta
-    di riavvio per contesto lungo). Ogni altro messaggio, per esempio un avviso di stato, è respinto:
+    di riavvio per una sessione persa o rotta: CR-055, il contesto lungo non la giustifica). Ogni altro messaggio, per esempio un avviso di stato, è respinto:
     lo stato è in `eiraman/stato.json`.
 Sessione del Coordinatore: la riconosce `fine_turno.e_coordinatore` (file `eiraman/.sessione-coordinatore`, un identificativo per riga, poi i ripieghi).
 Codici di uscita: 0 consente, 2 respinge (il motivo su stderr torna a chi scrive). Se il testo del messaggio non si trova

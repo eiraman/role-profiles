@@ -7,6 +7,13 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-06
+
+Bump: PATCH (wording of one task; no field or form changes). Change Request CR-055.
+
+### Changed
+- Task `restart` (AI Coordinator to Manager AI): it asks for the restart of a lost or broken session. A long context no longer asks for a restart: the environment summarises the session and it continues (CR-055).
+
 ## [0.6.0] - 2026-12-05
 
 Bump: MINOR (a field and a message form are added, and the allowed set of fields changes; VERSIONING.md 2.2). Change Request CR-047. **Local candidate, not released.**

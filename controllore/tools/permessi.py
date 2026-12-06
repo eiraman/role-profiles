@@ -9,7 +9,9 @@ Nessuna sessione modifica il kit, nemmeno il Manager AI (CR-038, D31): per un'ec
 `RIFERIMENTO.md`, `STATO.md` per ogni sessione; i `permissions.deny` di `.claude/settings.json` lo ripetono per Edit e Write. L'hook resta perché
 copre anche Bash e perché protegge `eiraman/.sessione-manager-ai`, da cui dipendono `decisione_manager_ai` e `--deroga`: la sessione del Manager AI si
 riconosce da quel file (un identificativo per riga), che il Manager AI scrive all'avvio con `python3 tools/passo.py --sessione-manager`.
-Restano nei `permissions.deny` di `.claude/settings.json` per tutti: `allegati/`, `.claude/` e `eiraman/ambiente.jsonl`.
+Restano nei `permissions.deny` di `.claude/settings.json` per tutti: `allegati/`, `.claude/`, `eiraman/ambiente.jsonl` e `eiraman/memoria/` (Edit e Write). CR-055: questo hook dà a `eiraman/ambiente.jsonl` e a
+`eiraman/memoria/` lo stesso livello degli altri percorsi protetti anche per Bash (redirezioni, `tee`, `sed -i`, `cp`, `mv`, `rm`, programmi che scrivono): li scrivono solo gli strumenti (`passo.py --nota`, `memoria.py`,
+`fine_turno.py`, `consumi.py`, `registra_agente.py`), mai un comando di shell.
 
 Edit, Write, NotebookEdit: il percorso (`file_path`, `notebook_path`) risolto dentro la cartella del progetto.
 Bash: controllo prudente, per segmento del comando (separato da `;`, `&&`, `||`, `|` o a capo): una redirezione (`>`, `>>`) verso un
@@ -19,7 +21,9 @@ comando `python`, `perl`, `ruby` o `node` che nomina un percorso protetto e cont
 `shutil`, `os.remove` e simili) è respinto. Anche `eiraman/.sessione-manager-ai` è protetto, una volta scritto: lo riscrive solo
 un identificativo già presente nel file (alla ripresa di un progetto con un nuovo Manager AI lo cancella il Manager umano, dal
 terminale). Un programma che scrive con mezzi non previsti qui sfugge: limite dichiarato, che il Revisore AI controlla confrontando
-le impronte dei file del kit.
+le impronte dei file del kit. Un comando python, perl, ruby o node che nomina un percorso protetto è respinto solo se contiene una scrittura vera (`open(<percorso>, 'w'|'a'|'x'|'+')`,
+`write_text`, `write_bytes`, `unlink`, `os.remove` e simili, `shutil`): la lettura resta consentita. Anche il testo fra virgolette di `bash -c`, `sh -c` e `zsh -c` è controllato con le stesse regole. Il controllo
+protegge da un incidente, non da un aggiramento deliberato.
 Codici di uscita: 0 consente, 2 respinge (il motivo su stderr torna a chi scrive). Un evento non leggibile non blocca."""
 import json, os, re, shlex, sys
 
@@ -32,9 +36,11 @@ DESTINAZIONE = ("cp", "install", "ln", "rsync")                           # cont
 
 
 SESSIONE = "eiraman/.sessione-manager-ai"
-NOMI = r"(?:tools|role-profiles|controllore|schede)/|CONTROLLORE\.md|RIFERIMENTO\.md|STATO\.md|\.sessione-manager-ai"
+SCRITTI_DALLO_STRUMENTO = ("eiraman/memoria", "eiraman/ambiente.jsonl")      # CR-055: li scrivono solo gli strumenti e gli hook (`passo.py --nota`, `memoria.py`, `fine_turno.py`); Bash e gli altri strumenti come per il kit
+NOMI = r"(?:tools|role-profiles|controllore|schede)/|CONTROLLORE\.md|RIFERIMENTO\.md|STATO\.md|\.sessione-manager-ai|eiraman/memoria|eiraman/ambiente\.jsonl"
 LINGUAGGI = ("python", "python3", "perl", "ruby", "node")
-SCRIVE = re.compile(r"open\([^)]*['\"][wax]\+?b?['\"]|write_text|write_bytes|shutil\.|os\.(?:remove|rename|replace|unlink|system)|\.write\(|subprocess")
+SCRIVE = re.compile(r"open\([^)]*['\"](?:[wax][bt+]*|r[bt]*\+[bt]*)['\"]|write_text|write_bytes|\.unlink\(|shutil\.|os\.(?:remove|rename|replace|unlink|system)|subprocess")      # una lettura (`open(p)`, `'r'`) non conta (CR-055)
+GUSCIO = re.compile(r"(?:^|[\s;&|(])(?:ba|z|da)?sh\s+(?:-[A-Za-z]*c[A-Za-z]*)\s+(?:'([^']*)'|\"([^\"]*)\")")
 
 
 def protetto(path, root, cwd=None):
@@ -46,7 +52,7 @@ def protetto(path, root, cwd=None):
     if p != base and not p.startswith(base + os.sep): return False
     rel = os.path.relpath(p, base).replace(os.sep, "/")
     if rel == SESSIONE: return os.path.exists(p)           # protetto solo dopo la prima scrittura
-    return rel in FILE or rel in CARTELLE or rel.split("/", 1)[0] in CARTELLE
+    return rel in FILE or rel in CARTELLE or rel.split("/", 1)[0] in CARTELLE or rel in SCRITTI_DALLO_STRUMENTO or any(rel.startswith(c + "/") for c in SCRITTI_DALLO_STRUMENTO)
 
 
 def segmenti(cmd):
@@ -69,8 +75,12 @@ def senza_virgolette(seg):
 def comando_scrive(cmd, root):
     """Il primo percorso protetto che il comando Bash scrive, o None (controllo prudente)."""
     cwd = root
+    for m in GUSCIO.finditer(cmd):      # `bash -c '…'`, `sh -c "…"`: lo stesso controllo sul comando fra virgolette
+        inner = m.group(1) or m.group(2) or ""
+        r = comando_scrive(inner, root) if inner and inner != cmd else None
+        if r: return r
     if re.search(r"(?:^|[\s/\"'])(?:" + NOMI + r")", cmd) and re.search(r"(?:^|[\s;&|(])(?:" + "|".join(LINGUAGGI) + r")\S*\s", cmd) and SCRIVE.search(cmd):
-        return "un programma (python, perl, ruby, node) che scrive su un percorso protetto"
+        return "un programma (python, perl, ruby, node) che scrive su un percorso protetto (la sola lettura è consentita: per scrivere usa lo strumento del kit)"
     for seg in segmenti(cmd):
         sq, q = senza_virgolette(seg)
         for m in re.finditer(r"(?<![\w&>])\d?>>?\s*(?!&)([^\s;|&<>]+)", sq):      # redirezione verso un file (non `2>&1`)
@@ -131,6 +141,9 @@ def main():
     if os.path.basename(str(p)) == ".sessione-manager-ai" or str(p) == SESSIONE:      # il file di sessione: solo un identificativo già scritto lo riscrive
         if manager and ev.get("session_id") and ev["session_id"] in manager: return 0
         sys.stderr.write("Scrittura respinta: `eiraman/.sessione-manager-ai` lo riscrive solo la sessione che vi è già scritta (alla ripresa lo cancella il Manager umano).\n")
+        return 2
+    if re.search(r"eiraman/(?:memoria|ambiente\.jsonl)", str(p).replace("\\", "/")):
+        sys.stderr.write(f"Scrittura respinta: «{p}» la scrivono solo gli strumenti del kit (`python3 tools/passo.py --nota \"<testo>\"` per la memoria di lavoro; l'ambiente per gli eventi), non un comando di shell (CR-055).\n")
         return 2
     sys.stderr.write(f"Scrittura respinta dal controllo dell'ambiente: «{p}» è nel kit (tools/, role-profiles/, controllore/, schede/, "
                      f"CONTROLLORE.md, RIFERIMENTO.md, STATO.md) e nessuna sessione lo modifica, nemmeno il Manager AI (CR-038, D31). "

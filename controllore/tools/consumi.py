@@ -9,6 +9,7 @@ non alfanumerico sostituito da «-»>/`, i subagenti in `*/subagents/*.jsonl`). 
 (ruolo letto dall'intestazione dell'ordine Wire), applica il listino, scrive:
   - in `eiraman/ambiente.jsonl` un evento `consumi` (`fonte: ambiente`) quando la spesa cambia;
   - in `eiraman/stato.json` il campo `budget.speso` (e `budget.sconosciuto: 0`, `budget.nota`), che la Vista mostra.
+Stampa anche, dagli eventi `compattazione` di `tools/memoria.py` (CR-055), quanti riassunti ha avuto ogni sessione di governo.
 Lo esegue `fine_turno.py` a ogni fine turno del Coordinatore AI; `passo.py` mette il superamento dell'80% e del 100% del tetto
 in prima riga e a 100% non propone avvii.
 
@@ -201,6 +202,19 @@ def stima(root, trascrizioni=None, listino_path=None, n=10):
     return "\n".join(o)
 
 
+def compattazioni(root):
+    """CR-055 (D-055-4): quanti riassunti ha avuto ciascuna sessione di governo (eventi `compattazione` di ambiente.jsonl)."""
+    n = collections.Counter()
+    try:
+        for line in open(os.path.join(root, "eiraman", "ambiente.jsonl"), encoding="utf-8", errors="replace"):
+            try: d = json.loads(line)
+            except Exception: continue
+            if isinstance(d, dict) and d.get("evento") == "compattazione": n[str(d.get("ruolo") or "?")] += 1
+    except OSError:
+        pass
+    return dict(n)
+
+
 def main(a):
     if a == ["--version"]:
         print(f"consumi.py {__version__}"); return 0
@@ -215,14 +229,19 @@ def main(a):
     root = os.path.abspath(root)
     if st:
         t = stima(root, tr, lp, n)
+        c = compattazioni(root)      # CR-055 (D-055-4): i riassunti per sessione di governo, anche se la stima non è possibile
+        riga = "Compattazioni (riassunti e prosecuzioni) per sessione di governo: " + (", ".join(f"{k} {v}" for k, v in sorted(c.items())) or "nessuna")
         if t is None:
-            print("stima non possibile: cartella delle trascrizioni mancante (la spesa resta «sconosciuta»)"); return 1
-        print(t); return 0
+            print("stima non possibile: cartella delle trascrizioni mancante (la spesa resta «sconosciuta»)"); print(riga); return 1
+        print(t); print(riga)
+        return 0
     tot = aggiorna(root, tr, lp)
     if tot is None:
         print("spesa non misurabile: cartella delle trascrizioni o eiraman/stato.json mancante (la spesa resta «sconosciuta»)")
         return 1
     print(f"speso {tot:.2f} (aggiornato eiraman/stato.json e eiraman/ambiente.jsonl)")
+    c = compattazioni(root)      # CR-055 (D-055-4)
+    if c: print("compattazioni (riassunti e prosecuzioni) per sessione di governo: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
     return 0
 
 

@@ -246,7 +246,7 @@
     ],
     "su_evento": [
       {
-        "quando": "Quando il Coordinatore AI ti porta una scelta aperta, una domanda per il Manager umano o chiede il riavvio per contesto lungo",
+        "quando": "Quando il Coordinatore AI ti porta una scelta aperta o una domanda per il Manager umano, o una sessione perde informazioni",
         "leggi": [
           "Casi"
         ]

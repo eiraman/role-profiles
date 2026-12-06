@@ -17,6 +17,7 @@ Bump: MINOR (0.7.0 to 0.8.0): a field is added, no rule is added or changed. Cha
 - Added (CR-053): reading map (`lettura` in `profilo.json`): what to read at once, what on a given situation, what never. It points to sections of `PROFILO.md` and adds no rule; the text of `PROFILO.md` does not change.
 
 ### Changed
+- Long context and restart (CR-055): case 16 of section 3 is rewritten (a long context is not an anomaly: the environment summarises the session and it continues; the anomaly is a session summarised very often or losing information after a summary, read from the `compattazione` events); «Le sessioni dei Coordinatori» now says a restart is only for a lost or broken session and still needs the turn opened by the Human Manager, and adds the working memory (`passo.py --nota-manager`, `--nota-manager-chiusa`, `eiraman/memoria/manager-ai.md`, `subito` sections re-read after a summary, notes are data); qualification case 8 rewritten to match. Case 16 now points to the `compattazione` events and to `consumi.py` (the count is in its normal run and in `--stima`); the working-memory paragraph says that after a summary the AI Manager re-reads the `subito` sections, `eiraman/stato.json` (key `agenti`) and the View. `lettura`: event on open choices extended to a session that loses information.
 - Version 0.7.0 to 0.8.0, date 6 December 2026 (`PROFILO.md`, `profilo.json`).
 
 ## [0.7.0] - 2026-12-06

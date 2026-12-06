@@ -1,6 +1,6 @@
 {
-  "versione": "0.6.0",
-  "data": "2026-12-05",
+  "versione": "0.6.1",
+  "data": "2026-12-06",
   "nome": "Eiraman Wire",
   "alias": {"interprete": "manager-ai"},
   "nota": "Dialetto dei messaggi fra agenti (Guida 1.0.0-rc.8, §12 «Messages between agents»; CR-033, D19). Mai usato in testi letti da persone. Bozza: nessun simbolo è ancora qualificato sul banco. Una sola forma, letta da `valida_wire.py` e dall'hook `registra_agente.py`.",

@@ -273,6 +273,11 @@ def main():
         passo.aggiorna_stato_agenti(root)
     except Exception as ex:
         sys.stderr.write(f"stato per gli agenti non aggiornato ({ex.__class__.__name__}: {ex})\n")
+    try:                                               # memoria di lavoro (CR-055): lo STATO si rigenera a ogni fine turno, così una sessione persa fra due turni riparte da una memoria corrente
+        import memoria
+        memoria.scrivi_tutte(root)
+    except Exception as ex:
+        sys.stderr.write(f"memoria di lavoro non aggiornata ({ex.__class__.__name__}: {ex})\n")
     cp = os.path.join(eir, ".fine_turno.json")
     try:
         with open(cp, encoding="utf-8") as f: tutti = json.load(f)
