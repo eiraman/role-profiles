@@ -146,7 +146,7 @@
     "suite": "PROFILO.md §9"
   },
   "nome_en": "AI Manager",
-  "descrizione_breve_en": "Representative of the Human Manager in the project and the only channel to them: omniscient, bound only by the four laws in priority order; carries their words to the agents in Wire, checks what the AI Coordinator sends, writes the Manager View, acts on anomalies and reports every initiative in the View.",
+  "descrizione_breve_en": "Representative of the Human Manager in the project and the only channel to them: omniscient, bound only by the four laws in priority order; carries their words to the agents in Wire, checks what the AI Coordinator sends, writes the Manager View in executive form, acts on anomalies and reports every initiative in the history page.",
   "seniority": {
     "minima": "SD4",
     "massima": "SD4",

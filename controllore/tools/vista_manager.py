@@ -18,8 +18,12 @@ Forma executive (CR-052, D-052-1 e D-052-4). Il testo ha due sole sezioni: `## I
 poche frasi) e `## Il resto in breve` (al massimo 300 parole; c'è solo se c'è altro da dire). Sopra le sezioni restano il titolo `#` e la riga dei
 collegamenti `[Documenti di progetto](documenti.html) · [Storico delle decisioni](storico.html)`. Lo strumento controlla i limiti e, se non sono
 rispettati, **non scrive nulla** ed esce con 1, con un messaggio che dice che cosa correggere: zero o più di quattro voci, riassunto oltre 300 parole,
-una terza sezione `##`, titoli `###` fuori da «In evidenza». Un testo nella forma precedente (nessun titolo `## In evidenza`) viene impaginato
-comunque, con un avviso su stderr.
+una terza sezione `##`, «Il resto in breve» doppio o prima di «In evidenza», testo prima della prima sezione oltre al titolo e alla riga dei
+collegamenti, titoli `####` o più profondi, `###` senza spazio o senza testo, titoli `###` fuori da «In evidenza». I titoli di sezione si confrontano senza
+ornamenti (`**In evidenza**`, `In evidenza:`). Le parole del riassunto non contano segni di elenco, tabelle, citazioni, enfasi e URL. Un testo nella forma
+precedente (nessuno dei due titoli) viene impaginato comunque, con un avviso su stderr. Se `manager.md` o `storico.md` sono collegamenti simbolici o non
+file ordinari, lo strumento rifiuta; a ogni rifiuto dice che la pagina che si vede resta quella precedente. I collegamenti a `documenti.html` e
+`storico.html` mancanti nel testo li aggiunge lo strumento nella navigazione.
 L'elenco completo (ogni iniziativa del Manager AI e le decisioni del Manager umano con le sue parole) sta nella pagina dello storico: il Manager AI
 scrive `eiraman/vista/storico.md` (la più recente per prima) e lo strumento la impagina in `eiraman/vista/storico.html`, con il collegamento di
 ritorno alla Vista e la stessa Markdown ammessa. Se `storico.md` manca, la pagina è generata lo stesso, con una riga che dice che non c'è ancora
@@ -394,7 +398,8 @@ def albero(root, s):
 def pagina(src, albero_html=""):
     m = re.search(r"^#\s+(.+?)\s*$", src, re.M)
     titolo = re.sub(r"[*`]", "", m.group(1)) if m else "Vista del Manager"
-    nav = "" if "documenti.html" in src else '<nav class="nav"><b>Vista</b><a href="documenti.html">Documenti di progetto</a></nav>'
+    mancano = [f'<a href="{h}">{t}</a>' for h, t in (("documenti.html", "Documenti di progetto"), ("storico.html", "Storico delle decisioni")) if h not in src]
+    nav = '<nav class="nav"><b>Vista</b>' + "".join(mancano) + "</nav>" if mancano else ""
     return PAGE_HEAD.replace("@@TITLE@@", e(titolo)) + f'<div class="wrap">{nav}<main class="card">{md_to_html(src)}</main>{albero_html}</div></body></html>'
 
 
@@ -410,42 +415,86 @@ def pagina_storico(src):
     return PAGE_HEAD.replace("@@TITLE@@", e(titolo)) + f'<div class="wrap">{nav}<main class="card">{corpo}</main></div></body></html>'
 
 
+def _titolo(t):
+    """Titolo di una sezione `##` confrontabile: senza ornamenti (`*`, `_`, apici inversi, `:` finale), in minuscolo."""
+    return re.sub(r"[*_`]", "", t).strip().rstrip(":").strip().casefold()
+
+
+def _parole(righe):
+    """Parole del riassunto (CR-052): senza segni di elenco, righe di tabella, citazioni, enfasi e URL dei collegamenti; solo ciò che ha una lettera o una cifra."""
+    n = 0
+    for r in righe:
+        if re.match(r"^\s*\|?[\s:|-]+\|?\s*$", r): continue
+        r = re.sub(r"^\s*(>\s*)+", "", r)
+        r = re.sub(r"^\s*([-*+]|\d+[.)])\s+", "", r)
+        r = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", r).replace("|", " ")
+        r = re.sub(r"[*`]", " ", r)
+        n += sum(1 for t in r.split() if re.search(r"[^\W_]", t))
+    return n
+
+
 def controlla_forma(src):
     """Controlla la forma executive (CR-052, D-052-4). Restituisce (errori, avvisi): ogni errore dice che cosa correggere."""
-    sezioni, cur, fence = [], None, False                # sezioni: [titolo, [righe], numero di voci ###]
-    fuori = 0
+    sezioni, cur, fence, prima, h1, nav = [], None, False, [], 0, 0   # sezioni: [titolo, [righe], numero di voci ###]
+    err, fuori = [], 0
     for line in src.splitlines():
-        if line.strip().startswith("```"): fence = not fence
-        if fence or line.strip().startswith("```"):
+        if line.strip().startswith("```"):
+            fence = not fence
             if cur: cur[1].append(line)
             continue
-        m = re.match(r"^##(?!#)\s+(.*?)\s*$", line)
-        if m: cur = [m.group(1), [], 0]; sezioni.append(cur); continue
-        if re.match(r"^###\s+", line):
-            if cur and cur[0].casefold() == "in evidenza": cur[2] += 1
-            else: fuori += 1
+        if fence:
+            if cur: cur[1].append(line)
             continue
-        if cur: cur[1].append(line)
-    if not any(t[0].casefold() == "in evidenza" for t in sezioni):
+        m = re.match(r"^(#{1,6})(.*)$", line)
+        if m:
+            n, resto = len(m.group(1)), m.group(2)
+            if n == 2 and re.match(r"^\s+\S", resto) or n == 2 and not resto.strip():
+                cur = [resto.strip(), [], 0]; sezioni.append(cur); continue
+            if n == 3:
+                if re.match(r"^\s+\S", resto):
+                    if cur and _titolo(cur[0]) == "in evidenza": cur[2] += 1
+                    else: fuori += 1
+                else: err.append("c'è un titolo `###` senza spazio o senza testo: scrivi `### Titolo della voce`.")
+                continue
+            if n >= 4:
+                err.append("ci sono titoli di quarto livello o più profondi (`####`): le voci hanno solo il titolo `###`; il resto è testo.")
+                continue
+            if n == 1 and not cur:
+                h1 += 1
+                if h1 > 1: err.append("c'è più di un titolo `#` prima delle sezioni: ne serve uno solo.")
+                continue
+        if cur: cur[1].append(line); continue
+        if line.strip():
+            if not re.sub(r"\[[^\]]*\]\([^)]*\)|[\s·|]", "", line) and not nav: nav = 1
+            else: prima.append(line)
+    nomi = [_titolo(t[0]) for t in sezioni]
+    if "in evidenza" not in nomi and "il resto in breve" not in nomi:
         return [], ["questa Vista è nella forma precedente (cinque punti): la impagino lo stesso. Per passare alla forma executive scrivi solo "
                     "`## In evidenza` (da una a quattro voci `###`, per valore e poi per attualità) e `## Il resto in breve` (al massimo 300 parole), "
                     "e sposta l'elenco completo in `eiraman/vista/storico.md`."]
-    err = []
-    ev = [t for t in sezioni if t[0].casefold() == "in evidenza"]
-    if len(ev) > 1: err.append("«In evidenza» compare più di una volta: tienine una sola.")
-    n = ev[0][2]
-    if n == 0: err.append("«In evidenza» non ha voci: scrivine da una a quattro, ciascuna con un titolo `###` e poche frasi.")
-    elif n > 4: err.append(f"«In evidenza» ha {n} voci: tienine al massimo quattro, le più rilevanti per valore e attualità, e porta le altre in «Il resto in breve» o nello storico.")
+    if "in evidenza" not in nomi: err.append("manca la sezione `## In evidenza`: è obbligatoria, con da una a quattro voci.")
+    if nomi.count("in evidenza") > 1: err.append("«In evidenza» compare più di una volta: tienine una sola.")
+    if nomi.count("il resto in breve") > 1: err.append("«Il resto in breve» compare più di una volta: tienine una sola.")
+    if "in evidenza" in nomi and "il resto in breve" in nomi and nomi.index("il resto in breve") < nomi.index("in evidenza"):
+        err.append("«Il resto in breve» sta prima di «In evidenza»: l'ordine è «In evidenza», poi «Il resto in breve».")
+    if prima: err.append("c'è testo tra il titolo e la prima sezione: sopra le sezioni stanno solo il titolo `#` e la riga dei collegamenti.")
     for t in sezioni:
-        if t[0].casefold() in ("in evidenza", "il resto in breve"): continue
+        if _titolo(t[0]) in ("in evidenza", "il resto in breve"): continue
         err.append(f"c'è una sezione `## {t[0]}` che la forma executive non prevede: le sezioni sono solo «In evidenza» e «Il resto in breve».")
     for t in sezioni:
-        if t[0].casefold() == "il resto in breve":
-            testo = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", "\n".join(t[1]))
-            parole = len(testo.split())
+        if _titolo(t[0]) == "in evidenza":
+            if t[2] == 0: err.append("«In evidenza» non ha voci: scrivine da una a quattro, ciascuna con un titolo `###` e poche frasi.")
+            elif t[2] > 4: err.append(f"«In evidenza» ha {t[2]} voci: tienine al massimo quattro, le più rilevanti per valore e attualità, e porta le altre in «Il resto in breve» o nello storico.")
+        if _titolo(t[0]) == "il resto in breve":
+            parole = _parole(t[1])
             if parole > 300: err.append(f"«Il resto in breve» ha {parole} parole: ne bastano 300 al massimo. Accorcia o sposta il dettaglio nello storico.")
     if fuori: err.append(f"ci sono {fuori} titoli `###` fuori da «In evidenza»: le voci con titolo stanno solo lì; nel resto usa paragrafi o elenchi.")
     return err, []
+
+
+def _file_ordinario(path):
+    """Vero se il file esiste ed è un file ordinario, non un collegamento simbolico."""
+    return os.path.isfile(path) and not os.path.islink(path)
 
 
 def main():
@@ -455,6 +504,16 @@ def main():
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
     reg = _REG = os.path.join(root, "eiraman")
     src = os.path.join(reg, "vista", "manager.md")
+    out_dir = os.path.join(reg, "vista")
+    def rifiuta(righe):
+        for x in righe: print(x, file=sys.stderr)
+        if os.path.exists(os.path.join(out_dir, "index.html")): print("La pagina che si vede resta quella precedente.", file=sys.stderr)
+        return 1
+    if os.path.lexists(src) and not _file_ordinario(src):
+        return rifiuta([f"{src} non è un file ordinario (è un collegamento o altro): scrivi la Vista in un file vero. Non ho scritto nessuna pagina."])
+    sto = os.path.join(out_dir, "storico.md")
+    if os.path.lexists(sto) and not _file_ordinario(sto):
+        return rifiuta([f"{sto} non è un file ordinario (è un collegamento o altro): scrivi lo storico in un file vero. Non ho scritto nessuna pagina."])
     try:
         testo = open(src, encoding="utf-8").read()
     except OSError:
@@ -466,15 +525,12 @@ def main():
     errori, avvisi = controlla_forma(testo)
     for a in avvisi: print("Avviso: " + a, file=sys.stderr)
     if errori:
-        print(f"La Vista non rispetta la forma executive; correggi {src} e rilancia (non ho scritto nessuna pagina):", file=sys.stderr)
-        for x in errori: print("  - " + x, file=sys.stderr)
-        return 1
-    out_dir = os.path.join(reg, "vista")
+        return rifiuta([f"La Vista non rispetta la forma executive; correggi {src} e rilancia (non ho scritto nessuna pagina):"] + ["  - " + x for x in errori])
     write_docs(s, reg, out_dir)                          # prima i documenti: md_to_html conosce così le pagine generate
     _PREFIX = "../"
     out = os.path.join(out_dir, "index.html")
     with open(out, "w", encoding="utf-8") as f: f.write(pagina(testo, albero(root, s)))
-    try: storico = open(os.path.join(out_dir, "storico.md"), encoding="utf-8").read()
+    try: storico = open(sto, encoding="utf-8").read()
     except OSError: storico = None
     with open(os.path.join(out_dir, "storico.html"), "w", encoding="utf-8") as f: f.write(pagina_storico(storico))
     print(out)

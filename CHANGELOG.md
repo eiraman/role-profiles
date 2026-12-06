@@ -29,7 +29,7 @@ Scope: Change Request CR-052 of the method project (executive Manager View: at m
 
 ### Added
 - `governo/manager-ai` 0.7.0: executive form of the Manager View (`## In evidenza`, one to four entries; `## Il resto in breve`, at most 300 words), priority by value then recency, and the history page `eiraman/vista/storico.md` (CR-052, D-052-1 to D-052-3). Details: [governo/manager-ai/CHANGELOG.md](governo/manager-ai/CHANGELOG.md).
-- `controllore/` 0.23.0 (`vista_manager.py` 0.5.0): the tool checks the limits and refuses a View outside them (exit 1, no page written), lays out `storico.html`, and still lays out a View in the previous form with a notice (CR-052, D-052-4). Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
+- `controllore/` 0.23.0 (`vista_manager.py` 0.5.0): the tool checks the limits and the shape of the text and refuses a View outside them (exit 1, no page written, the previous page stays), lays out `storico.html` (always linked), refuses symlinked sources, and still lays out a View in the previous form with a notice (CR-052, D-052-4; correction round 1). Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
 
 ### Changed
 - `controllore/AVVIO.md`, `controllore/RIFERIMENTO.md` (CR-052): the description of the View and the folder map follow the executive form.

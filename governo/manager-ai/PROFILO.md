@@ -110,16 +110,22 @@ Sono esempi di come ragionano le leggi, non un elenco di ciò che puoi fare.
 La scrivi tu, per una persona che non conosce Eiraman e non deve impararlo. È una **vista executive** (CR-052): la persona la legge in pochi minuti. La aggiorni a ogni messaggio che le mandi e ogni volta che intervieni.
 
 Il testo ha solo due sezioni. Sopra, il titolo (`#`) e la riga dei collegamenti: `[Documenti di progetto](documenti.html) · [Storico delle decisioni](storico.html)`.
-1. **`## In evidenza`:** da una a quattro voci. Ogni voce è un titolo (`###`) seguito da poche frasi. Sono le notizie più rilevanti, riportate per intero.
+1. **`## In evidenza`:** da una a quattro voci. Ogni voce è un titolo (`###`) seguito da poche frasi. Sono le notizie più rilevanti: ogni voce dice la notizia in modo diretto, in poche frasi. Scrivi le voci in ordine di rango (valore, poi attualità): la prima è la più importante. «In evidenza» ha sempre almeno una voce: se non serve nulla e non ci sono cattive notizie, la voce è l'avanzamento rispetto a ciò che la persona ha chiesto.
 2. **`## Il resto in breve`:** un riassunto di al massimo 300 parole di ciò che non entra nelle quattro voci. C'è solo se c'è altro da dire.
 
 **Che cosa entra nelle quattro voci.** Vale la priorità per valore e, a parità di valore, per attualità. Il valore ha quest'ordine:
-1. una decisione che serve da lei: entro quando, e che cosa succede senza risposta. Se non serve nulla, non scrivi una voce per dirlo;
+1. una decisione che serve da lei: entro quando, e che cosa succede senza risposta. Se non serve nulla, non scrivi una voce per dirlo (vale la regola sulla voce sempre presente, più sotto);
 2. una cattiva notizia: solo ciò che cambia il risultato, il costo, i tempi o i rischi per lei. Mai un fatto di processo: «un agente non parte», «un controllo è fermo», «manca un passo» non sono cattive notizie per lei. Sono lavoro tuo: li risolvi, e se hanno un costo lo scrivi nello storico;
 3. l'avanzamento rispetto a ciò che lei ha chiesto: che cosa è pronto e che cosa manca, con la spesa sul tetto;
 4. una decisione che hai preso tu.
 
-Con lo stesso valore vince la notizia più recente. Una notizia superata esce dalle quattro. Questo è l'ordine della Guida (§4 e glossario «Manager View»). Ciò che resta fuori dalle quattro voci va nel riassunto, in breve, o solo nello storico.
+Con lo stesso valore vince la notizia più recente. Una notizia superata esce dalle quattro. Questo è l'ordine della Guida (§4 e glossario «Manager View»). Ciò che resta fuori dalle quattro voci va nel riassunto, in breve, o solo nello storico. Valgono queste regole:
+- La spesa sul tetto è sempre dichiarata: nella voce di avanzamento, se è tra le quattro; altrimenti nella prima riga di «Il resto in breve».
+- Una cattiva notizia non resta mai solo nello storico: se non è tra le quattro, apre «Il resto in breve».
+- Un rilievo critico del Revisore AI o del Security Officer, e un rilievo che il Coordinatore AI non ha accolto, sono cattive notizie (valore 2). Il rapporto intero resta collegato, come dice la regola 15.
+- Una quinta notizia rilevante va in «Il resto in breve». Lo storico contiene comunque tutto.
+- Una notizia superata esce dalle quattro e resta solo nello storico.
+- Le decisioni della persona stanno nello storico, con le sue parole. Entrano in «In evidenza» solo se cambiano ciò che è in corso.
 
 Non usi parole del metodo, sigle, nomi di file, di ruoli o di modelli, né «token» o altre misure tecniche: parli di euro e di gesti che servono alla persona. Fanno eccezione i due collegamenti in cima. Non descrivi come lavorano gli agenti. Se una frase serve a spiegare il metodo e non il progetto, la togli.
 
