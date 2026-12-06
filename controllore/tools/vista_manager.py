@@ -14,16 +14,27 @@ task e senza nomi di modelli. Genera però, dai file del progetto e non dal test
 mandato, profilo di rischio originale (immutato, in bloccante), Security Report (in informativa), architettura, piano, decisioni, rischi,
 revisioni del ciclo (Guida §9 «Shape of control artifacts», §14). Il link a quella pagina è nella Vista. Il titolo della pagina è il primo titolo del testo.
 
+Forma executive (CR-052, D-052-1 e D-052-4). Il testo ha due sole sezioni: `## In evidenza` (da una a quattro voci, ciascuna un titolo `###` con
+poche frasi) e `## Il resto in breve` (al massimo 300 parole; c'è solo se c'è altro da dire). Sopra le sezioni restano il titolo `#` e la riga dei
+collegamenti `[Documenti di progetto](documenti.html) · [Storico delle decisioni](storico.html)`. Lo strumento controlla i limiti e, se non sono
+rispettati, **non scrive nulla** ed esce con 1, con un messaggio che dice che cosa correggere: zero o più di quattro voci, riassunto oltre 300 parole,
+una terza sezione `##`, titoli `###` fuori da «In evidenza». Un testo nella forma precedente (nessun titolo `## In evidenza`) viene impaginato
+comunque, con un avviso su stderr.
+L'elenco completo (ogni iniziativa del Manager AI e le decisioni del Manager umano con le sue parole) sta nella pagina dello storico: il Manager AI
+scrive `eiraman/vista/storico.md` (la più recente per prima) e lo strumento la impagina in `eiraman/vista/storico.html`, con il collegamento di
+ritorno alla Vista e la stessa Markdown ammessa. Se `storico.md` manca, la pagina è generata lo stesso, con una riga che dice che non c'è ancora
+nulla da leggere (così il collegamento nella Vista non è mai rotto).
+
 Markdown ammesso: titoli (#), paragrafi, elenchi puntati e numerati, tabelle, **grassetto**, *corsivo*, `codice` e collegamenti
 https. HTML nel testo e collegamenti locali non passano: sono mostrati come testo.
 
 Uso:  python3 tools/vista_manager.py [cartella_progetto]
-Stampa il percorso assoluto della pagina generata. Esce con 1 se `eiraman/vista/manager.md` manca o è vuoto."""
+Stampa il percorso assoluto della pagina generata. Esce con 1 se `eiraman/vista/manager.md` manca o è vuoto, o se la forma executive non è rispettata."""
 import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # con python3 -I la cartella dello script non è nel percorso
 from datetime import date
 
-__version__ = "0.4.5"
+__version__ = "0.5.0"
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 CSS = """:root{--bg:#f5f7fa;--paper:#fff;--ink:#18202b;--muted:#566273;--rule:#dde3ea;--accent:#2f5f98;--ok:#2e7d4f;color-scheme:light}
@@ -104,7 +115,7 @@ def _inline(x):
         txt, href = m.group(1), m.group(2)
         if "\x00" in href: return txt
         if re.match(r"^https://", html.unescape(href), re.I): return keep(f'<a href="{href}" rel="noopener">') + txt + keep("</a>")
-        if href in ("documenti.html",) or re.match(r"^doc/[A-Za-z0-9_-]+\.html$", href): return keep(f'<a href="{href}">') + txt + keep("</a>")
+        if href in ("documenti.html", "storico.html") or re.match(r"^doc/[A-Za-z0-9_-]+\.html$", href): return keep(f'<a href="{href}">') + txt + keep("</a>")
         r = _local(href)
         if not r: return txt
         dest = _DOCMAP.get(r) if r.lower().endswith(".md") else None
@@ -387,6 +398,56 @@ def pagina(src, albero_html=""):
     return PAGE_HEAD.replace("@@TITLE@@", e(titolo)) + f'<div class="wrap">{nav}<main class="card">{md_to_html(src)}</main>{albero_html}</div></body></html>'
 
 
+def pagina_storico(src):
+    """`storico.html`: l'elenco completo delle iniziative e delle decisioni, scritto dal Manager AI in `storico.md` (CR-052, D-052-3)."""
+    nav = '<nav class="nav"><a href="index.html">Vista</a><b>Storico delle decisioni</b><a href="documenti.html">Documenti di progetto</a></nav>'
+    if src is None or not src.strip():
+        corpo = "<h1>Storico delle decisioni</h1><p>Non c'è ancora nulla da leggere qui.</p>"; titolo = "Storico delle decisioni"
+    else:
+        m = re.search(r"^#\s+(.+?)\s*$", src, re.M)
+        titolo = re.sub(r"[*`]", "", m.group(1)) if m else "Storico delle decisioni"
+        corpo = md_to_html(src)
+    return PAGE_HEAD.replace("@@TITLE@@", e(titolo)) + f'<div class="wrap">{nav}<main class="card">{corpo}</main></div></body></html>'
+
+
+def controlla_forma(src):
+    """Controlla la forma executive (CR-052, D-052-4). Restituisce (errori, avvisi): ogni errore dice che cosa correggere."""
+    sezioni, cur, fence = [], None, False                # sezioni: [titolo, [righe], numero di voci ###]
+    fuori = 0
+    for line in src.splitlines():
+        if line.strip().startswith("```"): fence = not fence
+        if fence or line.strip().startswith("```"):
+            if cur: cur[1].append(line)
+            continue
+        m = re.match(r"^##(?!#)\s+(.*?)\s*$", line)
+        if m: cur = [m.group(1), [], 0]; sezioni.append(cur); continue
+        if re.match(r"^###\s+", line):
+            if cur and cur[0].casefold() == "in evidenza": cur[2] += 1
+            else: fuori += 1
+            continue
+        if cur: cur[1].append(line)
+    if not any(t[0].casefold() == "in evidenza" for t in sezioni):
+        return [], ["questa Vista è nella forma precedente (cinque punti): la impagino lo stesso. Per passare alla forma executive scrivi solo "
+                    "`## In evidenza` (da una a quattro voci `###`, per valore e poi per attualità) e `## Il resto in breve` (al massimo 300 parole), "
+                    "e sposta l'elenco completo in `eiraman/vista/storico.md`."]
+    err = []
+    ev = [t for t in sezioni if t[0].casefold() == "in evidenza"]
+    if len(ev) > 1: err.append("«In evidenza» compare più di una volta: tienine una sola.")
+    n = ev[0][2]
+    if n == 0: err.append("«In evidenza» non ha voci: scrivine da una a quattro, ciascuna con un titolo `###` e poche frasi.")
+    elif n > 4: err.append(f"«In evidenza» ha {n} voci: tienine al massimo quattro, le più rilevanti per valore e attualità, e porta le altre in «Il resto in breve» o nello storico.")
+    for t in sezioni:
+        if t[0].casefold() in ("in evidenza", "il resto in breve"): continue
+        err.append(f"c'è una sezione `## {t[0]}` che la forma executive non prevede: le sezioni sono solo «In evidenza» e «Il resto in breve».")
+    for t in sezioni:
+        if t[0].casefold() == "il resto in breve":
+            testo = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", "\n".join(t[1]))
+            parole = len(testo.split())
+            if parole > 300: err.append(f"«Il resto in breve» ha {parole} parole: ne bastano 300 al massimo. Accorcia o sposta il dettaglio nello storico.")
+    if fuori: err.append(f"ci sono {fuori} titoli `###` fuori da «In evidenza»: le voci con titolo stanno solo lì; nel resto usa paragrafi o elenchi.")
+    return err, []
+
+
 def main():
     if sys.argv[1:] == ["--version"]:
         print(f"vista_manager.py {__version__}"); return 0
@@ -402,11 +463,20 @@ def main():
     try: s = json.load(open(os.path.join(reg, "stato.json"), encoding="utf-8"))
     except Exception: s = {}
     if not isinstance(s, dict): s = {}
+    errori, avvisi = controlla_forma(testo)
+    for a in avvisi: print("Avviso: " + a, file=sys.stderr)
+    if errori:
+        print(f"La Vista non rispetta la forma executive; correggi {src} e rilancia (non ho scritto nessuna pagina):", file=sys.stderr)
+        for x in errori: print("  - " + x, file=sys.stderr)
+        return 1
     out_dir = os.path.join(reg, "vista")
     write_docs(s, reg, out_dir)                          # prima i documenti: md_to_html conosce così le pagine generate
     _PREFIX = "../"
     out = os.path.join(out_dir, "index.html")
     with open(out, "w", encoding="utf-8") as f: f.write(pagina(testo, albero(root, s)))
+    try: storico = open(os.path.join(out_dir, "storico.md"), encoding="utf-8").read()
+    except OSError: storico = None
+    with open(os.path.join(out_dir, "storico.html"), "w", encoding="utf-8") as f: f.write(pagina_storico(storico))
     print(out)
     return 0
 

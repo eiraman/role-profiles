@@ -23,6 +23,31 @@ the version.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-06
+
+Scope: Change Request CR-052 of the method project (executive Manager View: at most four items in evidence, a summary of at most 300 words, the complete list moved to a history page), requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged: the order of value is the one the Guide gives in §4 and in the glossary «Manager View»). Version bump: MINOR (new form of a document and new tool behaviour). **Local candidate, not released**; publication belongs to the Human Manager (a Do).
+
+### Added
+- `governo/manager-ai` 0.7.0: executive form of the Manager View (`## In evidenza`, one to four entries; `## Il resto in breve`, at most 300 words), priority by value then recency, and the history page `eiraman/vista/storico.md` (CR-052, D-052-1 to D-052-3). Details: [governo/manager-ai/CHANGELOG.md](governo/manager-ai/CHANGELOG.md).
+- `controllore/` 0.23.0 (`vista_manager.py` 0.5.0): the tool checks the limits and refuses a View outside them (exit 1, no page written), lays out `storico.html`, and still lays out a View in the previous form with a notice (CR-052, D-052-4). Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
+
+### Changed
+- `controllore/AVVIO.md`, `controllore/RIFERIMENTO.md` (CR-052): the description of the View and the folder map follow the executive form.
+
+### Removed
+- The five points in fixed order of the Manager View, replaced by the executive form; their content (initiatives with cost and how to go back, the Human Manager's decisions) moves to the history page (CR-052, D-052-3). Nothing else is removed.
+
+### Profile versions
+Only the profiles below change; every other profile keeps the version and the qualification state of 0.13.0.
+
+| Profile | 0.13.0 | 0.14.0 | Level of the role |
+|---|---|---|---|
+| `controllore` (AI Coordinator) | 0.22.0 | 0.23.0 | SD1 |
+| `governo/manager-ai` | 0.6.0 | 0.7.0 | SD4 |
+
+### Compatibility
+A View written in the previous form is still laid out; the tool prints a notice on stderr that says how to move to the new form. The Guide, the dialect and the other tools are unchanged.
+
 ## [0.13.0] - 2026-12-05
 
 Scope: Change Request CR-047 of the method project (twelve rules: handover abstracts that reach the agents that continue, project memory, converging build and review loop, time of the Human Manager), approved by the Human Manager on 5 December 2026. Written against: The Eiraman Guide 1.0.0-rc.8 (not measured). Version bump: MINOR (new obligations in the AI Coordinator profile and its tools; a field and a message form in the dialect). **Local candidate, not released**; publication belongs to the Human Manager (a Do).

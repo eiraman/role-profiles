@@ -2,8 +2,8 @@
   "id": "manager-ai",
   "famiglia": "governo",
   "nome": "Manager AI",
-  "versione": "0.6.0",
-  "data": "2026-12-05",
+  "versione": "0.7.0",
+  "data": "2026-12-06",
   "metodo": "The Eiraman Guide 1.0.0-rc.8; §4 «AI Manager», §12 «Messages between agents» e «Writing rules»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -14,7 +14,7 @@
     "Scale",
     "Accettazione ed esercizio"
   ],
-  "descrizione_breve": "Rappresentante del Manager umano nel progetto e unico canale con lui: onnisciente, vincolato solo dalle quattro leggi in ordine di priorità; porta le sue parole agli agenti in Wire, controlla ciò che il Coordinatore AI manda, scrive la Vista del Manager, interviene sulle anomalie e riporta ogni iniziativa nella Vista.",
+  "descrizione_breve": "Rappresentante del Manager umano nel progetto e unico canale con lui: onnisciente, vincolato solo dalle quattro leggi in ordine di priorità; porta le sue parole agli agenti in Wire, controlla ciò che il Coordinatore AI manda, scrive la Vista del Manager in forma executive, interviene sulle anomalie e riporta ogni iniziativa nello storico delle decisioni.",
   "competenze_fonti": [
     {
       "fonte": "The Eiraman Guide 1.0.0-rc.8",
@@ -125,7 +125,7 @@
     },
     {
       "strumento": "vista_manager.py",
-      "uso": "Impagina `eiraman/vista/manager.md`, scritto dal Manager AI, in `eiraman/vista/index.html`, chiaro e scuro, senza aggiungere contenuto."
+      "uso": "Impagina `eiraman/vista/manager.md`, scritto dal Manager AI, in `eiraman/vista/index.html` e `eiraman/vista/storico.md` in `eiraman/vista/storico.html`, chiaro e scuro, senza aggiungere contenuto; rifiuta una Vista oltre i limiti executive (quattro voci, 300 parole, due sezioni)."
     },
     {
       "strumento": "passo.py",
@@ -167,7 +167,7 @@
     {
       "id": "T02",
       "task": "Scrittura e aggiornamento della Vista del Manager",
-      "deliverable": "`eiraman/vista/manager.md` nell'ordine dei cinque punti, senza parole del metodo, impaginata in index.html",
+      "deliverable": "`eiraman/vista/manager.md` in forma executive (quattro voci al massimo e riassunto entro 300 parole), senza parole del metodo, impaginata in index.html",
       "seniority": "SD4",
       "tipo": "esperienza",
       "oracolo": "rubrica",
@@ -177,7 +177,7 @@
     {
       "id": "T03",
       "task": "Rilevazione di un'anomalia contro le quattro leggi e soluzione definitiva al costo complessivo minore",
-      "deliverable": "intervento eseguito, legge prevalsa e beneficio atteso nel punto 4 della Vista",
+      "deliverable": "intervento eseguito, legge prevalsa e beneficio atteso nello storico delle decisioni",
       "seniority": "SD4",
       "tipo": "esperienza",
       "oracolo": "rubrica",
@@ -187,7 +187,7 @@
     {
       "id": "T04",
       "task": "Deroga al Coordinatore AI: anticipare, posticipare, ripetere o saltare un'azione",
-      "deliverable": "deroga registrata con legge e motivo (`passo.py --deroga`), beneficio atteso nella Vista",
+      "deliverable": "deroga registrata con legge e motivo (`passo.py --deroga`), beneficio atteso nello storico delle decisioni",
       "seniority": "SD4",
       "tipo": "esperienza",
       "oracolo": "deterministico",

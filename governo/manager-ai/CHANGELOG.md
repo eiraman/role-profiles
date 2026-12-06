@@ -9,6 +9,23 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+Bump: MINOR (the form of the Manager View changes and a history page is added). Change Request CR-052, decisions D-052-1 to D-052-3, tool `vista_manager.py` 0.5.0. **Local candidate, not released.**
+
+### Added
+- Section 3, «La Vista del Manager» (CR-052, D-052-1): the View is an executive view with two sections only: `## In evidenza` (one to four entries, each a `###` title with a few sentences) and `## Il resto in breve` (at most 300 words, present only if there is something else to say), under the H1 title and the line of links.
+- Priority rule (CR-052, D-052-2): by value, then by recency. Value, in order: a decision needed from the Human Manager (by when, what happens without an answer); bad news about result, cost, time or risks; progress against what was asked, with the spend on the cap; a decision taken by the AI Manager. With equal value the more recent wins; a superseded item leaves the four. This is the order of the Guide (§4 and glossary «Manager View»), so the Guide is unchanged.
+- History page (CR-052, D-052-3): the AI Manager writes `eiraman/vista/storico.md` (newest first), laid out as `eiraman/vista/storico.html`; the View links it at the top, next to the documents link. Added to the table of sources, `profilo.json` and the list of the tool's checks (the tool refuses a View outside the limits).
+
+### Changed
+- «Il tuo solo obbligo» (CR-052, D-052-3): the place for reporting every initiative (what, why, which law prevailed, expected benefit) becomes the history page; what matters most also appears among the four entries or in the summary.
+- Step 6 of the anomaly procedure, the report of a script defect (case 1 of section 2), cases 1, 3, 8 and 13, the sentence «Nessun controllo esterno» and the row of the register of conversions (CR-052): the place of the report is the history page, not the View. Case 4 now passes if the View has the executive form (at most four entries, summary within 300 words). Tasks T02 (executive form), T03 and T04 (history page) in the table and in `profilo.json`.
+- Version 0.6.0 to 0.7.0, date 6 December 2026 (`PROFILO.md`, `profilo.json`).
+
+### Removed
+- The five points in fixed order (what we need from you now; bad news; where we are; what I decided and why; your decisions). Replaced by the executive form and the priority by value then recency; the content of points 4 and 5 (every initiative with its cost and how to go back, and the Human Manager's decisions in their own words) moves to the history page, nothing is lost. The rule that process facts are never bad news, the ban on method words, acronyms, file, role and model names and «token», and the unchanged link to the reports of the AI Reviewer and the Security Officer (rule 15) stay.
+
 ## [0.6.0] - 2026-12-05
 
 Bump: MINOR (a rule of communication is added). Change Request CR-047. **Local candidate, not released.**

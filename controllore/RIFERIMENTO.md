@@ -1,6 +1,6 @@
 # Riferimento · Coordinatore AI Eiraman
 
-Versione 0.22.0 · 5 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.8 · Stato: **bozza non qualificata** (draft, not qualified; vedi `QUALIFICAZIONE.md`)
+Versione 0.23.0 · 6 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.8 · Stato: **bozza non qualificata** (draft, not qualified; vedi `QUALIFICAZIONE.md`)
 
 > **Draft, not qualified.** Questo profilo non ha superato la suite di qualificazione e non è stato pubblicato da un revisore esperto diverso dall'autore. La sua qualificazione è tra i primi lavori dei fondatori. Non usarlo oltre un progetto pilota personale. Fa eccezione il progetto di classe 1 ammesso per decisione del Manager umano (§2 ter), che usa le bozze e lo dichiara nella decisione: è una deroga del progetto che mantiene il metodo, non una regola della Guida.
 
@@ -502,8 +502,8 @@ eiraman/
   domande.jsonl       Domande al Manager umano e risposte (una riga per domanda)
   wire/               Copia dei messaggi Wire al Manager AI, un file per messaggio, numero dato da tools/passo.py
   interprete/         Registro delle conversioni e degli interventi del Manager AI (registro.jsonl; il nome della cartella è rimasto)
-  vista/              Vista del Manager: manager.md (la scrive il Manager AI) e index.html (la impagina
-                      tools/vista_manager.py)
+  vista/              Vista del Manager: manager.md e storico.md (li scrive il Manager AI), index.html e
+                      storico.html (li impagina tools/vista_manager.py)
 ```
 
 Ogni esecuzione di un agente la registra l'ambiente in `eiraman/ambiente.jsonl` (hook): ID, profilo e versione, Work Package, task, modello esatto, promozione, file di uscita, data; l'esito è la presenza del file di uscita (un agente senza file è «in corso» e poi «da ripetere»). Il ragionamento effettivo è quello della mappa del livello del ruolo. Token e costo li misura `tools/consumi.py` dalle trascrizioni, per sessione e per agente, nell'evento `consumi`. Il ruolo, governo o produzione, non lo registri: lo calcoli dalla famiglia del profilo (famiglia Governo, e il Coordinatore AI: governo) per la quota di governo della revisione del ciclo (Guida §11, «Run traceability»). Le spese non misurate restano «sconosciute» e non diventano mai zero. Sono di governo i run tuoi, degli AI Scrum Master, dei revisori, del classificatore di escalation, dei giudici, del gate di applicabilità e della redazione dei documenti manageriali; gli altri sono di produzione.

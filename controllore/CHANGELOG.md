@@ -16,6 +16,23 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-06
+
+Bump: MINOR (new tool behaviour: the Manager View has an executive form that the tool enforces; new page `storico.html`; `vista_manager.py` 0.5.0). Change Request CR-052, decisions D-052-1 to D-052-4. **Local candidate, not released.**
+
+### Added
+- `vista_manager.py` 0.5.0 (CR-052, D-052-4): checks the executive form of `eiraman/vista/manager.md` and, when it is not respected, writes no page and exits with 1 and a message in plain Italian that says what to correct: zero or more than four `###` entries in `## In evidenza`, more than 300 words in `## Il resto in breve`, any other `##` section, `###` entries outside «In evidenza».
+- `vista_manager.py` 0.5.0 (CR-052, D-052-3): lays out `eiraman/vista/storico.md` (written by the AI Manager, newest first) as `eiraman/vista/storico.html`, with the same layout and Markdown rules as the View and a link back to the View; `storico.html` is accepted as a link target in the text. When `storico.md` is missing the page is still generated, with a short empty-state line, so the link in the View is never broken (choice of the executor: the simpler of the two options).
+- `vista_manager.py` 0.5.0 (CR-052): a View in the previous form (no `## In evidenza` heading) is still laid out, with a notice on stderr that says the form is the previous one and how to move to the new one.
+
+### Changed
+- `AVVIO.md` (CR-052): the line that describes the Manager View to the Human Manager now describes the executive view (at most four items in evidence, a summary of the rest) and the history page.
+- `RIFERIMENTO.md` (CR-052): version line and the folder map of `eiraman/vista/` (adds `storico.md` and `storico.html`).
+- `CONTROLLORE.md`, `RIFERIMENTO.md`: version 0.22.0 to 0.23.0, 6 December 2026.
+
+### Removed
+- Nothing is removed. The content of the previous five-point form moves to the history page; the project tree (CR-036) and `documenti.html` are unchanged.
+
 ## [0.22.0] - 2026-12-05
 
 Bump: MINOR (new obligations and tool behaviour; `passo.py` 0.9.0, `registra_agente.py` 0.5.0, `valida_wire.py` 0.7.0, Wire 0.6.0). Change Request CR-047: the context a closing agent leaves must reach the agents that continue, and the build and review loop must converge. **Local candidate, not released.** A project state written by 0.21.6 does not crash: what is missing is reported with the command that adds it (`Da completare` in the output of `passo.py` and in `agenti.avvisi_pacchetti`).
