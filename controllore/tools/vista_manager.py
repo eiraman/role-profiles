@@ -12,7 +12,7 @@ testo aggiunge però l'**albero del progetto** (CR-036, richiesta del Manager um
 (stato, registro, `ambiente.jsonl`, trascrizioni per la spesa di ogni task) e non dal testo del Manager AI: senza codici dei Work Package né di
 task e senza nomi di modelli. Genera però, dai file del progetto e non dal testo del Manager AI, la pagina dei documenti (`documenti.html`, `doc/`):
 mandato, profilo di rischio originale (immutato, in bloccante), Security Report (in informativa), architettura, piano, decisioni, rischi,
-revisioni del ciclo, rilievi rimandati alla versione successiva (CR-057: `eiraman/rimandati.md`, scritto da `passo.py`; compare dopo il primo triage) (Guida §9 «Shape of control artifacts», §14). Il link a quella pagina è nella Vista. Il titolo della pagina è il primo titolo del testo.
+revisioni del ciclo, rilievi rimandati alla versione successiva (CR-057: `eiraman/rimandati.md`, scritto da `passo.py`; compare dopo il primo triage e anche se `stato.json` dichiara `documenti`) (Guida §9 «Shape of control artifacts», §14). Il link a quella pagina è nella Vista. Il titolo della pagina è il primo titolo del testo.
 
 Forma executive (CR-052, D-052-1 e D-052-4). Il testo ha due sole sezioni: `## In evidenza` (da una a quattro voci, ciascuna un titolo `###` con
 poche frasi) e `## Il resto in breve` (al massimo 300 parole; c'è solo se c'è altro da dire). Sopra le sezioni restano il titolo `#` e la riga dei
@@ -196,6 +196,8 @@ def collect_docs(s, reg):
         cdir = os.path.join(reg, "ciclo")
         if os.path.isdir(cdir):
             items += [(f"ciclo/{f}", f"Revisione del ciclo · {f[:-3]}", "manageriale") for f in sorted(os.listdir(cdir), reverse=True) if f.endswith(".md")]
+    if "rimandati.md" not in [i[0] for i in items] and os.path.isfile(os.path.join(reg, "rimandati.md")):      # CR-057: sempre, anche se stato.json dichiara `documenti`
+        items.append(("rimandati.md", "Rilievi rimandati alla versione successiva", "manageriale"))
     srel = ((s.get("security_report") or {}).get("percorso") if isinstance(s.get("security_report"), dict) else None) or "security-report.md"
     if str(s.get("modalita") or "").lower() == "informativa" and srel not in [i[0] for i in items]:
         items.insert(1, (srel, "Security Report", "manageriale"))
