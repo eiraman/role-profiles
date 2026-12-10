@@ -8,7 +8,7 @@ Lo aggiorni all'apertura, a ogni Do nuovo o chiuso, al superamento di una soglia
 {
   "progetto": "Nome del progetto",
   "visione": "Una frase: problema, utenti, beneficio",
-  "metodo": "The Eiraman Guide 1.0.0-rc.8",
+  "metodo": "The Eiraman Guide 1.0.0-rc.9",
   "modalita": "bloccante | informativa",
   "classe": 0,
   "livello": 0,

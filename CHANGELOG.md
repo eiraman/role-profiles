@@ -50,7 +50,7 @@ Only two profiles change. The qualification state of every profile is unchanged;
 | `governo/manager-ai` | 0.8.0 | 0.9.0 | SD4 |
 
 ### Compatibility
-From 0.16.0 the order to the verifier of a package that is still open also needs the impact list and the completeness record (and the proposal of the map merged), and `--rifiuto` needs `rapporto=` when the package has a review report. A project open before this release keeps working: a package closed before, without an impact list, stays closed with a notice; the order to a construction builder now needs the dependency map and the impact list of the package, so the map and a list must be written before the next order of a package that is still open. Without a review report there is no triage check. The Guide, the dialect and the other tools are unchanged.
+From 0.16.0 the order to the verifier of a package that is still open also needs the impact list and the completeness record (and the proposal of the map merged), and `--rifiuto` needs `rapporto=` when the package has a review report. A project open before this release keeps working: a package closed before, without an impact list, stays closed with a notice; the order to a construction builder now needs the dependency map and the impact list of the package, so the map and a list must be written before the next order of a package that is still open. Without a review report there is no triage check. The dialect and the other tools are unchanged.
 
 ## [0.15.0] - 2026-12-06
 
