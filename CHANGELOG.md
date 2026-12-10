@@ -23,6 +23,34 @@ the version.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-10
+
+Scope: Change Requests CR-057 (triage of the review findings by the AI Manager) and CR-058 (completeness and coherence; dependency map) of the method project, requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged). No benefit is claimed: the rules are a trial. Version bump: MINOR (new obligations in two profiles and new tool behaviour). **Local candidate, not released.**
+
+### Added
+- CR-057 (decisions D-057-1 to D-057-5): the AI Coordinator and the verifiers hand the AI Manager one report per candidate, with the findings in three classes of severity (bloccante, mandatorio, facoltativo, distinct from the class of the defect of CR-054). For each finding the AI Manager chooses one of four: bring it to the Human Manager, execute it now, defer it to the next version, ignore it; the choice is recorded with the law applied and the reason. A costly mandatory finding gets an estimate. The list of the deferred findings is visible to the Human Manager in the Manager View, among the project documents. No new correction round starts except for the findings chosen «eseguire». The limits already in force stay (what was asked, the spending cap, the chosen security; a wrong security result is repeated; the reports of the AI Reviewer and of the Security Officer are attached unchanged). No fixed moment to show the product to the Human Manager was added.
+- CR-058 (decisions D-058-1 to D-058-4): the dependency map of the project, produced in Design (`eiraman/dipendenze.md`) and updated with the code in the same candidate; the impact list derived from the map and put in the order of the builder before a package is opened; the completeness and coherence check before a package closes (every item of the list treated; no reference left to the old form), whose result goes into the report for the AI Manager and is checked by the reviewer.
+- `controllore/` 0.25.0: `passo.py` 0.11.0 (event `triage_rilievo`, `rimandati.md`, `agenti.triage`, checks of the map, of the impact list and of the completeness record in `--ordine`, in the hook and in the closing of a package, severity clause in the verifier order) and `vista_manager.py` 0.6.0 (the list of the deferred findings among the project documents). Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
+- `governo/manager-ai` 0.9.0: section «Il triage dei rilievi di revisione». Details: [governo/manager-ai/CHANGELOG.md](governo/manager-ai/CHANGELOG.md).
+
+### Changed
+- `controllore/` 0.25.0: `CONTROLLORE.md` (rules 6 and 6 bis), `RIFERIMENTO.md` (new paragraph «Triage dei rilievi e completezza (CR-057, CR-058)», «Chiusura», §2 and §3), the cards `revisione.md`, `costruzione.md`, `ordine.md`, `design.md`, `consegna.md`, `vista.md`, `deroga.md`, `revisore-ai.md`, and `STATO.md` (`agenti.triage`).
+- The severity of a finding and the update of the dependency map are carried by the orders of `passo.py` and by the cards, not by the profiles of the reviewers and of the builders, which are unchanged: the common point is the order (decision of this release, to avoid editing about forty profiles with identical text).
+
+### Removed
+- Nothing is removed.
+
+### Profile versions
+Only two profiles change. The qualification state of every profile is unchanged; every other profile keeps the version of 0.15.0.
+
+| Profile | 0.15.0 | 0.16.0 | Level of the role |
+|---|---|---|---|
+| `controllore` (AI Coordinator) | 0.24.0 | 0.25.0 | SD1 |
+| `governo/manager-ai` | 0.8.0 | 0.9.0 | SD4 |
+
+### Compatibility
+A project open before this release keeps working: a package closed before, without an impact list, stays closed with a notice; the order to a construction builder now needs the dependency map and the impact list of the package, so the map and a list must be written before the next order of a package that is still open. Without a review report there is no triage check. The Guide, the dialect and the other tools are unchanged.
+
 ## [0.15.0] - 2026-12-06
 
 Scope: Change Requests CR-053 (reading map per role), CR-054 (time and rework) and CR-055 (working memory of the governance sessions; no restart for a full context) of the method project, requested by the Human Manager on 6 December 2026. Written against: The Eiraman Guide 1.0.0-rc.8 (unchanged). No benefit is claimed: the rules are a trial, and the next projects will show whether they help. Version bump: MINOR (a new field in every profile, new tool behaviour and a new tool).

@@ -16,6 +16,28 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-10
+
+Bump: MINOR (new obligations and new tool behaviour: one report with three classes of severity and a triage by the Manager AI; a dependency map, an impact list and a completeness check before closing; `passo.py` 0.11.0, `vista_manager.py` 0.6.0). Change Requests CR-057 (triage of the review findings by the Manager AI) and CR-058 (completeness and coherence; dependency map), decisions D-057-1 to D-057-5 and D-058-1 to D-058-4. **Local candidate, not released.**
+
+### Added
+- CR-057, D-057-1 (`schede/revisione.md`, `RIFERIMENTO.md` «Triage dei rilievi e completezza», `CONTROLLORE.md` rule 6 bis): one report per candidate, `eiraman/rapporti/<package>-<round>.md`, one line per finding, `- <id> | bloccante|mandatorio|facoltativo | <defect class> | <text>`. The severity is not the class of the defect (D-054-3), which stays. `passo.py --ordine` adds to the verifier `MUST` the clause to rank each finding in the three classes (the instruction is in the order and in the card, not in the profiles; the profiles of the reviewers are unchanged).
+- CR-057, D-057-2 and D-057-5 (`passo.py` 0.11.0): new event `triage_rilievo`, written only by the Manager AI session (`--evento triage_rilievo rapporto=… rilievo=<id> scelta=<umano|eseguire|rimandare|ignorare> legge=<1-4> tocca=<nessuno|richiesta|tetto|sicurezza> motivo="…" [gravita=…] [stima="…"] [per=<version>]`). The tool refuses: a finding that is not in the report; a missing law or reason; `rimandare` or `ignorare` when `tocca` is not `nessuno` (what was asked, the spending cap or the chosen security go to the Human Manager); `rimandare` or `ignorare` on a `bloccante` (it is reclassified with `gravita=`, and the class of the report stays in `gravita_rapporto`); a `mandatorio` without `stima` or with `ignorare`. The last choice per finding wins.
+- CR-057, D-057-2 (`passo.py` 0.11.0, `registra_agente.py` unchanged: it calls the same check): after a review report, `--ordine` and the hook refuse the order to the builder while a finding of the last report has no choice, or none is chosen «eseguire»: no automatic correction round.
+- CR-057, D-057-3 (`passo.py` 0.11.0, `vista_manager.py` 0.6.0): `passo.py` rewrites `eiraman/rimandati.md` at every choice (the findings whose last choice is «rimandare», in business language, with reason, estimate and target version); the page of the project documents of the Manager View lists it after the first triage. `agenti.triage` of `stato.json` carries the reports, the findings without a choice and the number of deferred findings.
+- CR-058, D-058-1 and D-058-2 (`passo.py` 0.11.0): the dependency map is `eiraman/dipendenze.md`, one line per component `- <component> | usa: <…|nessuno> | usato da: <…|nessuno>`; `--ordine` and the hook refuse the order to a construction builder if it is missing or malformed; the order puts it in `IN` and tells the builder to update it in the same candidate. The Design does not get a step for it in the tool (declared limit): the card `design.md` asks the Squad, and the missing map is a notice in `agenti.avvisi_pacchetti`.
+- CR-058, D-058-3 (`passo.py` 0.11.0): impact list `eiraman/impatti/<package>.md` (`- <component>: <why it depends>` or `Nessun impatto: <reason>`; every component is in the map); required, and put in `IN`, for the order to a builder; the order tells the builder to treat every item.
+- CR-058, D-058-4 (`passo.py` 0.11.0): completeness and coherence check before closing, `eiraman/completezza/<package>.md`: one line per item of the impact list (`modificato`, or `invariato, <reason>` of at least three words), one line `Forma vecchia:` and one `Mappa: aggiornata|invariata, <reason>`. The construction step does not count a package as closed without it; a package closed before, without an impact list, stays closed with a notice. The verifier order carries the impact list and the check, and a clause to check them.
+- `schede/design.md`, `costruzione.md`, `ordine.md`, `consegna.md`, `vista.md`, `deroga.md`, `revisore-ai.md`, `STATO.md` (`agenti.triage`): the same rules, where the step happens. `deroga.md`: a derogation skips neither the completeness check nor the triage.
+
+### Changed
+- `CONTROLLORE.md` and `RIFERIMENTO.md` to 0.25.0 (date 10 December 2026): rule 6 mentions the completeness check; new rule 6 bis; new paragraph «Triage dei rilievi e completezza (CR-057, CR-058)»; «Chiusura» and «Design e planning come Work Package» of §3 and the line of §2 on the findings of the safety reviewers follow.
+
+### Declared limits
+- The tool checks that the choices, the map, the impact list and the completeness record exist and agree; it does not run the search of the old form in the project, and it does not judge whether a choice or an estimate is reasonable.
+- The Design has no step in `passo.py` that asks for the dependency map: the check is at the first construction order. Packages already open need the map and an impact list before their next order.
+- Not exercised on a real project: the new behaviour was tried on a scratch project only.
+
 ## [0.24.0] - 2026-12-06
 
 Bump: MINOR (new tool behaviour: owned files per package, parallel starts as the rule, class of the defect, end-of-run event, reading map in the order; `passo.py` 0.10.0, `registra_agente.py` 0.6.0, `fine_turno.py` 0.5.0). Change Request CR-054, decisions D-054-1 to D-054-7, and the integration point of CR-053. **Local candidate, not released.**

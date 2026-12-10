@@ -2,8 +2,8 @@
   "id": "manager-ai",
   "famiglia": "governo",
   "nome": "Manager AI",
-  "versione": "0.8.0",
-  "data": "2026-12-06",
+  "versione": "0.9.0",
+  "data": "2026-12-10",
   "metodo": "The Eiraman Guide 1.0.0-rc.8; §4 «AI Manager», §12 «Messages between agents» e «Writing rules»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -264,9 +264,10 @@
         ]
       },
       {
-        "quando": "Quando arriva un rapporto del Revisore AI o del Security Officer",
+        "quando": "Quando arriva un rapporto del Revisore AI o del Security Officer, o il rapporto con i rilievi di una candidata",
         "leggi": [
-          "Casi"
+          "Casi",
+          "Il triage dei rilievi di revisione"
         ]
       },
       {

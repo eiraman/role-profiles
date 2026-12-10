@@ -46,6 +46,14 @@ Uso:
       Chiude una scelta aperta (o decide un punto): la scrive il Manager AI, mai il Coordinatore AI (se la sessione non è in
       `eiraman/.sessione-manager-ai` il comando si rifiuta). `legge=` dice la legge che il Manager AI ha applicato decidendo da sé;
       `parole=` riporta la risposta del Manager umano, che il Manager AI ha registrato.
+  python3 tools/passo.py --evento triage_rilievo rapporto=<eiraman/rapporti/<pacchetto>-<giro>.md> rilievo=<id> scelta=<umano|eseguire|rimandare|ignorare> legge=<1-4>
+                         tocca=<nessuno|richiesta|tetto|sicurezza> motivo="…" [gravita=<bloccante|mandatorio|facoltativo>] [stima="…"] [per=<versione>]
+      CR-057: il triage di un rilievo di revisione da parte del Manager AI (solo la sua sessione). Il rapporto ha un rilievo per riga, `- <id> | bloccante|mandatorio|facoltativo | <classe del
+      difetto> | <testo>`. Rifiuta: un rilievo che non è nel rapporto, `rimandare` o `ignorare` se `tocca` non è `nessuno`, `rimandare` o `ignorare` un bloccante (si riclassifica con
+      `gravita=`), un mandatorio senza `stima` o ignorato. L'ultima scelta per rilievo prevale. Riscrive `eiraman/rimandati.md` (i rilievi rimandati, per il Manager umano). Dopo un rapporto,
+      `--ordine` e l'hook rifiutano l'ordine all'esecutore finché ogni rilievo non ha la scelta e almeno uno è «eseguire» (niente giri di correzione automatici).
+      CR-058: l'ordine all'esecutore di costruzione richiede la mappa delle dipendenze `eiraman/dipendenze.md` (`- <componente> | usa: … | usato da: …`) e l'elenco degli impatti
+      `eiraman/impatti/<pacchetto>.md`; un pacchetto si dà per chiuso solo con la verifica di completezza `eiraman/completezza/<pacchetto>.md`.
   python3 tools/passo.py --deroga <anticipa|posticipa|ripeti|salta> legge=<1-4> motivo="…" [passo=<n>] [task=<file di uscita|Txx>] [ruolo=<id>] [ingressi=<file;file>]
       Deroga del Manager AI al Coordinatore AI (CR-038, D32), solo dalla sessione del Manager AI: `anticipa` avvia ora un'azione (ruolo, task, wp [giro, ingressi,
       evento_revisore]); `posticipa` la rinvia fino a una condizione (`fino_a=<data>` | `finche_manca=<file>` | `finche_non=<evento>`); `ripeti` rifà un task, un ruolo o
@@ -97,7 +105,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, fnmatch, glob, hashlib, json, math, os, posixpath, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -688,6 +696,206 @@ def isolamento_errori(root, wp):
     return err
 
 
+# ---- CR-058: mappa delle dipendenze, elenco degli impatti, verifica di completezza e coerenza ----
+MAPPA_DIPENDENZE = "eiraman/dipendenze.md"      # D-058-1: prodotta in Design, artefatto versionato del progetto
+DIR_IMPATTI = "eiraman/impatti"                  # D-058-3: un elenco per pacchetto, ricavato dalla mappa prima di aprire il pacchetto
+DIR_COMPLETEZZA = "eiraman/completezza"          # D-058-4: l'esito della verifica, per pacchetto (non in evidenze/: lì un file col nome del pacchetto conta come ricevuta)
+
+
+def impatti_file(wp): return f"{DIR_IMPATTI}/{wp}.md"
+def completezza_file(wp): return f"{DIR_COMPLETEZZA}/{wp}.md"
+
+
+def norm_comp(x):
+    """Nome di un componente confrontato senza apici, maiuscole e spazi doppi."""
+    return re.sub(r"\s+", " ", str(x or "").replace("`", "").strip().strip("*").strip()).casefold()
+
+
+def mappa_componenti(root):
+    """(componenti, errori) della mappa delle dipendenze (D-058-1). Una riga per componente: `- <componente> | usa: <…|nessuno> | usato da: <…|nessuno>`."""
+    p = os.path.join(root, MAPPA_DIPENDENZE)
+    if not (os.path.isfile(p) and os.path.getsize(p) > 0):
+        return [], [f"manca la mappa delle dipendenze {MAPPA_DIPENDENZE} (CR-058, D-058-1): la produce il Design; una riga per componente (modulo, file o gruppo di file, dato, interfaccia, documento, test): "
+                    "`- <componente> | usa: <elenco|nessuno> | usato da: <elenco|nessuno>`"]
+    comp, err = [], []
+    for r in open(p, encoding="utf-8", errors="replace").read().splitlines():
+        if not re.match(r"^\s*[-*]\s+\S", r): continue
+        m = re.match(r"^\s*[-*]\s+(.+?)\s*\|\s*usa:\s*(\S.*?)\s*\|\s*usato da:\s*(\S.*?)\s*$", r, re.I)
+        if m: comp.append(norm_comp(m.group(1)))
+        else: err.append(r.strip()[:60])
+    if err: return comp, [f"{MAPPA_DIPENDENZE}: righe senza `| usa: … | usato da: …` (nessuno si dichiara): " + " ; ".join(err[:3])]
+    if not comp: return comp, [f"{MAPPA_DIPENDENZE}: nessun componente (una riga `- <componente> | usa: … | usato da: …` per ciascuno)"]
+    return comp, []
+
+
+def impatti_voci(root, wp):
+    """(voci, nessuno, errori) dell'elenco degli impatti del pacchetto (D-058-3): `- <componente>: <perché dipende da ciò che si tocca>`, oppure `Nessun impatto: <motivo>`.
+    Ogni componente elencato sta nella mappa."""
+    rel = impatti_file(wp)
+    p = os.path.join(root, rel)
+    if not (os.path.isfile(p) and os.path.getsize(p) > 0):
+        return [], False, [f"manca l'elenco degli impatti {rel} (CR-058, D-058-3): ricavalo dalla mappa {MAPPA_DIPENDENZE}, tutto ciò che dipende da ciò che il pacchetto tocca: "
+                           "`- <componente>: <perché dipende>`, oppure `Nessun impatto: <motivo>`"]
+    righe = open(p, encoding="utf-8", errors="replace").read().splitlines()
+    voci = [(norm_comp(m.group(1)), m.group(1).strip()) for r in righe for m in [re.match(r"^\s*[-*]\s+([^:|]+?)\s*:\s*\S", r)] if m]
+    nessuno = any(re.match(r"^\W*nessun impatto\s*:\s*\S", r, re.I) for r in righe)
+    if not voci and not nessuno: return [], False, [f"{rel}: nessuna voce `- <componente>: <perché dipende>` e nessuna riga `Nessun impatto: <motivo>`"]
+    if voci and nessuno: return voci, nessuno, [f"{rel}: «Nessun impatto» e voci insieme: una cosa sola"]
+    mappa, _ = mappa_componenti(root)
+    fuori = [orig for n, orig in voci if mappa and n not in mappa]
+    if fuori: return voci, nessuno, [f"{rel}: {', '.join(fuori[:3])} non sono nella mappa {MAPPA_DIPENDENZE}: l'elenco si ricava dalla mappa; se manca il componente aggiungilo alla mappa"]
+    return voci, nessuno, []
+
+
+def completezza_errori(root, wp):
+    """Verifica di completezza e coerenza prima della chiusura (D-058-4): per ogni voce dell'elenco degli impatti una riga `- <componente>: modificato` oppure
+    `- <componente>: invariato, <motivo>`; una riga `Forma vecchia: <esito>` (nessun riferimento resta alla forma vecchia, o non applicabile con il motivo) e una riga
+    `Mappa: aggiornata|invariata, <motivo>` (D-058-2). Lo strumento controlla che la verifica sia registrata, non la esegue (limite dichiarato): la esegue il Coordinatore AI e la controlla il revisore."""
+    voci, nessuno, err = impatti_voci(root, wp)
+    if err: return err
+    rel = completezza_file(wp)
+    p = os.path.join(root, rel)
+    if not (os.path.isfile(p) and os.path.getsize(p) > 0):
+        return [f"manca la verifica di completezza e coerenza {rel} (CR-058, D-058-4): una riga per ogni voce di {impatti_file(wp)} (`- <componente>: modificato` oppure `- <componente>: invariato, <motivo>`), "
+                "poi `Forma vecchia: <nessun riferimento resta | non applicabile, motivo>` e `Mappa: <aggiornata|invariata>, <motivo>`"]
+    righe = open(p, encoding="utf-8", errors="replace").read().splitlines()
+    out = []
+    for n, orig in voci:
+        r = next((r for r in righe if (m := re.match(r"^\s*[-*]\s+([^:|]+?)\s*:\s*(.*)$", r)) and norm_comp(m.group(1)) == n), None)
+        m = re.match(r"^\s*[-*]\s+[^:|]+?\s*:\s*(.*)$", r) if r else None
+        t = (m.group(1) if m else "").strip()
+        if r is None: out.append(f"{rel}: la voce «{orig}» dell'elenco degli impatti non è trattata")
+        elif re.match(r"^modificat", t, re.I): pass
+        elif re.match(r"^invariat", t, re.I):
+            if len(re.findall(r"\w+", re.sub(r"^invariat\w*", "", t, flags=re.I))) < 3: out.append(f"{rel}: «{orig}» invariato senza il motivo (almeno tre parole)")
+        else: out.append(f"{rel}: «{orig}»: scrivi `modificato` oppure `invariato, <motivo>`")
+    vv = [r for r in righe if re.match(r"^\W*forma vecchia\s*:\s*\S", r, re.I)]
+    if len(vv) != 1: out.append(f"{rel}: serve una sola riga `Forma vecchia: <esito>` (nessun riferimento alla forma vecchia, cercato in tutto il progetto; oppure non applicabile con il motivo)")
+    mm = [r for r in righe if re.match(r"^\W*mappa\s*:\s*(aggiornata|invariata)\b.*\S", r, re.I)]
+    if len(mm) != 1: out.append(f"{rel}: serve una sola riga `Mappa: aggiornata|invariata, <motivo>` (D-058-2: la mappa si aggiorna nella stessa candidata)")
+    return out
+
+
+# ---- CR-057: triage dei rilievi di revisione da parte del Manager AI ----
+EVENTO_TRIAGE = "triage_rilievo"
+DIR_RAPPORTI = "eiraman/rapporti"      # D-057-1: un solo rapporto per candidata, `<pacchetto>-<giro>.md`, con i rilievi in tre classi di gravità
+RIMANDATI = "eiraman/rimandati.md"     # D-057-3: l'elenco dei rilievi rimandati alla versione successiva, scritto dallo strumento
+GRAVITA = ("bloccante", "mandatorio", "facoltativo")
+SCELTE_TRIAGE = ("umano", "eseguire", "rimandare", "ignorare")      # D-057-2: portarlo al Manager umano | farlo eseguire subito | rimandarlo | ignorarlo
+PAROLE_GRAVITA = {"bloccante": "impedisce di usare il prodotto", "mandatorio": "da sistemare prima del rilascio", "facoltativo": "un miglioramento"}      # per il Manager umano: niente parole del metodo
+TOCCA = ("nessuno", "richiesta", "tetto", "sicurezza")             # limiti che restano (Guida §4): ciò che cambia la richiesta, il tetto di spesa o la sicurezza va al Manager umano
+RILIEVO_RE = re.compile(r"^\s*[-*]\s+([A-Za-z0-9][A-Za-z0-9._-]*)\s*\|\s*(bloccante|mandatorio|facoltativo)\s*\|\s*([^|]*?)\s*\|\s*(\S.*?)\s*$", re.I)
+
+
+def rilievi_rapporto(root, rel):
+    """I rilievi di un rapporto (D-057-1): `- <id> | bloccante|mandatorio|facoltativo | <classe del difetto> | <testo>` -> {id: (gravità, classe, testo)}. La gravità non è la classe del difetto (D-054-3)."""
+    try: righe = open(os.path.join(root, rel), encoding="utf-8", errors="replace").read().splitlines()
+    except OSError: return {}
+    out = {}
+    for r in righe:
+        m = RILIEVO_RE.match(r)
+        if m: out.setdefault(m.group(1), (m.group(2).lower(), m.group(3), m.group(4)))
+    return out
+
+
+def rapporti_del_pacchetto(root, wp):
+    """I rapporti del pacchetto, dal più vecchio al più recente."""
+    d = os.path.join(root, DIR_RAPPORTI)
+    if not os.path.isdir(d): return []
+    fs = [f for f in os.listdir(d) if f.startswith(wp + "-") and f.endswith(".md") and os.path.isfile(os.path.join(d, f))]
+    return [f"{DIR_RAPPORTI}/{f}" for f in sorted(fs, key=lambda f: (os.path.getmtime(os.path.join(d, f)), f))]
+
+
+def scelte_triage(st):
+    """{(rapporto, rilievo): ultimo evento `triage_rilievo`}: una scelta più recente sostituisce la precedente (un rilievo rimandato si può poi eseguire)."""
+    out = {}
+    for e in st.reg:
+        if e.get("evento") == EVENTO_TRIAGE: out[(e.get("rapporto"), e.get("rilievo"))] = e
+    return out
+
+
+def triage_errori(st, wp):
+    """Per un ordine all'esecutore dopo un rapporto di revisione (D-057-2: niente giri di correzione automatici): ogni rilievo dell'ultimo rapporto ha la scelta del Manager AI e almeno
+    uno è scelto «eseguire». Senza rapporti non c'è nulla da controllare."""
+    rap = rapporti_del_pacchetto(st.root, wp)
+    if not rap: return []
+    rel = rap[-1]
+    ril = rilievi_rapporto(st.root, rel)
+    if not ril: return [f"{wp}: il rapporto {rel} non ha rilievi nella forma `- <id> | bloccante|mandatorio|facoltativo | <classe del difetto> | <testo>` (CR-057, D-057-1)"]
+    sc = scelte_triage(st)
+    senza = [i for i in ril if (rel, i) not in sc]
+    if senza: return [f"{wp}: i rilievi {', '.join(senza[:5])} del rapporto {rel} non hanno ancora la scelta del Manager AI (CR-057): aspetta il triage; un nuovo giro parte solo per i rilievi scelti «eseguire»"]
+    if not any(sc[(rel, i)].get("scelta") == "eseguire" for i in ril):
+        return [f"{wp}: nessun rilievo di {rel} è scelto «eseguire»: nessun nuovo giro di correzione (CR-057, D-057-2)"]
+    return []
+
+
+def scrivi_rimandati(root, st=None):
+    """Riscrive `eiraman/rimandati.md` dai soli eventi di triage (D-057-3): i rilievi la cui ultima scelta è «rimandare». Testo per il Manager umano, in linguaggio di business."""
+    st = st or Stato(root)
+    righe = []
+    for (rap, ril), e in scelte_triage(st).items():
+        if e.get("scelta") != "rimandare": continue
+        _, _, testo = rilievi_rapporto(root, rap).get(ril, (None, None, ril))
+        righe.append(f"- **{testo}** ({PAROLE_GRAVITA.get(e.get('gravita'), '?')}). Rimandato perché: {e.get('motivo')}." + (f" Costo stimato: {e['stima']}." if e.get("stima") else "")
+                     + (f" Per la versione: {e['per']}." if e.get("per") else ""))
+    corpo = "\n".join(righe) if righe else "Nessun rilievo rimandato."
+    testo = ("# Rilievi rimandati alla versione successiva\n\nSono i punti emersi dalle verifiche che non impediscono di vedere il prodotto e che si affrontano nella versione successiva. "
+             f"Ognuno dice perché è stato rimandato.\n\nAggiornato il {ora()[:10]}.\n\n{corpo}\n")
+    with open(os.path.join(root, RIMANDATI), "w", encoding="utf-8") as f: f.write(testo)
+    return len(righe)
+
+
+def triage_per_stato(st):
+    """Per `agenti.triage` di stato.json: rapporti con rilievi senza scelta e rilievi rimandati."""
+    sc = scelte_triage(st)
+    senza, rap_tutti = [], []
+    d = os.path.join(st.root, DIR_RAPPORTI)
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            rel = f"{DIR_RAPPORTI}/{f}"
+            if not f.endswith(".md") or not os.path.isfile(os.path.join(st.root, rel)): continue
+            rap_tutti.append(rel)
+            senza += [f"{rel}#{i}" for i in rilievi_rapporto(st.root, rel) if (rel, i) not in sc]
+    return {"rapporti": rap_tutti, "senza_scelta": senza, "rimandati": sum(1 for e in sc.values() if e.get("scelta") == "rimandare")}
+
+
+def triage_rilievo(root, campi):
+    """Controlli di `triage_rilievo` (solo il Manager AI; CR-057): completa `campi`; ritorna la `fonte`."""
+    try: campi["verificata"] = verifica_manager(root)
+    except SystemExit as ex: sys.exit("triage_rilievo: " + str(ex) + ". Il triage dei rilievi lo scrive il Manager AI (CR-057)")
+    st = Stato(root)
+    uso = ("triage_rilievo: serve rapporto=<eiraman/rapporti/<pacchetto>-<giro>.md> rilievo=<id> scelta=<" + "|".join(SCELTE_TRIAGE) + "> legge=<1-4> tocca=<" + "|".join(TOCCA) +
+           "> motivo=\"…\" [gravita=<" + "|".join(GRAVITA) + ">, solo per riclassificare] [stima=\"…\"] [per=<versione>]")
+    rap = str(campi.get("rapporto") or "").replace(os.sep, "/")
+    if not (rap.startswith(DIR_RAPPORTI + "/") and ".." not in rap.split("/") and os.path.isfile(os.path.join(root, rap))): sys.exit(uso + f"\nil rapporto sta in {DIR_RAPPORTI}/ ed esiste")
+    wp = next((p["id"] for p in sorted(st.pk, key=lambda p: -len(str(p["id"]))) if os.path.basename(rap).startswith(str(p["id"]) + "-")), None)
+    if wp is None: sys.exit(f"triage_rilievo: il nome del rapporto non comincia con l'id di un pacchetto di stato.json (`<pacchetto>-<giro>.md`): {os.path.basename(rap)}")
+    ril = rilievi_rapporto(root, rap)
+    rid = str(campi.get("rilievo") or "")
+    if rid not in ril: sys.exit(uso + f"\n«{rid}» non è un rilievo di {rap}: " + (", ".join(ril) or "il rapporto non ha rilievi nella forma `- <id> | gravità | classe del difetto | testo`"))
+    if campi.get("scelta") not in SCELTE_TRIAGE: sys.exit(uso + "\nscelta: " + ", ".join(SCELTE_TRIAGE))
+    if not re.fullmatch(r"[1-4]", str(campi.get("legge") or "")): sys.exit(uso + "\nlegge: la legge del Manager AI che applichi (1-4)")
+    if campi.get("tocca") not in TOCCA: sys.exit(uso + "\ntocca: «nessuno», oppure ciò che il rilievo cambia: " + ", ".join(TOCCA[1:]))
+    mot = str(campi.get("motivo") or "").strip()
+    if not mot or len(mot) > 300 or re.search(r"[\n!]", mot): sys.exit(uso + "\nmotivo: una o due frasi, al massimo 300 caratteri")
+    g_rap = ril[rid][0]
+    g = str(campi.get("gravita") or g_rap).lower()
+    if g not in GRAVITA: sys.exit(uso + "\ngravita: " + ", ".join(GRAVITA))
+    if g != g_rap: campi["gravita_rapporto"] = g_rap      # il Manager AI riclassifica: resta traccia della classe data dal rapporto
+    campi["gravita"] = g
+    if campi["tocca"] != "nessuno" and campi["scelta"] in ("rimandare", "ignorare"):
+        sys.exit(f"triage_rilievo: un rilievo che cambia {campi['tocca']} non si rimanda né si ignora: va al Manager umano (scelta=umano; Guida §4, caso 7 e 8 del profilo del Manager AI)")
+    if g == "bloccante" and campi["scelta"] in ("rimandare", "ignorare"):
+        sys.exit("triage_rilievo: un rilievo bloccante si esegue o va al Manager umano; se non lo confermi come tale riclassificalo con gravita=mandatorio|facoltativo e il motivo")
+    if g == "mandatorio" and not str(campi.get("stima") or "").strip():
+        sys.exit("triage_rilievo: un rilievo mandatorio porta la stima del costo (spesa, contesto, tempo della persona): stima=\"…\" (D-057-5); poi scegli fra eseguire, rimandare o portarlo al Manager umano")
+    if g == "mandatorio" and campi["scelta"] == "ignorare": sys.exit("triage_rilievo: un rilievo mandatorio non si ignora: eseguire, rimandare o portarlo al Manager umano (D-057-5)")
+    campi["wp"] = wp
+    return "manager-ai"
+
+
+
 def giri_base(st):
     """(valore, errore): `limiti.giri_correzione` di stato.json deve essere un intero >= 0; altrimenti vale il default e l'errore dice che cosa correggere."""
     v = (st.s.get("limiti") or {}).get("giri_correzione", GIRI_CORREZIONE)
@@ -736,6 +944,12 @@ def controlli_pacchetto(st, pkg, ruolo, prompt=None):
                                f"Apri la scelta: `python3 tools/passo.py --scelta \"<perché cambiano i criteri>\" <file del messaggio> punto=criteri wp={wp} allegato={c} alternative=\"A: …| B: …\" stima=\"<stima>\"`; se il Manager AI approva, la sua decisione porta `criteri=approvati` (`--evento decisione_manager_ai id=<S-…> scelta=\"…\" legge=<N> criteri=approvati`) e l'impronta si registra di nuovo; se non approva, o non porta `criteri=approvati`, ripristina il file dei criteri come era alla registrazione")
                 if prompt is not None and c not in [x.strip() for x in next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "").split(";")]: err.append(f"l'ordine non porta i criteri di revisione: aggiungi {c} in IN (regola 6)")
         if pkg.get("prova"): err += isolamento_errori(r, wp)
+        err += mappa_componenti(r)[1] + impatti_voci(r, wp)[2]      # CR-058, D-058-1 e D-058-3: la mappa delle dipendenze e l'elenco degli impatti vanno nell'ordine di chi costruisce
+        if prompt is not None:
+            ing_ = [x.strip() for x in next((l[4:] for l in prompt.splitlines() if l.startswith("IN: ")), "").split(";")]
+            for f_ in (MAPPA_DIPENDENZE, impatti_file(wp)):
+                if f_ not in ing_: err.append(f"l'ordine non porta {f_}: aggiungilo in IN (CR-058, D-058-3)")
+        err += triage_errori(st, wp)      # CR-057, D-057-2: dopo un rapporto di revisione un nuovo giro parte solo per i rilievi scelti «eseguire»
         for q, sv in conflitti_file(st, pkg):      # CR-054, D-054-1: due agenti non scrivono mai sugli stessi file
             err.append(f"{wp}: i file si sovrappongono a quelli di {q}, in corso ({'; '.join(sv[:3])}): due agenti non scrivono mai sugli stessi file (CR-054, D-054-1). "
                        f"Avvia {wp} dopo la consegna di {q}, oppure correggi `file=` di uno dei due con `python3 tools/passo.py --pacchetto <id> fase=costruzione file=<percorsi|nessuno>`")
@@ -1369,7 +1583,12 @@ def passo_costruzione(st):
     ab_err = {p["id"]: abstract_errori(r, p["id"], st) for p in cos}      # CR-047, regola 3: l'abstract ha i campi fissi, non basta che il file esista
     pr_err = {p["id"]: isolamento_errori(r, p["id"]) for p in cos if p.get("prova")}      # regola 8: una prova di costruzione chiude solo con la prova di isolamento registrata
     legacy = lambda p: chiuso(p) and "dipende" not in p and not any(x.get("wp") == p["id"] for x in st.ev("criteri_fissati"))      # chiuso prima del primo evento CR-047: avviso, non riapertura
-    aperti = [p for p in cos if not (chiuso(p) and file_con_prefisso(r, "evidenze", p["id"]) and (legacy(p) or (not ab_err[p["id"]] and not pr_err.get(p["id"]))))]
+    legacy58 = lambda p: chiuso(p) and not os.path.isfile(os.path.join(r, impatti_file(p["id"]))) and not os.path.isfile(os.path.join(r, completezza_file(p["id"])))      # chiuso prima di CR-058, senza elenco degli impatti: avviso, non riapertura
+    cm_err = {p["id"]: ([] if legacy58(p) else completezza_errori(r, p["id"])) for p in cos}      # CR-058, D-058-4: un pacchetto si chiude solo con la verifica di completezza e coerenza
+    aperti = [p for p in cos if not (chiuso(p) and file_con_prefisso(r, "evidenze", p["id"]) and (legacy(p) or (not ab_err[p["id"]] and not pr_err.get(p["id"]) and not cm_err[p["id"]])))]
+    if any(not chiuso(p) for p in cos) and mappa_componenti(r)[1]: st.avvisi.append("manca la mappa delle dipendenze (CR-058, D-058-1): " + mappa_componenti(r)[1][0][:200])
+    for p in cos:
+        if legacy58(p): st.avvisi.append(f"{p['id']}: chiuso prima di CR-058 senza elenco degli impatti né verifica di completezza: resta chiuso")
     for p in cos:
         if legacy(p) and (ab_err[p["id"]] or pr_err.get(p["id"])):
             st.avvisi.append(f"{p['id']}: chiuso prima di CR-047 senza " + ("abstract valido" if ab_err[p["id"]] else "prova di isolamento") + " (regole 3 e 8): resta chiuso; " + (ab_err[p["id"]] or pr_err[p["id"]])[0][:110])
@@ -1385,7 +1604,8 @@ def passo_costruzione(st):
             n = sum(1 for e in st.runs if e.get("wp") == p["id"])
             ex.append(f"{p['id']}: esecuzioni {n}, ricevuta {'sì' if file_con_prefisso(r, 'evidenze', p['id']) else 'no'}, "
                       f"abstract {'sì' if not ab_err[p['id']] else 'no: ' + ab_err[p['id']][0][:110]}"
-                      + (f", prova di isolamento: {pr_err[p['id']][0][:90]}" if pr_err.get(p["id"]) else "") + f", stato {p.get('tecnico') or '?'}"
+                      + (f", prova di isolamento: {pr_err[p['id']][0][:90]}" if pr_err.get(p["id"]) else "")
+                      + (f", completezza: {cm_err[p['id']][0][:110]}" if cm_err.get(p["id"]) else "") + f", stato {p.get('tecnico') or '?'}"
                       + (", sospeso: scelta aperta per il Manager AI" if p["id"] in sosp else ""))
         if not cos: ex.append("Nessun pacchetto di costruzione in stato.json: aprilo con `python3 tools/passo.py --pacchetto <id> fase=costruzione dipende=<id,id…|nessuna> file=<percorsi|nessuno> titolo=\"…\"` (poi `wave=W1` se serve).")
         pronti, attese, avanza = costruzione_pronta(st, [p for p in aperti], sosp)      # CR-054, D-054-1: i pacchetti pronti partono tutti nello stesso turno
@@ -1777,6 +1997,8 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         never += f" ; do not read or ask for the reviewer test set ; do not read {DIR_REGRESSIONE}/ or {DIR_CASI}/"
         criteri_nuovi = criteri_da_registrare(st, pkg)
         if pkg.get("prova"): ins.append(isolamento_file(wp))
+        ins += [MAPPA_DIPENDENZE, impatti_file(wp)]      # CR-058, D-058-2 e D-058-3: la mappa e l'elenco degli impatti entrano nell'ordine
+        must += " ; treat every item of the impact list in IN ; update the dependency map in the same candidate when a dependency changes ; leave no reference to the old form"
         rif = rifiuti(st, wp)
         if rif: crit += " ; fix the cause of the last rejection: " + pulisci(rif[-1].get("causa"))[:150]      # l'esecutore riceve la causa, non l'elenco dei casi (regola 6)
         if rif and rif[-1].get("classe"): crit += " ; fix the whole defect class, not one case: " + pulisci(rif[-1]["classe"])[:80]      # CR-054, D-054-3
@@ -1796,8 +2018,10 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         reg_ = regressione_del_pacchetto(st, pkg)
         ins += reg_
         crit += " ; add undisclosed cases of your own ; run at least one negative control" + (" ; run every regression check listed in IN" if reg_ else "")
+        ins += [f_ for f_ in (impatti_file(wp), completezza_file(wp)) if os.path.isfile(os.path.join(root, f_))]      # CR-058, D-058-4: il revisore controlla la verifica di completezza
+        if completezza_file(wp) in ins: crit += " ; check the completeness record against the impact list"
         never += " ; do not give the builder the list of test cases, only the cause of a rejection"
-        must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
+        must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass ; rank each finding bloccante, mandatorio or facoltativo (severity, not the defect class)"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
     ins += list(extra_in)
     rel_let = None      # CR-053: la mappa di lettura del ruolo, dopo gli ingressi. Wire ammette solo righe `CHIAVE: valore` (valida_wire.py): il blocco XML a più righe sta in un file, citato in IN
     if prof:
@@ -1869,8 +2093,8 @@ def richiedi_eiraman(root):
 
 def cmd_evento(root, a):
     richiedi_eiraman(root)
-    if not a or (a[0] not in EVENTI and a[0] != EVENTO_MANAGER_AI):
-        sys.exit("uso: passo.py --evento <nome> [chiave=valore]...\nNomi ammessi: " + ", ".join(EVENTI) + ", " + EVENTO_MANAGER_AI + " (solo il Manager AI)" +
+    if not a or (a[0] not in EVENTI and a[0] not in (EVENTO_MANAGER_AI, EVENTO_TRIAGE)):
+        sys.exit("uso: passo.py --evento <nome> [chiave=valore]...\nNomi ammessi: " + ", ".join(EVENTI) + ", " + EVENTO_MANAGER_AI + " e " + EVENTO_TRIAGE + " (solo il Manager AI)" +
                  ("\n«%s» non è un punto di controllo ammesso: le scelte riservate le chiude il Manager AI" % a[0] if a else "") + "\n(criteri_convergenza: usa --criteri; scelte: usa --scelta)")
     campi = {}
     for x in a[1:]:
@@ -1879,6 +2103,8 @@ def cmd_evento(root, a):
     fonte = "coordinatore"
     if a[0] == EVENTO_MANAGER_AI:
         fonte = decisione_manager_ai(root, campi)
+    if a[0] == EVENTO_TRIAGE:
+        fonte = triage_rilievo(root, campi)      # CR-057: solo il Manager AI; scrive anche l'elenco dei rimandati
     if a[0] == "tetto_scoperta" and not (campi.get("tetto") and campi.get("stima")):
         sys.exit("tetto_scoperta: serve tetto=<euro e giorni, non inferiore alla stima> stima=<la stima di passo.py>; lo scrivi tu, non è un'approvazione (CR-036)")
     if a[0] == "approccio_cambiato":      # CR-054, D-054-3
@@ -1893,6 +2119,8 @@ def cmd_evento(root, a):
     if a[0] == "esito_giudice" and campi.get("esito") not in ESITI_GIUDICE + ("superato", "non_superato"): sys.exit("esito_giudice: serve esito=<" + "|".join(ESITI_GIUDICE) + ">")
     scrivi_evento(root, a[0], campi, fonte)
     print(f"evento {a[0]} scritto in eiraman/registro.jsonl")
+    if a[0] == EVENTO_TRIAGE:
+        print(f"{RIMANDATI} aggiornato: {scrivi_rimandati(root)} rilievi rimandati alla versione successiva")
     if a[0] == EVENTO_MANAGER_AI: wire_decisione(root, campi)
     return 0
 
@@ -2264,7 +2492,7 @@ def agenti_per_stato(root):
                              in_vigore=(d in st.posticipate()) if d.get("tipo") == "posticipa" else True,
                              ripresa=("da fare: la data è passata, riprendi l'azione (Wire al Coordinatore)" if d.get("tipo") == "posticipa" and d.get("fino_a") and d not in st.posticipate() else None))
                         for d in st.der],
-            "stime": stime, "avvisi_backlog": controlla_backlog(st),
+            "stime": stime, "avvisi_backlog": controlla_backlog(st), "triage": triage_per_stato(st),
             "avvisi_pacchetti": [f"{p['id']}: fase «{p.get('fase')}» non riconosciuta: aggiornala con `passo.py --pacchetto {p['id']} fase=<{'|'.join(FASI_AMMESSE)}>`" for p in st.pk if fase(p) is None] + list(st.avvisi),
             "rifiuti_revisione": [{"wp": p["id"], "rifiuti": len(rifiuti(st, p["id"])), "limite": limite_giri(st, p["id"])} for p in st.pk if rifiuti(st, p["id"])],
             "scelte_aperte": [{k: x.get(k) for k in ("id", "punto", "testo", "alternative", "stima", "wp", "messaggio", "spesa", "data", "decisione") if k != "decisione" or x.get(k)} for x in st.scelte_aperte()],

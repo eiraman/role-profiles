@@ -12,7 +12,7 @@ testo aggiunge però l'**albero del progetto** (CR-036, richiesta del Manager um
 (stato, registro, `ambiente.jsonl`, trascrizioni per la spesa di ogni task) e non dal testo del Manager AI: senza codici dei Work Package né di
 task e senza nomi di modelli. Genera però, dai file del progetto e non dal testo del Manager AI, la pagina dei documenti (`documenti.html`, `doc/`):
 mandato, profilo di rischio originale (immutato, in bloccante), Security Report (in informativa), architettura, piano, decisioni, rischi,
-revisioni del ciclo (Guida §9 «Shape of control artifacts», §14). Il link a quella pagina è nella Vista. Il titolo della pagina è il primo titolo del testo.
+revisioni del ciclo, rilievi rimandati alla versione successiva (CR-057: `eiraman/rimandati.md`, scritto da `passo.py`; compare dopo il primo triage) (Guida §9 «Shape of control artifacts», §14). Il link a quella pagina è nella Vista. Il titolo della pagina è il primo titolo del testo.
 
 Forma executive (CR-052, D-052-1 e D-052-4). Il testo ha due sole sezioni: `## In evidenza` (da una a quattro voci, ciascuna un titolo `###` con
 poche frasi) e `## Il resto in breve` (al massimo 300 parole; c'è solo se c'è altro da dire). Sopra le sezioni restano il titolo `#` e la riga dei
@@ -38,7 +38,7 @@ import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # con python3 -I la cartella dello script non è nel percorso
 from datetime import date
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 CSS = """:root{--bg:#f5f7fa;--paper:#fff;--ink:#18202b;--muted:#566273;--rule:#dde3ea;--accent:#2f5f98;--ok:#2e7d4f;color-scheme:light}
@@ -181,7 +181,8 @@ def md_to_html(src):
 DEFAULT_DOCS = [("mandato.md", "Mandato", "strategico"), ("profilo-di-rischio.md", "Profilo di rischio originale", "strategico"),
                 ("architettura.md", "High Level Architectural View", "manageriale"), ("piano.md", "High Level Plan", "manageriale"),
                 ("decisioni.md", "Registro delle decisioni", "manageriale"), ("rischi.md", "Risk Log", "manageriale"),
-                ("executive.md", "Executive Description", "manageriale"), ("performance.md", "Performance Analysis", "manageriale")]
+                ("executive.md", "Executive Description", "manageriale"), ("performance.md", "Performance Analysis", "manageriale"),
+                ("rimandati.md", "Rilievi rimandati alla versione successiva", "manageriale")]      # CR-057, D-057-3: lo scrive `passo.py` dal triage del Manager AI
 
 def collect_docs(s, reg):
     """Documenti di progetto del Manager umano: da `documenti` di stato.json, altrimenti l'elenco di default, più il Security Report
@@ -202,7 +203,7 @@ def collect_docs(s, reg):
     for rel, title, lvl in items:
         r = _safe_rel(reg, rel)
         ok = bool(r) and os.path.isfile(os.path.join(reg, r))
-        if not ok and rel in ("profilo-di-rischio.md",): continue      # solo in modalità bloccante, quando esiste
+        if not ok and rel in ("profilo-di-rischio.md", "rimandati.md"): continue      # il profilo di rischio solo in bloccante, quando esiste; l'elenco dei rimandati dopo il primo triage (CR-057)
         res.append(dict(refused=not r, rel=r or str(rel or ""), title=title, lvl="strategico" if lvl.startswith("strateg") else "manageriale", ok=ok,
                         date=(date.fromtimestamp(os.path.getmtime(os.path.join(reg, r))).isoformat() if ok else None)))
     return res

@@ -9,6 +9,19 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-10
+
+Bump: MINOR (0.8.0 to 0.9.0): a new obligation, the triage of the review findings. Change Request CR-057, decisions D-057-1 to D-057-5. **Local candidate, not released.**
+
+### Added
+- Added (CR-057): section «Il triage dei rilievi di revisione» in section 3. For each candidate the AI Manager receives one report with the findings in three classes of severity (bloccante, mandatorio, facoltativo; not the class of the defect) and chooses for each finding one of four: bring it to the Human Manager, have it executed now, defer it to the next version, ignore it. Every choice is recorded with the law applied and the reason (`passo.py --evento triage_rilievo`). A costly mandatory finding gets an estimate and a choice between executing, deferring and bringing it to the Human Manager. The limits stay: no deferring or ignoring of what changes what was asked, the spending cap or the chosen security; a wrong result of a security check is repeated; the reports of the AI Reviewer and of the Security Officer stay attached and unchanged. No automatic correction rounds: a new round starts only for the findings chosen «eseguire». No rule makes the product visible to the Human Manager at a fixed moment.
+- Added (CR-057): the list of the deferred findings is written by the tool (`eiraman/rimandati.md`), published among the project documents of the Manager View; when it is not empty, one line of «Il resto in breve» says how many there are. The weighty choices go into the history of the decisions («Il tuo solo obbligo»).
+- Added (CR-057): section 7 lists the reports and the list of deferred findings; section 8 states the limits of the tool («Triage»).
+
+### Changed
+- Reading map (`lettura` in `profilo.json`): the entry for a report of the AI Reviewer or of the Security Officer also covers the report with the findings of a candidate and reads the new section. No other rule of the profile changes.
+- Version 0.8.0 to 0.9.0, date 10 December 2026 (`PROFILO.md`, `profilo.json`).
+
 ## [0.8.0] - 2026-12-06
 
 Bump: MINOR (0.7.0 to 0.8.0): a field is added, no rule is added or changed. Change Request CR-053 (reading map per role), WP-53B. **Local candidate, not released.**
