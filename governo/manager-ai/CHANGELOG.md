@@ -19,6 +19,7 @@ Bump: MINOR (0.8.0 to 0.9.0): a new obligation, the triage of the review finding
 - Added (CR-057): section 7 lists the reports and the list of deferred findings; section 8 states the limits of the tool («Triage»).
 
 ### Changed
+- Review round 2 (CR-057, N1): new paragraph «Chiudere con un rilievo rimandato o ignorato» in the section of the triage (Guide rc.9, §9 «Definition of done»): the AI Manager may have a package closed with a deferred or ignored finding, a mandatory check not passed included, by recording the choice with law and reason; the limits stay; a blocking finding is deferred or ignored only after reclassifying it; a deferred defect becomes a permanent check when corrected, an ignored one does not. Method reference: The Eiraman Guide 1.0.0-rc.9 (header, `metodo`, sources).
 - Reading map (`lettura` in `profilo.json`): the entry for a report of the AI Reviewer or of the Security Officer also covers the report with the findings of a candidate and reads the new section. No other rule of the profile changes.
 - Version 0.8.0 to 0.9.0, date 10 December 2026 (`PROFILO.md`, `profilo.json`).
 

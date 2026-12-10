@@ -30,6 +30,11 @@ Bump: MINOR (new obligations and new tool behaviour: one report with three class
 - CR-058, D-058-4 (`passo.py` 0.11.0): completeness and coherence check before closing, `eiraman/completezza/<package>.md`: one line per item of the impact list (`modificato`, or `invariato, <reason>` of at least three words), one line `Forma vecchia:` and one `Mappa: aggiornata|invariata, <reason>`. The construction step does not count a package as closed without it; a package closed before, without an impact list, stays closed with a notice. The record must exist before the order to the verifier, which `--ordine` and the hook refuse without it; the verifier order carries the impact list, the check and the proposal, and a clause to check them.
 - `schede/design.md`, `costruzione.md`, `ordine.md`, `consegna.md`, `vista.md`, `deroga.md`, `revisore-ai.md`, `STATO.md` (`agenti.triage`): the same rules, where the step happens. `deroga.md`: a derogation skips neither the completeness check nor the triage.
 
+### Review round 2 (same candidate, same version)
+- N1 (decision of the Human Manager, in the Guide rc.9, §9 «Definition of done»): the AI Manager MAY have a package closed with a finding that it defers or ignores in the triage, a mandatory check not passed included, only by recording the choice with the law and the reason; the recorded choice is not dissent. The limits stay (what was asked, the spending cap, the chosen security; a wrong security check is repeated; blocking mode). A blocking finding is deferred or ignored only after it is reclassified in the triage (the tool already enforces it). A deferred defect becomes a permanent check when corrected, an ignored one does not. Rule 6 of `CONTROLLORE.md`, «Chiusura» of `RIFERIMENTO.md` and of `schede/costruzione.md` carry the exception. Method reference: The Eiraman Guide 1.0.0-rc.9 (candidate) in `CONTROLLORE.md` and `RIFERIMENTO.md`.
+- N2: when the only thing left is the triage the step answers `ATTESA triage del Manager AI su: …` (not `ESEGUI`), so the turn can end; tried with `fine_turno.py`.
+- N3: the AI Coordinator merges the builder's map proposal **before** the order to the verifier; `--ordine` and the hook refuse the verifier order until the components of the proposal are in the map (the closing check stays), and the verifier order carries the merged map.
+
 ### Review round 1 (same candidate, same version)
 - B1: the impact list is checked against the current map only when an order is composed; a closed package is never reopened because the map changed.
 - B2: one `--rifiuto` per report (`rapporto=<file>`, after the triage), so the findings do not exhaust the correction rounds; the builder order carries in `IN` an extract, `eiraman/estratti/<report>.md`, with only the findings chosen «eseguire» (causes: a text that lists test cases is replaced by the defect class).
@@ -42,6 +47,8 @@ Bump: MINOR (new obligations and new tool behaviour: one report with three class
 ### Declared limits
 - The tool checks that the choices, the map, the impact list and the completeness record exist and agree; it does not run the search of the old form in the project, and it does not judge whether a choice or an estimate is reasonable.
 - The Design has no step in `passo.py` that asks for the dependency map: the check is at the first construction order. Packages already open need the map and an impact list before their next order.
+- From 0.25.0 the order to the verifier of a package that is still open needs the impact list, the completeness record and the merged map proposal, and `--rifiuto` needs `rapporto=` when the package has a review report.
+- The exception to the Definition of done is carried by the texts and by the recorded choice (`triage_rilievo`); the tool does not judge the mandatory checks themselves, so it neither opens nor closes a package on that basis.
 - Not exercised on a real project: the new behaviour was tried on a scratch project only.
 
 ## [0.24.0] - 2026-12-06

@@ -752,7 +752,7 @@ def proposta_file(wp): return f"eiraman/dipendenze/{wp}.md"      # D-058-2: l'es
 
 
 def proposta_errori(root, wp):
-    """Alla chiusura: ogni componente della proposta dell'esecutore sta nella mappa (il Coordinatore AI l'ha unita). Senza proposta, nessun errore."""
+    """Prima dell'ordine al verificatore (e alla chiusura): ogni componente della proposta dell'esecutore sta nella mappa (il Coordinatore AI l'ha unita). Senza proposta, nessun errore."""
     p = os.path.join(root, proposta_file(wp))
     if not os.path.isfile(p): return []
     mappa, _ = mappa_componenti(root)
@@ -760,7 +760,7 @@ def proposta_errori(root, wp):
     for r in open(p, encoding="utf-8", errors="replace").read().splitlines():
         m = re.match(r"^\s*[-*]\s+(.+?)\s*\|\s*usa:\s*\S.*\|\s*usato da:\s*\S", r, re.I)
         if m and norm_comp(m.group(1)) not in mappa: manca.append(m.group(1).strip())
-    return [f"{proposta_file(wp)}: {', '.join(manca[:3])} non sono ancora nella mappa {MAPPA_DIPENDENZE}: uniscila alla mappa prima di chiudere (CR-058, D-058-2)"] if manca else []
+    return [f"{proposta_file(wp)}: {', '.join(manca[:3])} non sono ancora nella mappa {MAPPA_DIPENDENZE}: uniscila alla mappa prima di avviare il verificatore (CR-058, D-058-2)"] if manca else []
 
 
 def completezza_errori(root, wp):
@@ -849,6 +849,17 @@ def estratto_eseguire(st, wp):
     os.makedirs(os.path.join(st.root, "eiraman", "estratti"), exist_ok=True)
     with open(os.path.join(st.root, out), "w", encoding="utf-8") as f_:
         f_.write(f"# Rilievi da correggere ({os.path.basename(rel)})\n\nSolo i rilievi scelti per l'esecuzione dal Manager AI: cause, non casi di prova. Correggi l'intera classe del difetto.\n\n" + "\n".join(righe) + "\n")
+    return out
+
+
+def triage_pendenti(st):
+    """[(rapporto, [id dei rilievi senza scelta])] per i rapporti di ogni pacchetto di costruzione (ultimo rapporto): ciò che aspetta il triage del Manager AI."""
+    sc, out = scelte_triage(st), []
+    for p in st.pk:
+        rp = rapporti_del_pacchetto(st.root, p["id"])
+        if not rp: continue
+        sen = [i for i in rilievi_rapporto(st.root, rp[-1]) if (rp[-1], i) not in sc]
+        if sen: out.append((rp[-1], sen))
     return out
 
 
@@ -1016,7 +1027,7 @@ def controlli_pacchetto(st, pkg, ruolo, prompt=None):
         else:
             m = re.search(r";\s*against\s+(\S+)\s*$", riga)
             if not (m and os.path.isfile(os.path.join(r, m.group(1)))): err.append("TGT: il file dopo `against` non esiste (regola 10)")
-        err += completezza_errori(r, pkg["id"])      # CR-058 (M6): senza la verifica di completezza registrata l'ordine al verificatore è rifiutato
+        err += completezza_errori(r, pkg["id"]) + proposta_errori(r, pkg["id"])      # CR-058 (M6, N3): senza la verifica di completezza registrata l'ordine al verificatore è rifiutato
     return err
 
 
@@ -1827,6 +1838,7 @@ def analizza(root):
                  "ESEGUI: tetto raggiunto, nessun avvio: registra la scelta `--scelta … punto=tetto` (alternative, stima) per il Manager AI; il turno non finisce prima")
     elif avvii or st.pronte_costr: esito = "ESEGUI"          # lavoro indipendente pronto: una domanda aperta non lo ferma (Guida §5); CR-054: né un agente in corso
     elif st.in_corso: esito = "ATTESA consegna di: " + ", ".join(sorted({str(e.get("profilo")) for e in st.in_corso}))
+    elif triage_pendenti(st): esito = "ATTESA triage del Manager AI su: " + "; ".join(f"{r} ({', '.join(i[:4])})" for r, i in triage_pendenti(st)[:3])      # CR-057: nessun altro lavoro pronto, il turno può chiudersi
     elif ap: esito = "ATTESA risposta del Manager a: " + "; ".join(str(d.get("id") or d.get("testo") or "?")[:40] for d in ap[:3])
     elif sv and not st.lavoro_libero: esito = "ATTESA decisione del Manager AI su: " + "; ".join(f"{x.get('id')} {x.get('punto')}" for x in sv[:3])
     elif diff or any(str(d.get("passo")) == str(n) for d in pos): esito = "ATTESA ripresa di un'azione posticipata dal Manager AI: " + "; ".join(str(d.get("id")) for d in pos[:3])
@@ -2074,9 +2086,9 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         reg_ = regressione_del_pacchetto(st, pkg)
         ins += reg_
         crit += " ; add undisclosed cases of your own ; run at least one negative control" + (" ; run every regression check listed in IN" if reg_ else "")
-        ec_ = completezza_errori(root, wp)      # CR-058, D-058-4 (M6): la verifica di completezza si registra prima dell'ordine al verificatore, che la controlla
+        ec_ = completezza_errori(root, wp) + proposta_errori(root, wp)      # CR-058, D-058-4 (M6) e D-058-2: la verifica di completezza e la mappa unita si hanno prima dell'ordine al verificatore, che li controlla
         if ec_: sys.exit("ordine di revisione non pronto: " + " ; ".join(ec_))
-        ins += [impatti_file(wp), completezza_file(wp)] + ([proposta_file(wp)] if os.path.isfile(os.path.join(root, proposta_file(wp))) else [])
+        ins += [MAPPA_DIPENDENZE, impatti_file(wp), completezza_file(wp)] + ([proposta_file(wp)] if os.path.isfile(os.path.join(root, proposta_file(wp))) else [])
         crit += " ; check the completeness record against the impact list"
         never += " ; do not give the builder the list of test cases, only the cause of a rejection"
         must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass ; rank each finding bloccante, mandatorio or facoltativo (severity, not the defect class)"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
