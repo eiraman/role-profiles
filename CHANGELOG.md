@@ -21,6 +21,10 @@ The qualification state of a profile ("draft, not qualified", qualified, maintai
 version: it is recorded in the profile and in release notes, and a change of state alone does not bump
 the version.
 
+## Prova CR-059 · versione 2 (temporanea, non rilasciata)
+
+- L1: dove un ruolo produce e un altro rivede decide un terzo, con prodotto, storia dei giri e condizione di arresto; il rapporto unico porta la «Storia dei giri» (profilo del Manager AI, riferimento e scheda `revisione.md`).
+
 ## [Unreleased]
 
 ## [0.16.0] - 2026-12-10

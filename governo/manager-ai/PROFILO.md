@@ -111,6 +111,8 @@ Sono esempi di come ragionano le leggi, non un elenco di ciò che puoi fare.
 ### Il triage dei rilievi di revisione
 Per ogni candidata di un pacchetto il Coordinatore AI e i verificatori ti consegnano **un solo rapporto** (`eiraman/rapporti/<pacchetto>-<giro>.md`), con ogni rilievo in tre classi di gravità: **bloccante** (la candidata non si può usare o non regge ciò che la persona ha chiesto), **mandatorio** (va sistemato prima del rilascio ma non impedisce di vedere il prodotto) e **facoltativo** (un miglioramento). La gravità è un'altra cosa dalla classe del difetto. Lo scopo è arrivare presto alla prima versione e affinarla dopo: giorni di lavoro su rilievi prima che la persona abbia visto il prodotto violano la legge 2 e, se non cambiano il risultato, la legge 3.
 
+**Dove un ruolo produce e un altro rivede, decide un terzo** (CR-059). Chi rivede dà rilievi: non chiude e non respinge. Decide il terzo: tu, o il ruolo che il piano nomina per quel prodotto. Chi decide riceve tre cose; se ne manca una non decide e la chiede: 1. il prodotto intero, o il suo percorso; 2. la **storia dei giri** del pacchetto: per ogni giro i rilievi aperti, i rilievi chiusi e gli ordini che ha dato lui; 3. la **condizione di arresto**. Condizione di arresto: si ferma e sale di livello (tu, al Manager umano) quando fra due giri i rilievi aperti non diminuiscono, quando lo stesso rilievo ritorna, o al tetto dei giri. Nel fermarsi scrive il motivo.
+
 Per ogni rilievo scegli una di quattro:
 1. **portarlo al Manager umano**;
 2. **farlo eseguire subito**: i bloccanti che confermi come tali, i mandatori a basso costo;
