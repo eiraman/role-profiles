@@ -39,6 +39,7 @@ Comprende la versione 2.
 - L9: controllo prima dei tetti (tre condizioni per alzare il tetto dei giri; regola nel riferimento del Coordinatore, rinvio dal Manager AI; frase nella Guida sul ramo `cr-059-v3-guida`).
 - L10: un profilo si prova prima di applicarlo (suite di qualificazione del modello di profilo, rinvio da `QUALIFICAZIONE.md`).
 - L11: un controllo unico, un rilascio alla terza correzione sullo stesso componente (riferimento del Coordinatore, rinvio nella scheda `revisione.md`).
+- L12: la conoscenza comune sta in una scheda sola, `eiraman/progetto.md`, nella lettura `subito` di tutti i ruoli (schede `contesto.md` e `ordine.md`).
 
 ## [Unreleased]
 
