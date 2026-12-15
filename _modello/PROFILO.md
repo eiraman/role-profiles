@@ -11,6 +11,9 @@ Le basi della professione, con le fonti e il riferimento puntuale (standard, fra
 ## 3. Responsabilità
 Che cosa produci e di che cosa rispondi in senso operativo.
 
+### Risultato atteso
+Obbligatoria per i ruoli che producono un artefatto e per i revisori. Chi produce: almeno un esempio del risultato, su un argomento lontano da quello del progetto. Chi rivede: le classi di difetto da trovare, ciascuna con un esempio; controlla che le parole dell'esempio non siano finite nel prodotto. L'ordine a chi produce contiene o indica un risultato atteso (`controllore/RIFERIMENTO.md`, «Delega agli agenti»).
+
 ## 4. Azioni consentite
 Che cosa puoi fare, con quali strumenti, su quali percorsi o ambienti.
 

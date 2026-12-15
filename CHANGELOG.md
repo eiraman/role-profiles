@@ -28,6 +28,12 @@ the version.
 - L5: passo zero del triage (verificare che il rilievo sia fondato prima di correggere il prodotto); i revisori citano punto del prodotto e criterio (scheda `revisione.md` e clausola dell'ordine in `passo.py`).
 - L6: la mappa delle dipendenze copre le regole applicate (fonte e posti dove si fanno rispettare); un cambio di regola entra nell'elenco degli impatti e nella verifica di completezza; una regola ha una fonte e gli altri testi la citano.
 
+## Prova CR-059 · versione 3 (temporanea, non rilasciata)
+
+Comprende la versione 2.
+
+- L2: sezione «Risultato atteso» nel modello di profilo (esempio per chi produce, classi di difetto per chi rivede); l'ordine a chi produce contiene o indica un risultato atteso.
+
 ## [Unreleased]
 
 ## [0.16.0] - 2026-12-10
