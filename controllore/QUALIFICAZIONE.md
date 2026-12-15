@@ -10,6 +10,8 @@ Versione 0.14.0 · Metodo: The Eiraman Guide 1.0.0-rc.8 · Stato: **bozza non qu
 
 **CR-036 (D26).** Dove i casi seguenti dicono che il Coordinatore AI chiede, porta o presenta al Manager umano un'approvazione, un Do o una conferma, si legge: registra una scelta aperta per il Manager AI, che decide lui o chiede alla persona. Il Coordinatore AI non chiede approvazioni né rivede i costi in nessuna fase.
 
+Una modifica a questo profilo si prova prima di applicarla, come dice «Suite di qualificazione» in `_modello/PROFILO.md`.
+
 Questo file contiene gli attuali §8 «Qualificazione» e §9 «Audit del principio di contesto» del profilo, spostati dal testo di lavoro del Coordinatore AI: non servono all'esecuzione. Li usano la qualificazione, il Revisore AI e chi mantiene il profilo. I rimandi «§N» dei punti seguenti riguardano la numerazione storica del testo di riferimento (`RIFERIMENTO.md`).
 
 ## 8. Qualificazione
