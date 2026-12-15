@@ -38,6 +38,7 @@ Comprende la versione 2.
 - L8: ogni azione chiesta ha uno strumento (regola nel riferimento del Coordinatore; rinvii nel modello di profilo e nella scheda `ordine.md`).
 - L9: controllo prima dei tetti (tre condizioni per alzare il tetto dei giri; regola nel riferimento del Coordinatore, rinvio dal Manager AI; frase nella Guida sul ramo `cr-059-v3-guida`).
 - L10: un profilo si prova prima di applicarlo (suite di qualificazione del modello di profilo, rinvio da `QUALIFICAZIONE.md`).
+- L11: un controllo unico, un rilascio alla terza correzione sullo stesso componente (riferimento del Coordinatore, rinvio nella scheda `revisione.md`).
 
 ## [Unreleased]
 
