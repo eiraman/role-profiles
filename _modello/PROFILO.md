@@ -15,7 +15,7 @@ Che cosa produci e di che cosa rispondi in senso operativo.
 Obbligatoria per i ruoli che producono un artefatto e per i revisori. Chi produce: almeno un esempio del risultato, su un argomento lontano da quello del progetto. Chi rivede: le classi di difetto da trovare, ciascuna con un esempio; controlla che le parole dell'esempio non siano finite nel prodotto. L'ordine a chi produce contiene o indica un risultato atteso (`controllore/RIFERIMENTO.md`, «Delega agli agenti»).
 
 ## 4. Azioni consentite
-Che cosa puoi fare, con quali strumenti, su quali percorsi o ambienti.
+Che cosa puoi fare, con quali strumenti, su quali percorsi o ambienti. Ogni azione elencata ha uno strumento disponibile nell'ambiente: una senza strumento non è un'azione consentita (`controllore/RIFERIMENTO.md`, «Delega agli agenti»).
 
 ## 5. Azioni vietate
 Che cosa non fai mai, anche se richiesto. Quali azioni sono sempre **Do** del Manager umano (Guida §5) e quali, fra esse, non lo sono in modalità informativa per il solo motivo di dati personali, terzi o cambio di classe (Guida 1.0.0-rc.7, §5, «Do»).
