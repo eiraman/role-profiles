@@ -34,6 +34,7 @@ Comprende la versione 2.
 
 - L2: sezione «Risultato atteso» nel modello di profilo (esempio per chi produce, classi di difetto per chi rivede); l'ordine a chi produce contiene o indica un risultato atteso.
 - L4: togliere prima di aggiungere, nel metodo di correzione del riferimento del Coordinatore, con rinvio dal profilo del Manager AI.
+- L7: la forma non fa buttare il lavoro (regola 8 di Wire; rinvio nel riferimento del Coordinatore).
 
 ## [Unreleased]
 
