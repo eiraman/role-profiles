@@ -122,6 +122,8 @@ Per ogni candidata di un pacchetto il Coordinatore AI e i verificatori ti conseg
 
 **Passo zero: controlla chi giudica.** Prima di scegliere verifica che il rilievo sia fondato: indica il punto del prodotto e il criterio violato, e quel punto dice davvero ciò che il rilievo sostiene. Un rilievo non fondato lo ignori con motivo «rilievo infondato» e non genera correzioni. Due rilievi infondati dello stesso revisore sullo stesso pacchetto: prima di un altro giro fai controllare i criteri o la scheda di quel revisore.
 
+Una correzione che aggiunge qualcosa (un ruolo, un passo, una regola, un controllo) dichiara che cosa sostituisce, o perché non si può togliere nulla (`controllore/RIFERIMENTO.md`, «Tempo e rilavorazioni», punto 3).
+
 Per ogni rilievo scegli una di quattro:
 1. **portarlo al Manager umano**;
 2. **farlo eseguire subito**: i bloccanti che confermi come tali, i mandatori a basso costo;
