@@ -21,23 +21,22 @@ The qualification state of a profile ("draft, not qualified", qualified, maintai
 version: it is recorded in the profile and in release notes, and a change of state alone does not bump
 the version.
 
-## Non rilasciato
-
-- dove un ruolo produce e un altro rivede decide un terzo, con prodotto, storia dei giri e condizione di arresto; il rapporto unico porta la «Storia dei giri» (profilo del Manager AI, riferimento e scheda `revisione.md`).
-- a chi decide si dice che deve decidere (tre righe in apertura del profilo del Manager AI), correzione dell'effetto opposto e quattro casi nuovi nella suite di qualificazione.
-- passo zero del triage (verificare che il rilievo sia fondato prima di correggere il prodotto); i revisori citano punto del prodotto e criterio (scheda `revisione.md` e clausola dell'ordine in `passo.py`).
-- la mappa delle dipendenze copre le regole applicate (fonte e posti dove si fanno rispettare); un cambio di regola entra nell'elenco degli impatti e nella verifica di completezza; una regola ha una fonte e gli altri testi la citano.
-- sezione «Risultato atteso» nel modello di profilo (esempio per chi produce, classi di difetto per chi rivede); l'ordine a chi produce contiene o indica un risultato atteso.
-- togliere prima di aggiungere, nel metodo di correzione del riferimento del Coordinatore, con rinvio dal profilo del Manager AI.
-- la forma non fa buttare il lavoro (regola 8 di Wire; rinvio nel riferimento del Coordinatore).
-- ogni azione chiesta ha uno strumento (regola nel riferimento del Coordinatore; rinvii nel modello di profilo e nella scheda `ordine.md`).
-- controllo prima dei tetti (tre condizioni per alzare il tetto dei giri; regola nel riferimento del Coordinatore, rinvio dal Manager AI; frase nella Guida).
-- un profilo si verifica prima di applicarlo (suite di qualificazione del modello di profilo, rinvio da `QUALIFICAZIONE.md`).
-- un controllo unico, un rilascio alla terza correzione sullo stesso componente (riferimento del Coordinatore, rinvio nella scheda `revisione.md`).
-- la conoscenza comune sta in una scheda sola, `eiraman/progetto.md`, nella lettura `subito` di tutti i ruoli (schede `contesto.md` e `ordine.md`).
-- lo stato di un lavoro delegato si ricava dai file e dal registro; ogni ordine dichiara il tempo atteso, oltre il quale il lavoro è «fermo» e va al Manager AI.
-
 ## [Unreleased]
+
+### Changed
+- `governo/manager-ai` and `controllore/`: where one role produces and another reviews, a third decides; the decider receives the product, the history of the rounds and the stop condition, and the single report carries a «Storia dei giri» section.
+- `governo/manager-ai`: three opening lines for roles that decide (a recorded decision, the reasons to intervene, when to stop and escalate), the opposite case, and four new cases in the qualification suite.
+- `governo/manager-ai` and `controllore/`: step zero of the triage checks that a finding is grounded; reviewers cite the point of the product and the criterion (`revisione.md`, review order of `passo.py`).
+- `controllore/`: the dependency map covers the applied rules (source and places where they are enforced); a changed or removed rule enters the impact list and the completeness check; a rule has one source and the other texts cite it.
+- `_modello/` and `controllore/`: section «Risultato atteso» in the profile template; the order to a producer contains or points to an expected result.
+- `controllore/`: remove before adding, in the correction method of the reference, with a pointer from the AI Manager profile.
+- `_dialetto/`: Wire rule 8, the form does not throw the work away; pointer in the reference.
+- `_modello/` and `controllore/`: every requested action has a tool in the environment.
+- `controllore/`: before raising the maximum number of correction rounds, three conditions are checked; pointer from the AI Manager profile.
+- `_modello/`: a profile change is verified on written cases before it is applied.
+- `controllore/`: one single check and one release at the third correction of the same component in a Wave.
+- `controllore/`: shared project knowledge in one file, `eiraman/progetto.md`.
+- `controllore/`: the state of a delegated work comes from files and register lines; the expected time is noted when the order is given.
 
 ## [0.16.0] - 2026-12-10
 
