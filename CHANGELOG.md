@@ -40,6 +40,7 @@ Comprende la versione 2.
 - L10: un profilo si prova prima di applicarlo (suite di qualificazione del modello di profilo, rinvio da `QUALIFICAZIONE.md`).
 - L11: un controllo unico, un rilascio alla terza correzione sullo stesso componente (riferimento del Coordinatore, rinvio nella scheda `revisione.md`).
 - L12: la conoscenza comune sta in una scheda sola, `eiraman/progetto.md`, nella lettura `subito` di tutti i ruoli (schede `contesto.md` e `ordine.md`).
+- L13: lo stato di un lavoro delegato si ricava dai file e dal registro; ogni ordine dichiara il tempo atteso, oltre il quale il lavoro è «fermo» e va al Manager AI.
 
 ## [Unreleased]
 
