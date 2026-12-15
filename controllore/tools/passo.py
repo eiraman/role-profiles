@@ -2091,7 +2091,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         ins += [MAPPA_DIPENDENZE, impatti_file(wp), completezza_file(wp)] + ([proposta_file(wp)] if os.path.isfile(os.path.join(root, proposta_file(wp))) else [])
         crit += " ; check the completeness record against the impact list"
         never += " ; do not give the builder the list of test cases, only the cause of a rejection"
-        must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass ; rank each finding bloccante, mandatorio or facoltativo (severity, not the defect class)"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
+        must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass ; rank each finding bloccante, mandatorio or facoltativo (severity, not the defect class) ; cite for each finding the point of the product and the criterion it violates"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
     ins += list(extra_in)
     rel_let = None      # CR-053: la mappa di lettura del ruolo, dopo gli ingressi. Wire ammette solo righe `CHIAVE: valore` (valida_wire.py): il blocco XML a più righe sta in un file, citato in IN
     if prof:

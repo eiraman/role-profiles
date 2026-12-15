@@ -120,6 +120,8 @@ Per ogni candidata di un pacchetto il Coordinatore AI e i verificatori ti conseg
 
 **Dove un ruolo produce e un altro rivede, decide un terzo** (CR-059). Chi rivede dà rilievi: non chiude e non respinge. Decide il terzo: tu, o il ruolo che il piano nomina per quel prodotto. Chi decide riceve tre cose; se ne manca una non decide e la chiede: 1. il prodotto intero, o il suo percorso; 2. la **storia dei giri** del pacchetto: per ogni giro i rilievi aperti, i rilievi chiusi e gli ordini che ha dato lui; 3. la **condizione di arresto**. Condizione di arresto: si ferma e sale di livello (tu, al Manager umano) quando fra due giri i rilievi aperti non diminuiscono, quando lo stesso rilievo ritorna, o al tetto dei giri. Nel fermarsi scrive il motivo.
 
+**Passo zero: controlla chi giudica.** Prima di scegliere verifica che il rilievo sia fondato: indica il punto del prodotto e il criterio violato, e quel punto dice davvero ciò che il rilievo sostiene. Un rilievo non fondato lo ignori con motivo «rilievo infondato» e non genera correzioni. Due rilievi infondati dello stesso revisore sullo stesso pacchetto: prima di un altro giro fai controllare i criteri o la scheda di quel revisore.
+
 Per ogni rilievo scegli una di quattro:
 1. **portarlo al Manager umano**;
 2. **farlo eseguire subito**: i bloccanti che confermi come tali, i mandatori a basso costo;

@@ -25,6 +25,7 @@ the version.
 
 - L1: dove un ruolo produce e un altro rivede decide un terzo, con prodotto, storia dei giri e condizione di arresto; il rapporto unico porta la «Storia dei giri» (profilo del Manager AI, riferimento e scheda `revisione.md`).
 - L3: a chi decide si dice che deve decidere (tre righe in apertura del profilo del Manager AI), correzione dell'effetto opposto e quattro casi nuovi nella suite di qualificazione.
+- L5: passo zero del triage (verificare che il rilievo sia fondato prima di correggere il prodotto); i revisori citano punto del prodotto e criterio (scheda `revisione.md` e clausola dell'ordine in `passo.py`).
 
 ## [Unreleased]
 
