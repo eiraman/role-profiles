@@ -32,7 +32,7 @@ Casi in cui il profilo non si applica: il pacchetto esce dal perimetro e torna a
 ## 9. Suite di qualificazione
 Casi a risposta nota che il profilo deve superare. Per ogni caso: situazione, comportamento atteso, criterio di esito.
 
-**Prima di applicare una modifica a un profilo** (CR-059): si scrive in bozza fuori dai ruoli attivi. Si prova su casi scritti con esito atteso, di due tipi: chi fa troppo e chi fa troppo poco. Si eseguono profilo vecchio e nuovo sugli stessi casi, con gli stessi modelli della produzione. Si applica solo se il nuovo non è peggiore. L'esito si registra.
+**Prima di applicare una modifica a un profilo**: si scrive in bozza fuori dai ruoli attivi. Si verifica su casi scritti con esito atteso, di due tipi: chi fa troppo e chi fa troppo poco. Si eseguono profilo vecchio e nuovo sugli stessi casi, con gli stessi modelli della produzione. Si applica solo se il nuovo non è peggiore. L'esito si registra.
 
 ## 10. Catalogo dei task e Seniority Digitale
 <!-- catalogo:inizio -->

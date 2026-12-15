@@ -21,26 +21,21 @@ The qualification state of a profile ("draft, not qualified", qualified, maintai
 version: it is recorded in the profile and in release notes, and a change of state alone does not bump
 the version.
 
-## Prova CR-059 · versione 2 (temporanea, non rilasciata)
+## Non rilasciato
 
-- L1: dove un ruolo produce e un altro rivede decide un terzo, con prodotto, storia dei giri e condizione di arresto; il rapporto unico porta la «Storia dei giri» (profilo del Manager AI, riferimento e scheda `revisione.md`).
-- L3: a chi decide si dice che deve decidere (tre righe in apertura del profilo del Manager AI), correzione dell'effetto opposto e quattro casi nuovi nella suite di qualificazione.
-- L5: passo zero del triage (verificare che il rilievo sia fondato prima di correggere il prodotto); i revisori citano punto del prodotto e criterio (scheda `revisione.md` e clausola dell'ordine in `passo.py`).
-- L6: la mappa delle dipendenze copre le regole applicate (fonte e posti dove si fanno rispettare); un cambio di regola entra nell'elenco degli impatti e nella verifica di completezza; una regola ha una fonte e gli altri testi la citano.
-
-## Prova CR-059 · versione 3 (temporanea, non rilasciata)
-
-Comprende la versione 2.
-
-- L2: sezione «Risultato atteso» nel modello di profilo (esempio per chi produce, classi di difetto per chi rivede); l'ordine a chi produce contiene o indica un risultato atteso.
-- L4: togliere prima di aggiungere, nel metodo di correzione del riferimento del Coordinatore, con rinvio dal profilo del Manager AI.
-- L7: la forma non fa buttare il lavoro (regola 8 di Wire; rinvio nel riferimento del Coordinatore).
-- L8: ogni azione chiesta ha uno strumento (regola nel riferimento del Coordinatore; rinvii nel modello di profilo e nella scheda `ordine.md`).
-- L9: controllo prima dei tetti (tre condizioni per alzare il tetto dei giri; regola nel riferimento del Coordinatore, rinvio dal Manager AI; frase nella Guida sul ramo `cr-059-v3-guida`).
-- L10: un profilo si prova prima di applicarlo (suite di qualificazione del modello di profilo, rinvio da `QUALIFICAZIONE.md`).
-- L11: un controllo unico, un rilascio alla terza correzione sullo stesso componente (riferimento del Coordinatore, rinvio nella scheda `revisione.md`).
-- L12: la conoscenza comune sta in una scheda sola, `eiraman/progetto.md`, nella lettura `subito` di tutti i ruoli (schede `contesto.md` e `ordine.md`).
-- L13: lo stato di un lavoro delegato si ricava dai file e dal registro; ogni ordine dichiara il tempo atteso, oltre il quale il lavoro è «fermo» e va al Manager AI.
+- dove un ruolo produce e un altro rivede decide un terzo, con prodotto, storia dei giri e condizione di arresto; il rapporto unico porta la «Storia dei giri» (profilo del Manager AI, riferimento e scheda `revisione.md`).
+- a chi decide si dice che deve decidere (tre righe in apertura del profilo del Manager AI), correzione dell'effetto opposto e quattro casi nuovi nella suite di qualificazione.
+- passo zero del triage (verificare che il rilievo sia fondato prima di correggere il prodotto); i revisori citano punto del prodotto e criterio (scheda `revisione.md` e clausola dell'ordine in `passo.py`).
+- la mappa delle dipendenze copre le regole applicate (fonte e posti dove si fanno rispettare); un cambio di regola entra nell'elenco degli impatti e nella verifica di completezza; una regola ha una fonte e gli altri testi la citano.
+- sezione «Risultato atteso» nel modello di profilo (esempio per chi produce, classi di difetto per chi rivede); l'ordine a chi produce contiene o indica un risultato atteso.
+- togliere prima di aggiungere, nel metodo di correzione del riferimento del Coordinatore, con rinvio dal profilo del Manager AI.
+- la forma non fa buttare il lavoro (regola 8 di Wire; rinvio nel riferimento del Coordinatore).
+- ogni azione chiesta ha uno strumento (regola nel riferimento del Coordinatore; rinvii nel modello di profilo e nella scheda `ordine.md`).
+- controllo prima dei tetti (tre condizioni per alzare il tetto dei giri; regola nel riferimento del Coordinatore, rinvio dal Manager AI; frase nella Guida).
+- un profilo si verifica prima di applicarlo (suite di qualificazione del modello di profilo, rinvio da `QUALIFICAZIONE.md`).
+- un controllo unico, un rilascio alla terza correzione sullo stesso componente (riferimento del Coordinatore, rinvio nella scheda `revisione.md`).
+- la conoscenza comune sta in una scheda sola, `eiraman/progetto.md`, nella lettura `subito` di tutti i ruoli (schede `contesto.md` e `ordine.md`).
+- lo stato di un lavoro delegato si ricava dai file e dal registro; ogni ordine dichiara il tempo atteso, oltre il quale il lavoro è «fermo» e va al Manager AI.
 
 ## [Unreleased]
 
