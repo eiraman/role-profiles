@@ -9,6 +9,18 @@ All notable changes to the Role Profile template (`_modello/PROFILO.md` and `_mo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+Bump: MINOR (0.3.0 to 0.4.0): a section is added and two obligations are added to existing ones (VERSIONING.md, section 2.2). Change Request CR-059, lessons L2, L8 and L10. **Local candidate, not released.**
+
+### Added
+- `PROFILO.md`, section 3: subsection «Risultato atteso», mandatory for the roles that produce an artefact and for the reviewers (L2). A producer gives at least one example of the result, on a subject far from the project. A reviewer gives the classes of defect to find, each with an example, and checks that the words of the example did not end up in the product.
+- `PROFILO.md`, section 9: «Prima di applicare una modifica a un profilo» (L10). The change is written as a draft outside the active roles, tried on written cases with expected outcome of two kinds (does too much, does too little), the old and the new profile are run on the same cases with the same models as production, it is applied only if the new one is not worse, and the outcome is recorded.
+
+### Changed
+- `PROFILO.md`, section 4: every action listed has a tool available in the environment; an action without a tool is not an allowed action (L8).
+- `profilo.json`: `versione` 0.4.0, `data` 2026-12-18. The two example profiles `business-analyst` and `user-persona` are not changed.
+
 ## [0.3.0] - 2026-12-06
 
 Reading map per role (Change Request CR-053, work package WP-53A). Bump: MINOR (0.2.2 to 0.3.0): a JSON field is added (VERSIONING.md, section 2.2). **Local candidate, not released.**
