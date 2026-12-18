@@ -16,7 +16,7 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
-## [0.25.0] - 2026-12-10
+## [0.25.0] - 2026-12-18
 
 Bump: MINOR (new obligations and new tool behaviour: one report with three classes of severity and a triage by the Manager AI; a dependency map, an impact list and a completeness check before closing; `passo.py` 0.11.0, `vista_manager.py` 0.6.0). Change Requests CR-057 (triage of the review findings by the Manager AI) and CR-058 (completeness and coherence; dependency map), decisions D-057-1 to D-057-3 and D-057-5 and D-058-1 to D-058-4. **Local candidate, not released.**
 
@@ -32,17 +32,17 @@ Bump: MINOR (new obligations and new tool behaviour: one report with three class
 
 ### Added (CR-059, thirteen lessons, same candidate, same version)
 - L1 (`RIFERIMENTO.md`, «Triage dei rilievi e completezza», point 1): the single report carries a section «Storia dei giri», one line per round (`- giro <n>: aperti …; chiusi …; ordini del Manager AI …`), derived from the reports of the previous rounds; the rule of the third decider and the stop condition are written in the profile of the Manager AI, here a pointer.
-- L2 (`RIFERIMENTO.md`, «Delega agli agenti»): the order to a producer contains or points to an expected result, the example of the section «Risultato atteso» of its profile.
+- L2 (`RIFERIMENTO.md`, «Delega agli agenti»): the order to a producer contains or points to an expected result, the example of the section «Risultato atteso» of its profile; until a profile has the section, the order points to an example (a file or a short text).
 - L4 (`RIFERIMENTO.md`, «Tempo e rilavorazioni», point 3): an addition made in answer to a defect (a role, a step, a rule, a check) says what it replaces, or why nothing can be removed.
-- L5 (`schede/revisione.md`, order to the verifier of `passo.py`): each finding cites the point of the product and the criterion it violates. The clause is added to the `MUST` of the verifier order; the profiles of the reviewers are unchanged.
+- L5 (`schede/revisione.md`, order to the verifier of `passo.py`): each finding cites the point of the product and the criterion it violates. The clause is added to the `MUST` of the verifier order of `passo.py`, which now says «for each finding» and no longer «if you reject» (a reviewer gives findings, it does not reject); the profiles of the reviewers are unchanged.
 - L6 (`RIFERIMENTO.md` points 6 and 7 of «Triage dei rilievi e completezza», `schede/design.md`): the dependency map lists the applied rules (source and places where each is enforced); a changed or removed rule puts all those places in the impact list.
 - L7 (`RIFERIMENTO.md`, paragraph on Wire): a rejected message is not delivered as a message but its content is kept (Guide rc.9, §12; `_dialetto/WIRE.md`, rule 8), in `eiraman/respinti/<work-package>.md` (new line of the folder tree in §6).
 - L8 (`RIFERIMENTO.md`, «Delega agli agenti»; `schede/ordine.md`, point 2 bis): before an order, every requested action has a tool in the environment; otherwise it is removed from the order or goes to the Human Manager through the AI Manager.
-- L9 (`RIFERIMENTO.md`, rule 7 and «Wave»): the maximum number of correction rounds stays as the last safety; the check comes first and asks three conditions, and the AI Manager raises the cap only if they hold.
+- L9 (`RIFERIMENTO.md`, rule 7 and «Wave»): the maximum number of correction rounds stays as the last safety; the check comes first and asks three conditions (the decider has the history of the rounds, the register says what really happened, the stop works and has been tried), and the AI Manager raises the cap only if they hold; at the cap the AI Manager applies this rule and escalates only if they do not. Pointers to the rule in `schede/costruzione.md`, `STATO.md` and the two texts of `passo.py` that mention `giri=<n>`.
 - L10 (`QUALIFICAZIONE.md`): a change to this profile is tried before it is applied, as the section «Suite di qualificazione» of `_modello/PROFILO.md` says.
 - L11 (`RIFERIMENTO.md`, «Tempo e rilavorazioni», point 9; `schede/revisione.md`, point 5): at the third correction of the same component in the same Wave, one single check for the common causes and one release.
-- L12 (`schede/contesto.md`, `schede/ordine.md`, point 2 quater): shared project knowledge in `eiraman/progetto.md`, one source, put in `IN` of every order from construction on, except for the Discovery roles and the judge in an independent context.
-- L13 (`RIFERIMENTO.md` §6, «Stato di un lavoro delegato»; `schede/ordine.md`, point 2 ter): the state of a delegated work comes from files and register lines; the expected time is written in the work register when the order is given; a work with no new output past that time is «fermo» and goes to the AI Manager.
+- L12 (`schede/contesto.md`, `schede/ordine.md`, point 2 quater): shared project knowledge in `eiraman/progetto.md`, one source, put in `IN` of every order from construction on, except for the Discovery roles, the judge in an independent context and the roles under hard blinding (reviewers, verifying testers, AI Reviewer, Security Officer), which do not receive it. `schede/design.md`, point 5 quinquies: the Design squad writes it when the Design closes. Compatibility: a project already open writes it at its next construction package.
+- L13 (`RIFERIMENTO.md` §6, «Stato di un lavoro delegato»; `schede/ordine.md`, point 2 ter): the state of a delegated work comes from files and register lines; the expected time is written, when the order is given, in the notes of the working memory (`passo.py --nota`, CR-055), not in the order; past that time with no new output the work is first repeated, then declared «fermo» and goes to the AI Manager.
 
 ### Review round 2 (same candidate, same version)
 
@@ -58,7 +58,8 @@ Bump: MINOR (new obligations and new tool behaviour: one report with three class
 - F1 («Nessun rilievo» is a valid empty report), F2 (the report name is `<package>-<round number>.md`, the last is the highest round; `WP-3` and `WP-3-bis` do not mix), F4 (no label for a deferred mandatory finding in `rimandati.md`), F7 (wording of `RIFERIMENTO.md`).
 
 ### Changed
-- `CONTROLLORE.md` and `RIFERIMENTO.md` to 0.25.0 (date 10 December 2026): rule 6 mentions the completeness check; new rule 6 bis; new paragraph «Triage dei rilievi e completezza (CR-057, CR-058)»; «Chiusura» and «Design e planning come Work Package» of §3 and the line of §2 on the findings of the safety reviewers follow.
+- `CONTROLLORE.md` and `RIFERIMENTO.md` to 0.25.0 (date 18 December 2026): rule 6 mentions the completeness check; new rule 6 bis; new paragraph «Triage dei rilievi e completezza (CR-057, CR-058)»; «Chiusura» and «Design e planning come Work Package» of §3 and the line of §2 on the findings of the safety reviewers follow.
+- CR-059, review round: the tree of `eiraman/` in `RIFERIMENTO.md` §6 lists `dipendenze.md`, `impatti/`, `completezza/`, `rapporti/`, `rimandati.md`, `progetto.md` and `respinti/`; the docstrings of `passo.py` and `registra_agente.py` cite The Eiraman Guide 1.0.0-rc.9 (were rc.8; no behaviour change, the tool versions are unchanged).
 
 ### Declared limits
 - The tool checks that the choices, the map, the impact list and the completeness record exist and agree; it does not run the search of the old form in the project, and it does not judge whether a choice or an estimate is reasonable.
@@ -66,7 +67,8 @@ Bump: MINOR (new obligations and new tool behaviour: one report with three class
 - From 0.25.0 the order to the verifier of a package that is still open needs the impact list, the completeness record and the merged map proposal, and `--rifiuto` needs `rapporto=` when the package has a review report.
 - The exception to the Definition of done is carried by the texts and by the recorded choice (`triage_rilievo`); the tool does not judge the mandatory checks themselves, so it neither opens nor closes a package on that basis.
 - Not exercised on a real project: the new behaviour was tried on a scratch project only.
-- CR-059: of the thirteen lessons only L5 touches a tool (one clause in the verifier order of `passo.py`). The other rules are carried by the texts and are not checked by the tools: the section «Storia dei giri» of the report, the expected result in the order, the file `eiraman/progetto.md` in `IN`, the expected time and the state «fermo». The docstring of `valida_wire.py` still says «un messaggio respinto non si consegna» (without «come messaggio»); no behaviour changes and the tool keeps its version.
+- CR-059: the tools do not check L1, L2, L4, L6, L7 (nobody writes `eiraman/respinti/`), L8, L9, L11, L12 and L13 either. Of the thirteen lessons only L5 touches a tool (one clause in the verifier order of `passo.py`). The other rules are carried by the texts and are not checked by the tools: the section «Storia dei giri» of the report, the expected result in the order, the file `eiraman/progetto.md` in `IN`, the expected time and the state «fermo». The docstring of `valida_wire.py` still says «un messaggio respinto non si consegna» (without «come messaggio»); no behaviour changes and the tool keeps its version.
+- CR-059, L2: the existing profiles do not yet have the section «Risultato atteso» of the template 0.4.0; until they do, the order points to an example of the expected result (`RIFERIMENTO.md`, «Delega agli agenti»).
 
 ## [0.24.0] - 2026-12-06
 
