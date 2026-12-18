@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Passo successivo del Coordinatore AI · Eiraman
 
-Calcola, dal registro del progetto, che cosa fare adesso (Guida 1.0.0-rc.8 §4: il coordinamento è «a procedure that the
+Calcola, dal registro del progetto, che cosa fare adesso (Guida 1.0.0-rc.9 §4: il coordinamento è «a procedure that the
 Tools compute and the agent carries out»; D13). Il calcolo non scrive nulla; i comandi `--evento`, `--criteri`, `--domanda`,
 `--risposta` scrivono nel registro del progetto e rigenerano la Vista.
 
@@ -71,7 +71,7 @@ Uso:
   python3 tools/passo.py --rifiuto <pacchetto> causa="…" classe="<classe del difetto>" regressione=<file in eiraman/regressione/>
       Registra un difetto respinto dalla revisione (CR-047, regola 7): il difetto diventa una verifica permanente del progetto (il file della regressione è
       obbligatorio) e conta un giro di correzione. Oltre il limite (`limiti.giri_correzione` di stato.json, dal mandato; default 2) il pacchetto è sospeso e `passo.py`
-      registra una scelta aperta (`punto=giri_correzione`) per il Manager AI, che può concedere altri giri con `giri=<n>`.
+      registra una scelta aperta (`punto=giri_correzione`) per il Manager AI, che può concedere altri giri con `giri=<n>` (a certe condizioni: RIFERIMENTO.md, regola 7).
       CR-054 (D-054-3): `classe` è obbligatoria: la classe del difetto (una frase breve, lo stesso nome per lo stesso difetto), non un caso. Al secondo rifiuto dello stesso
       pacchetto sulla stessa classe lo strumento dice che l'esecutore cambia approccio e chiede di registrarlo con `--evento approccio_cambiato wp=<id> classe="…" approccio="…"`;
       senza, l'ordine all'esecutore è rifiutato.
@@ -2091,7 +2091,7 @@ def ordine(root, ruolo, wp, task=None, extra_in=(), evento=None, giro=None, tgt=
         ins += [MAPPA_DIPENDENZE, impatti_file(wp), completezza_file(wp)] + ([proposta_file(wp)] if os.path.isfile(os.path.join(root, proposta_file(wp))) else [])
         crit += " ; check the completeness record against the impact list"
         never += " ; do not give the builder the list of test cases, only the cause of a rejection"
-        must += " ; if you reject state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass ; rank each finding bloccante, mandatorio or facoltativo (severity, not the defect class) ; cite for each finding the point of the product and the criterion it violates"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
+        must += " ; for each finding state the defect class and every variant you found, not one case ; verify the whole candidate in this one pass ; rank each finding bloccante, mandatorio or facoltativo (severity, not the defect class) ; cite for each finding the point of the product and the criterion it violates"      # CR-054, D-054-3: l'istruzione ai revisori sta qui e nella scheda revisione.md, non nei profili
     ins += list(extra_in)
     rel_let = None      # CR-053: la mappa di lettura del ruolo, dopo gli ingressi. Wire ammette solo righe `CHIAVE: valore` (valida_wire.py): il blocco XML a più righe sta in un file, citato in IN
     if prof:
@@ -2335,7 +2335,7 @@ def come_decidere(punto, sid):
     if punto == "criteri":
         return f"`{base} criteri=approvati` approva la modifica dei criteri di revisione e ne registra di nuovo l'impronta; senza `criteri=approvati` la modifica non è approvata e il Coordinatore AI ripristina il file dei criteri (regola 6)"
     if punto == "giri_correzione":
-        return f"`{base} giri=<n>` concede n giri di correzione in più; senza `giri=` il pacchetto resta sospeso finché non lo togli dallo scopo o lo riassegni (regola 7)"
+        return f"`{base} giri=<n>` concede n giri di correzione in più (solo se valgono le tre condizioni di RIFERIMENTO.md, regola 7); senza `giri=` il pacchetto resta sospeso finché non lo togli dallo scopo o lo riassegni (regola 7)"
     return None
 
 
