@@ -19,6 +19,8 @@ Bump: MINOR (0.3.0 to 0.4.0): a section is added and two obligations are added t
 
 ### Changed
 - `PROFILO.md`, section 4: every action listed has a tool available in the environment; an action without a tool is not an allowed action (L8).
+- `profilo.json` (`metodo`) and `PROFILO.md` (header and citations) point to The Eiraman Guide 1.0.0-rc.9 (candidate), were 1.0.0-rc.7; the section labels are unchanged.
+- Compatibility: the existing profiles do not yet have the subsection «Risultato atteso»; until they do, the order to a producer points to an example of the expected result (`controllore/RIFERIMENTO.md`, «Delega agli agenti»). The validator does not require the subsection.
 - `profilo.json`: `versione` 0.4.0, `data` 2026-12-18. The two example profiles `business-analyst` and `user-persona` are not changed.
 
 ## [0.3.0] - 2026-12-06
