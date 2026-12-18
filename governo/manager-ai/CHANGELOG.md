@@ -18,6 +18,15 @@ Bump: MINOR (0.8.0 to 0.9.0): a new obligation, the triage of the review finding
 - Added (CR-057): the list of the deferred findings is written by the tool (`eiraman/rimandati.md`), published among the project documents of the Manager View; when it is not empty, one line of «Il resto in breve», after the spending and the bad news, says how many there are. The weighty choices go into the history of the decisions («Il tuo solo obbligo»).
 - Added (CR-057): section 7 lists the reports and the list of deferred findings; section 8 states the limits of the tool («Triage»).
 
+### Added (CR-059, same candidate, same version)
+- L3: three opening lines in section 1, valid for every role that decides (a recorded decision among the four choices of the triage, the reasons to intervene and the ones that are not, when to stop and escalate), and the opposite case: a grounded defect that costs little is corrected before the product goes to the Human Manager.
+- L1: «Dove un ruolo produce e un altro rivede, decide un terzo»: the reviewer gives findings, the third decides; the decider receives the whole product, the history of the rounds and the stop condition, and asks for what is missing. Stop condition: second return of the same finding, change of approach; third return, no decrease of the open findings between two rounds, or the cap of rounds: stop and escalate, with the reason.
+- L5: «Passo zero: controlla chi giudica»: a finding is grounded if it names the point of the product and the criterion and the point says what the finding claims; an ungrounded one is ignored with the reason «rilievo infondato» (a blocking one is first reclassified); two ungrounded findings of the same reviewer lead to a check of that reviewer's criteria or card.
+- L4: a correction that adds something says what it replaces, or why nothing can be removed (pointer to `controllore/RIFERIMENTO.md`).
+- L9: raising the maximum number of correction rounds needs the three conditions of the «Controllo prima dei tetti» (pointer in point 17 of the cases).
+- Qualification suite: cases 14 (style finding), 15 (improvement nobody asked for), 16 (grounded cheap defect), 17 («vedi tu» without a decision), each with the expected outcome.
+- Reading map: unchanged by CR-059.
+
 ### Changed
 - Review round 2 (CR-057, N1): new paragraph «Chiudere con un rilievo rimandato o ignorato» in the section of the triage (Guide rc.9, §9 «Definition of done»): the AI Manager may have a package closed with a deferred or ignored finding, a mandatory check not passed included, by recording the choice with law and reason; the limits stay; a blocking finding is deferred or ignored only after reclassifying it; a deferred defect becomes a permanent check when corrected, an ignored one does not. Method reference: The Eiraman Guide 1.0.0-rc.9 (header, `metodo`, sources).
 - Reading map (`lettura` in `profilo.json`): the entry for a report of the AI Reviewer or of the Security Officer also covers the report with the findings of a candidate and reads the new section. No other rule of the profile changes.
