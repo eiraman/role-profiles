@@ -524,6 +524,7 @@ eiraman/
   ciclo/              Revisioni del ciclo di governo
   stato.json          Stato per gli agenti (formato in STATO.md); la chiave `agenti` la scrive l'ambiente
   domande.jsonl       Domande al Manager umano e risposte (una riga per domanda)
+  respinti/           Contenuto dei messaggi Wire respinti per la forma, uno per pacchetto (`_dialetto/WIRE.md`, regola 8)
   wire/               Copia dei messaggi Wire al Manager AI, un file per messaggio, numero dato da tools/passo.py
   interprete/         Registro delle conversioni e degli interventi del Manager AI (registro.jsonl; il nome della cartella è rimasto)
   vista/              Vista del Manager: manager.md e storico.md (li scrive il Manager AI), index.html e
