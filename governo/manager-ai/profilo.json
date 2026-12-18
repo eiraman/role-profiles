@@ -3,7 +3,7 @@
   "famiglia": "governo",
   "nome": "Manager AI",
   "versione": "0.9.0",
-  "data": "2026-12-10",
+  "data": "2026-12-18",
   "metodo": "The Eiraman Guide 1.0.0-rc.9; §4 «AI Manager», §12 «Messages between agents» e «Writing rules»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
@@ -22,7 +22,7 @@
       "url": "https://github.com/eiraman/guide"
     },
     {
-      "fonte": "Eiraman Wire 0.6.0",
+      "fonte": "Eiraman Wire 0.7.0",
       "riferimento": "campi, tetti, regole e mittenti del dialetto",
       "url": "https://github.com/eiraman/role-profiles"
     },
