@@ -11,7 +11,7 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [0.9.0] - 2026-12-18
 
-Bump: MINOR (0.8.0 to 0.9.0): a new obligation, the triage of the review findings. Change Request CR-057, decisions D-057-1 to D-057-3 and D-057-5. **Local candidate, not released.**
+Bump: MINOR (0.8.0 to 0.9.0): a new obligation, the triage of the review findings. Change Request CR-057, decisions D-057-1 to D-057-3 and D-057-5. **Released with role-profiles 0.16.0.**
 
 ### Added
 - Added (CR-057): section «Il triage dei rilievi di revisione» in section 3. For each candidate the AI Manager receives one report with the findings in three classes of severity (bloccante, mandatorio, facoltativo; not the class of the defect) and chooses for each finding one of four: bring it to the Human Manager, have it executed now, defer it to the next version, ignore it. Every choice is recorded with the law applied and the reason (`passo.py --evento triage_rilievo`). A costly mandatory finding gets an estimate (required by the tool when it is deferred or brought to the Human Manager) and a choice between executing, deferring and bringing it to the Human Manager; a mandatory finding may also be ignored, with law and reason. The limits stay: no deferring or ignoring of what changes what was asked, the spending cap or the chosen security; a wrong result of a security check is repeated; the reports of the AI Reviewer and of the Security Officer stay attached and unchanged. No automatic correction rounds: a new round starts only for the findings chosen «eseguire». No rule makes the product visible to the Human Manager at a fixed moment.

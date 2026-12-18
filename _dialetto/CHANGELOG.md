@@ -9,14 +9,14 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## [0.7.0] - 2026-12-18
 
-Bump: MINOR (0.6.1 to 0.7.0): a rule is added (VERSIONING.md, section 2.2). Change Request CR-059, lesson L7. **Local candidate, not released.**
+Bump: MINOR (0.6.1 to 0.7.0): a rule is added (VERSIONING.md, section 2.2). Change Request CR-059, lesson L7. **Released with role-profiles 0.16.0.**
 
 ### Added
 - Rule 8, the form does not throw the work away: the schema and the limits (fields, order, caps) are written in the order, before the agent answers; the form error names the field; a reply that fails the form check is not discarded, its content is kept in a file and only the form is redone, once; if it fails again, the AI Coordinator accepts the content and records the form defect. The content is kept in `eiraman/respinti/<work-package>.md`.
 
 ### Changed
 - The introduction of `WIRE.md`: a rejected message is not delivered as a message (rule 8).
-- Method reference: The Eiraman Guide 1.0.0-rc.9 (candidate), whose §12 carries the same sentence, in the header of `WIRE.md` and in the `nota` of `wire.json`; `versione` and `data` of `wire.json`.
+- Method reference: The Eiraman Guide 1.0.0-rc.9, whose §12 carries the same sentence, in the header of `WIRE.md` and in the `nota` of `wire.json`; `versione` and `data` of `wire.json`.
 - Not changed: fields, forms and tools. `valida_wire.py` is not changed.
 
 ## [0.6.1] - 2026-12-06
