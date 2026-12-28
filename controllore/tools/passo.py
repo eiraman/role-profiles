@@ -39,7 +39,7 @@ Uso:
   python3 tools/passo.py --scelta "<testo>" <file del messaggio al Manager AI> punto=<punto> alternative="A: effetto | B: effetto" stima="<stima>" [wp=<pacchetto>]
       Registra nel registro (`scelta_aperta`) una scelta riservata che non decidi tu (CR-036, D26): il testo, le alternative con il loro
       effetto, la stima, il pacchetto che ne dipende (`wp`, sospeso finché non è decisa) e, misurate dall'ambiente, la spesa e il
-      contesto. Non chiede un'approvazione: la decide il Manager AI. Finché è aperta, `passo.py` dà ATTESA se non c'è altro lavoro.
+      contesto. Non chiede un'approvazione: la decide il Manager AI, salvo il primo mandato, che approva il Manager umano (CR-061). Finché è aperta, `passo.py` dà ATTESA se non c'è altro lavoro.
       CR-047: `punto=criteri` vuole `wp=<pacchetto di costruzione>`; per `criteri` e `giri_correzione` la scelta porta in `decisione` la sintassi del Manager AI
       (`criteri=approvati`, `giri=<n>`), da riportare nel Wire `decision`.
   python3 tools/passo.py --evento decisione_manager_ai [id=S-001] [punto=<punto>] scelta="<che cosa è deciso>" (legge=<N> | parole="<parole del Manager umano>")
@@ -2217,7 +2217,7 @@ def decisione_manager_ai(root, campi):
         sys.exit("punto=visione: scelta=<approva|rilancia> e parole=\"…\" (le parole del Manager umano: la Visione di una Scoperta non convergente o con riserve non la chiudi da te, Guida §8)")
     if campi["punto"] == "mandato" and campi["scelta"] not in SCELTE_REVISIONE:
         sys.exit("punto=mandato: scelta=<approva|rivedi> (altri valori non chiudono il passo); con «rivedi» scrivi motivo=\"…\"")
-    if campi["punto"] == "mandato" and campi["scelta"] == "approva" and not campi.get("parole") and not st.approvato("mandato"):      # CR-061: il primo mandato lo approva il Manager umano
+    if campi["punto"] == "mandato" and campi["scelta"] == "approva" and not str(campi.get("parole") or "").strip() and not st.approvato("mandato"):      # CR-061: il primo mandato lo approva il Manager umano
         sys.exit("punto=mandato scelta=approva: serve parole=\"…\" (le parole del Manager umano: il primo mandato non lo approvi in sua vece, Guida §4)")
     if campi["punto"].startswith("iterazione_") and campi["scelta"] not in SCELTE_ITERAZIONE:
         sys.exit(f"punto={campi['punto']}: scelta=<integra|chiudi>; scrivi motivo=\"…\" (con «integra»: i punti su cui fare un'altra iterazione) e, se ci sono domande del gruppo, risposte=\"…\"")
@@ -2376,6 +2376,7 @@ def cmd_scelta(root, testo, messaggio, campi):
         rg_ = riserve_giudice(st); campi.setdefault("riserve", rg_[0]); campi.setdefault("punti_aperti", rg_[2])
     d = _scrivi_scelta(root, st, testo, messaggio, campi)
     print(f"scelta {d['id']} registrata al passo {d['passo']} per il Manager AI: non è una richiesta di approvazione; prosegui con il lavoro che non ne dipende"
+          + (". Il primo mandato lo approva il Manager umano: il Manager AI glielo porta" if d.get("punto") == "mandato" and not st.approvato("mandato") else "")
           + (f". Nel Wire `decision` al Manager AI riporta come decidere: {d['decisione']}" if d.get("decisione") else ""))
     return 0
 

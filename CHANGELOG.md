@@ -45,6 +45,7 @@ The other profiles, the template and Wire are unchanged and keep citing the Guid
 ### Declared limits
 - Not tried on a real project; no qualification case was run.
 - Outside the first approval of the mandate, the rule rests on the profile texts: no tool recognises a reserved matter or records the acceptance of the result.
+- The tool does not check that the words recorded are the person's.
 
 ## [0.16.0] - 2026-12-18
 
