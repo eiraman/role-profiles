@@ -9,6 +9,13 @@ All notable changes to the common rules of the family «Governo (governance)» (
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-28
+
+Bump: PATCH (0.8.1 to 0.8.2): the description of the AI Manager follows its profile 0.10.0 (CR-061); no rule of the family changes. **Released with role-profiles 0.17.0.**
+
+### Changed
+- «Differenze dichiarate del Manager AI»: the AI Manager may decide in the Human Manager's stead except what always reaches the Human Manager (The Eiraman Guide 1.0.0-rc.10, §4).
+
 ## [0.8.1] - 2026-11-28
 
 Bump: PATCH (0.8.0 to 0.8.1): only references change, no behaviour (decision D-041-I). Alignment to the final text of The Eiraman Guide 1.0.0-rc.7 (Change Request CR-041, WP-41B). **Local candidate, not released.**

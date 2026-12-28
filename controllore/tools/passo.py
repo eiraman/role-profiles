@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Passo successivo del Coordinatore AI · Eiraman
 
-Calcola, dal registro del progetto, che cosa fare adesso (Guida 1.0.0-rc.9 §4: il coordinamento è «a procedure that the
+Calcola, dal registro del progetto, che cosa fare adesso (Guida 1.0.0-rc.10 §4: il coordinamento è «a procedure that the
 Tools compute and the agent carries out»; D13). Il calcolo non scrive nulla; i comandi `--evento`, `--criteri`, `--domanda`,
 `--risposta` scrivono nel registro del progetto e rigenerano la Vista.
 
@@ -46,6 +46,7 @@ Uso:
       Chiude una scelta aperta (o decide un punto): la scrive il Manager AI, mai il Coordinatore AI (se la sessione non è in
       `eiraman/.sessione-manager-ai` il comando si rifiuta). `legge=` dice la legge che il Manager AI ha applicato decidendo da sé;
       `parole=` riporta la risposta del Manager umano, che il Manager AI ha registrato.
+      CR-061: la prima approvazione del mandato (`punto=mandato scelta=approva`) vuole `parole=`: è del Manager umano (Guida §4).
   python3 tools/passo.py --evento triage_rilievo rapporto=<eiraman/rapporti/<pacchetto>-<giro>.md> rilievo=<id> scelta=<umano|eseguire|rimandare|ignorare> legge=<1-4>
                          tocca=<nessuno|richiesta|tetto|sicurezza> motivo="…" [gravita=<bloccante|mandatorio|facoltativo>] [stima="…"] [per=<versione>]
       CR-057: il triage di un rilievo di revisione da parte del Manager AI (solo la sua sessione). Il rapporto ha un rilievo per riga, `- <id> | bloccante|mandatorio|facoltativo | <classe del
@@ -105,7 +106,7 @@ Il piano della Scoperta è una convenzione del kit, da qualificare."""
 import collections, fnmatch, glob, hashlib, json, math, os, posixpath, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -1562,7 +1563,7 @@ def passo(st):
     if ok5 is None or (ok5 is False):
         riv = st.rivedi("mandato")
         return 5, "Scheda di ingaggio e mandato", scheda(r, "mandato.md"), \
-            "decisione del Manager AI sul mandato (decisione_manager_ai punto=mandato scelta=<approva|rivedi>)", [], \
+            "decisione sul mandato (decisione_manager_ai punto=mandato scelta=<approva|rivedi>; il primo mandato lo approva il Manager umano: approva vuole parole=)", [], \
             ([f"Decisione «rivedi» del Manager AI: leggi {riv[-1].get('file')}, rivedi la scheda e il mandato e registra una nuova scelta aperta (`--scelta … punto=mandato`)"] if riv else []) + \
             ([f"Riserve del giudice ({rg_[1]}): {rg_[0]}. Elencale come punti aperti nella scheda e nel mandato; la scelta del mandato le riporta da sola (`riserve`, `punti_aperti`)."]
              if (rg_ := riserve_giudice(st)) else [])
@@ -2216,6 +2217,8 @@ def decisione_manager_ai(root, campi):
         sys.exit("punto=visione: scelta=<approva|rilancia> e parole=\"…\" (le parole del Manager umano: la Visione di una Scoperta non convergente o con riserve non la chiudi da te, Guida §8)")
     if campi["punto"] == "mandato" and campi["scelta"] not in SCELTE_REVISIONE:
         sys.exit("punto=mandato: scelta=<approva|rivedi> (altri valori non chiudono il passo); con «rivedi» scrivi motivo=\"…\"")
+    if campi["punto"] == "mandato" and campi["scelta"] == "approva" and not campi.get("parole") and not st.approvato("mandato"):      # CR-061: il primo mandato lo approva il Manager umano
+        sys.exit("punto=mandato scelta=approva: serve parole=\"…\" (le parole del Manager umano: il primo mandato non lo approvi in sua vece, Guida §4)")
     if campi["punto"].startswith("iterazione_") and campi["scelta"] not in SCELTE_ITERAZIONE:
         sys.exit(f"punto={campi['punto']}: scelta=<integra|chiudi>; scrivi motivo=\"…\" (con «integra»: i punti su cui fare un'altra iterazione) e, se ci sono domande del gruppo, risposte=\"…\"")
     if campi["punto"] == "tetto_scoperta" and not (campi.get("tetto") and campi.get("parole")):
@@ -2332,6 +2335,9 @@ def come_decidere(punto, sid):
     """La sintassi della decisione del Manager AI per i punti che portano un campo proprio (CR-047, regole 6 e 7): va nella scelta registrata, nello stato per gli agenti
     e nel Wire `decision` che il Coordinatore AI manda al Manager AI. None per gli altri punti."""
     base = f"python3 tools/passo.py --evento decisione_manager_ai id={sid} scelta=\"…\" legge=<N>"
+    if punto == "mandato":
+        cmd = f"python3 tools/passo.py --evento decisione_manager_ai id={sid}"
+        return f"il primo mandato lo approva il Manager umano: `{cmd} scelta=approva parole=\"…\"`; `{cmd} scelta=rivedi motivo=\"…\" legge=<N>` lo rimanda alla scheda"
     if punto == "criteri":
         return f"`{base} criteri=approvati` approva la modifica dei criteri di revisione e ne registra di nuovo l'impronta; senza `criteri=approvati` la modifica non è approvata e il Coordinatore AI ripristina il file dei criteri (regola 6)"
     if punto == "giri_correzione":

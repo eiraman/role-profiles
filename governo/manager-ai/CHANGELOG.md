@@ -9,6 +9,20 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-28
+
+Bump: MINOR (0.9.0 to 0.10.0): an obligation changes, more restrictive for the AI Manager. CR-061 of the method project, decisions D-061-1 and D-061-2; The Eiraman Guide 1.0.0-rc.10, §4. **Released with role-profiles 0.17.0.**
+
+### Changed
+- New paragraph «Che cosa arriva sempre al Manager umano» (section 3): the approval of the first mandate, the matters the mandate reserves and the acceptance or rejection of the result always reach the Human Manager, and the AI Manager does not decide them in their stead; they are listed with the items already in force. Section 1, «Le tue leggi», cases 6, 17, 18 and 19 and the note on the format refer to it.
+- `profilo.json`: `do_riservati` lists these items (it said «nessuno per elenco»); short descriptions aligned.
+- Qualification suite: case 9 now expects the first mandate to be approved by the person; new case 18 (reserved matter and acceptance).
+- Method references: The Eiraman Guide 1.0.0-rc.10.
+
+### Declared limits
+- Not tried on a real project; the qualification cases have not been run.
+- The tool only refuses the first approval of the mandate without the person's words (`passo.py` 0.12.0); it does not check that the words are the person's, does not recognise a reserved matter and does not record the acceptance of the result.
+
 ## [0.9.0] - 2026-12-18
 
 Bump: MINOR (0.8.0 to 0.9.0): a new obligation, the triage of the review findings. Change Request CR-057, decisions D-057-1 to D-057-3 and D-057-5. **Released with role-profiles 0.16.0.**

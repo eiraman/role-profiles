@@ -23,6 +23,29 @@ the version.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
+Scope: CR-061 of the method project, requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.10. Version bump: MINOR (an obligation changes: a more restrictive rule for the AI Manager, wanted by the Human Manager). **Released with role-profiles 0.17.0.**
+
+### Changed
+- The approval of the first mandate, the matters that the mandate reserves to the Human Manager and the acceptance or rejection of the result always reach the Human Manager; the AI Manager does not decide them in their stead. Every other decision stays as before.
+- `controllore/` 0.26.0, with `passo.py` 0.12.0: the first approval of the mandate needs the person's words. Details: [controllore/CHANGELOG.md](controllore/CHANGELOG.md).
+- `governo/manager-ai` 0.10.0. Details: [governo/manager-ai/CHANGELOG.md](governo/manager-ai/CHANGELOG.md).
+- `governo/FAMIGLIA.md` 0.8.2: description of the AI Manager. Details: [governo/CHANGELOG.md](governo/CHANGELOG.md).
+
+### Profile versions
+
+| Profile | 0.16.0 | 0.17.0 | Level of the role |
+|---|---|---|---|
+| `controllore` (AI Coordinator) | 0.25.0 | 0.26.0 | SD1 |
+| `governo/manager-ai` | 0.9.0 | 0.10.0 | SD4 |
+
+The other profiles, the template and Wire are unchanged and keep citing the Guide version they cited.
+
+### Declared limits
+- Not tried on a real project; no qualification case was run.
+- Outside the first approval of the mandate, the rule rests on the profile texts: no tool recognises a reserved matter or records the acceptance of the result.
+
 ## [0.16.0] - 2026-12-18
 
 Scope: Change Requests CR-057 (triage of the review findings by the AI Manager), CR-058 (completeness and coherence; dependency map) and CR-059 (thirteen lessons, L1 to L13) of the method project, requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.9 (which carries the triage, the dependency map and the exception to the Definition of done; the profiles that were not touched keep citing rc.8). No benefit is claimed: the rules are a trial. Version bump: MINOR (new obligations in two profiles, in the profile template and in Wire, and new tool behaviour). **Released with role-profiles 0.16.0.**

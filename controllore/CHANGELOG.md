@@ -16,6 +16,22 @@ versions" of each release. This file starts with 0.13.0.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-28
+
+Bump: MINOR (an obligation changes, and a tool refuses a decision it accepted before; `passo.py` 0.12.0). CR-061 of the method project, decisions D-061-1 and D-061-2; The Eiraman Guide 1.0.0-rc.10, §4. **Released with role-profiles 0.17.0.**
+
+### Changed
+- `CONTROLLORE.md` (rule 4, table of the steps), `RIFERIMENTO.md` (§ on approvals and costs, §3 «Comunicazione»), the cards `mandato.md`, `do.md`, `change-request.md`, `QUALIFICAZIONE.md` and `AVVIO.md`: the approval of the first mandate, the matters the mandate reserves and the acceptance or rejection of the result always reach the Human Manager; the AI Manager brings them and records them with the person's words. Before, the AI Manager could decide the mandate and the reserved matters applying a law.
+- `passo.py` 0.12.0: `decisione_manager_ai punto=mandato scelta=approva` is refused without `parole=` while the mandate is not approved; `rivedi` still accepts `legge=`. The syntax recorded with the open choice on the mandate and the message of step 5 say so.
+- Method references: The Eiraman Guide 1.0.0-rc.10 (Italian translation 1.0.0-rc.10+it.1).
+
+### Compatibility
+- A project whose mandate is already approved goes on: the recorded approval is not reopened. A project waiting at step 5 needs the person's words to approve.
+
+### Declared limits
+- Not tried on a real project.
+- The tool does not check that the words are the person's, does not recognise a reserved matter in the other choices (`punto=do` and the like still accept `legge=`) and has no point for the acceptance of the result: these rest on the profile texts. The Design stays decided by the AI Manager.
+
 ## [0.25.0] - 2026-12-18
 
 Bump: MINOR (new obligations and new tool behaviour: one report with three classes of severity and a triage by the Manager AI; a dependency map, an impact list and a completeness check before closing; `passo.py` 0.11.0, `vista_manager.py` 0.6.0). Change Requests CR-057 (triage of the review findings by the Manager AI) and CR-058 (completeness and coherence; dependency map), decisions D-057-1 to D-057-3 and D-057-5 and D-058-1 to D-058-4. **Released with role-profiles 0.16.0.**

@@ -2,9 +2,9 @@
   "id": "manager-ai",
   "famiglia": "governo",
   "nome": "Manager AI",
-  "versione": "0.9.0",
-  "data": "2026-12-18",
-  "metodo": "The Eiraman Guide 1.0.0-rc.9; §4 «AI Manager», §12 «Messages between agents» e «Writing rules»",
+  "versione": "0.10.0",
+  "data": "2026-12-28",
+  "metodo": "The Eiraman Guide 1.0.0-rc.10; §4 «AI Manager», §12 «Messages between agents» e «Writing rules»",
   "stato": "bozza non qualificata",
   "piramide": "alto",
   "fasi": [
@@ -14,10 +14,10 @@
     "Scale",
     "Accettazione ed esercizio"
   ],
-  "descrizione_breve": "Rappresentante del Manager umano nel progetto e unico canale con lui: onnisciente, vincolato solo dalle quattro leggi in ordine di priorità; porta le sue parole agli agenti in Wire, controlla ciò che il Coordinatore AI manda, scrive la Vista del Manager in forma executive, interviene sulle anomalie e riporta ogni iniziativa nello storico delle decisioni.",
+  "descrizione_breve": "Rappresentante del Manager umano nel progetto e unico canale con lui: onnisciente, vincolato dalle quattro leggi in ordine di priorità e dall'elenco di ciò che arriva sempre al Manager umano; porta le sue parole agli agenti in Wire, controlla ciò che il Coordinatore AI manda, scrive la Vista del Manager in forma executive, interviene sulle anomalie e riporta ogni iniziativa nello storico delle decisioni.",
   "competenze_fonti": [
     {
-      "fonte": "The Eiraman Guide 1.0.0-rc.9",
+      "fonte": "The Eiraman Guide 1.0.0-rc.10",
       "riferimento": "§4 AI Manager; §11; §12 Messages between agents e Writing rules",
       "url": "https://github.com/eiraman/guide"
     },
@@ -136,7 +136,12 @@
     "la cartella del progetto (il kit no: nessuna sessione lo modifica, D31)"
   ],
   "do_riservati": [
-    "nessuno per elenco: decide in vece del Manager umano secondo le leggi; porta al Manager umano l'informazione critica per proseguire che non può assumere"
+    "approvazione del primo mandato del progetto",
+    "materie che il mandato riserva al Manager umano (in informativa non per il solo motivo di dati personali o terzi)",
+    "accettazione o rifiuto del risultato",
+    "tetto di spesa più alto e ogni cambiamento di ciò che è stato chiesto o della sicurezza scelta",
+    "Visione quando il giudice della Scoperta non dà «convergente»",
+    "informazione critica per proseguire che non può assumere"
   ],
   "qualificazione": {
     "curatore": "",
@@ -146,7 +151,7 @@
     "suite": "PROFILO.md §9"
   },
   "nome_en": "AI Manager",
-  "descrizione_breve_en": "Representative of the Human Manager in the project and the only channel to them: omniscient, bound only by the four laws in priority order; carries their words to the agents in Wire, checks what the AI Coordinator sends, writes the Manager View in executive form, acts on anomalies and reports every initiative in the history page.",
+  "descrizione_breve_en": "Representative of the Human Manager in the project and the only channel to them: omniscient, bound by the four laws in priority order and by the list of what always reaches the Human Manager; carries their words to the agents in Wire, checks what the AI Coordinator sends, writes the Manager View in executive form, acts on anomalies and reports every initiative in the history page.",
   "seniority": {
     "minima": "SD4",
     "massima": "SD4",
@@ -234,6 +239,7 @@
     "subito": [
       "1. Identità e scopo",
       "Le tue leggi",
+      "Che cosa arriva sempre al Manager umano",
       "Prima di ogni azione",
       "Come le leggi lavorano insieme",
       "Quando tutto funziona",
