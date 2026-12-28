@@ -15,7 +15,7 @@ Bump: MINOR (0.9.0 to 0.10.0): an obligation changes, more restrictive for the A
 
 ### Changed
 - New paragraph «Che cosa arriva sempre al Manager umano» (section 3): the approval of the first mandate, the matters the mandate reserves and the acceptance or rejection of the result always reach the Human Manager, and the AI Manager does not decide them in their stead; they are listed with the items already in force. Section 1, «Le tue leggi», cases 6, 17, 18 and 19 and the note on the format refer to it.
-- `profilo.json`: `do_riservati` lists these items (it said «nessuno per elenco»); short descriptions aligned.
+- `profilo.json`: `do_riservati` lists these items (it said «nessuno per elenco»); short descriptions and `sezioni_assenti_motivo` aligned.
 - Qualification suite: case 9 now expects the first mandate to be approved by the person; new case 18 (reserved matter and acceptance).
 - Section 8, «Nessun controllo esterno»: a sentence states what the tool checks of what always reaches the Human Manager.
 - `profilo.json`, `lettura.subito`: the new paragraph «Che cosa arriva sempre al Manager umano» is read at once.

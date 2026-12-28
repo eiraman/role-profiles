@@ -234,7 +234,7 @@
     "Azioni consentite",
     "Azioni vietate"
   ],
-  "sezioni_assenti_motivo": "Il Manager AI non ha altri vincoli che le quattro leggi: un elenco di permessi o di divieti è già un limite (CR-035, proposta, sezione 6).",
+  "sezioni_assenti_motivo": "Il Manager AI non ha altri vincoli che le quattro leggi e l'elenco di ciò che arriva sempre al Manager umano: un elenco di permessi o di divieti è già un limite (CR-035, proposta, sezione 6).",
   "lettura": {
     "subito": [
       "1. Identità e scopo",
