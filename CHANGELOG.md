@@ -23,7 +23,7 @@ the version.
 
 ## [Unreleased]
 
-## [0.17.0] - 2026-12-28
+## [0.17.0] - 2027-01-01
 
 Scope: CR-061 of the method project, requested by the Human Manager. Written against: The Eiraman Guide 1.0.0-rc.10. Version bump: MINOR (an obligation changes: a more restrictive rule for the AI Manager, wanted by the Human Manager). **Released with role-profiles 0.17.0.**
 

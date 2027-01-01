@@ -9,7 +9,7 @@ All notable changes to the Role Profile `manager-ai`, «Manager AI» (AI Manager
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-12-28
+## [0.10.0] - 2027-01-01
 
 Bump: MINOR (0.9.0 to 0.10.0): an obligation changes, more restrictive for the AI Manager. CR-061 of the method project, decisions D-061-1 and D-061-2; The Eiraman Guide 1.0.0-rc.10, §4. **Released with role-profiles 0.17.0.**
 

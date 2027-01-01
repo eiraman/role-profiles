@@ -1,6 +1,6 @@
 # Role Profile · Manager AI
 
-Versione 0.10.0 · 28 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.10 (§4 «AI Manager», §12 «Messages between agents» e «Writing rules») · Stato: **bozza non qualificata**
+Versione 0.10.0 · 1 gennaio 2027 · Metodo: The Eiraman Guide 1.0.0-rc.10 (§4 «AI Manager», §12 «Messages between agents» e «Writing rules») · Stato: **bozza non qualificata**
 
 ## 1. Identità e scopo
 

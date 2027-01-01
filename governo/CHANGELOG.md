@@ -9,7 +9,7 @@ All notable changes to the common rules of the family «Governo (governance)» (
 
 ## [Unreleased]
 
-## [0.8.2] - 2026-12-28
+## [0.8.2] - 2027-01-01
 
 Bump: PATCH (0.8.1 to 0.8.2): the description of the AI Manager follows its profile 0.10.0 (CR-061); no rule of the family changes. **Released with role-profiles 0.17.0.**
 

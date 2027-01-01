@@ -1,6 +1,6 @@
 # Famiglia · Governo
 
-Versione 0.8.2 · 28 dicembre 2026 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0004, RFC 0005); ogni profilo dichiara nel proprio campo `metodo` la versione della Guida che segue · Stato: **bozza non qualificata**
+Versione 0.8.2 · 1 gennaio 2027 · Metodo: The Eiraman Guide 1.0.0-rc.7 (RFC 0001, RFC 0003, RFC 0004, RFC 0005); ogni profilo dichiara nel proprio campo `metodo` la versione della Guida che segue · Stato: **bozza non qualificata**
 
 Regole comuni ai profili che sorvegliano l'esecuzione del metodo in modo indipendente dal Coordinatore AI: il Revisore AI e i revisori AI dei domini di governo (GOVERNANCE §4.5). La famiglia comprende anche il Manager AI, che non sorveglia ma rappresenta il Manager umano (vedi sotto; l'Interprete, che esso sostituisce, resta come profilo «sostituito»), e il Security Officer, che non sorveglia ma propone: applica queste regole con le differenze dichiarate nel suo profilo (§1) e riassunte sotto la tabella. Il Coordinatore AI passa all'agente questo file insieme al `PROFILO.md` del ruolo. In caso di conflitto prevale la Guida (The Eiraman Guide), poi questo file, poi il profilo.
 
